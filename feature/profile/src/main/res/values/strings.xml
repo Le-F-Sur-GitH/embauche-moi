@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_profile_empty_title">Profil à compléter</string>
+    <string name="feature_profile_empty_message">Renseignez vos coordonnées et importez votre CV pour commencer.</string>
+</resources>

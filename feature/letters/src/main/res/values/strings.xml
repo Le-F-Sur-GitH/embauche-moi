@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_letters_empty_title">Aucune lettre</string>
+    <string name="feature_letters_empty_message">Les lettres générées pour vos entreprises retenues apparaîtront ici, à valider une par une.</string>
+</resources>

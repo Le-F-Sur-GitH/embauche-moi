@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Target</string>
+
+    <string name="nav_search">Recherche</string>
+    <string name="nav_swipe">Tri</string>
+    <string name="nav_letters">Lettres</string>
+    <string name="nav_outbox">Envoi</string>
+    <string name="nav_tracking">Suivi</string>
+
+    <string name="title_profile">Profil</string>
+    <string name="title_settings">Paramètres</string>
+
+    <string name="action_open_profile">Ouvrir le profil</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
+    <string name="action_back">Retour</string>
+</resources>

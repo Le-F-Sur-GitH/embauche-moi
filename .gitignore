@@ -1,0 +1,46 @@
+# --- Gradle / build ---
+.gradle/
+build/
+**/build/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+.fleet/
+*.swp
+.DS_Store
+
+# --- Local configuration & secrets (NEVER commit) ---
+local.properties
+secrets.properties
+*.keystore
+*.jks
+keystore.properties
+google-services.json
+.env
+.env.*
+
+# --- Personal data (NEVER commit) ---
+# CVs, generated letters, exported folders, mail dumps
+*.pdf
+!**/src/**/assets/**/*.pdf
+*.docx
+*.eml
+*.xlsx
+*.csv
+/exports/
+/personal/
+
+# --- Logs ---
+*.log
+hs_err_pid*

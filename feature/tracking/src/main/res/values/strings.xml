@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_tracking_empty_title">Aucune candidature</string>
+    <string name="feature_tracking_empty_message">Vos candidatures envoyées et les réponses reçues seront suivies ici.</string>
+</resources>
