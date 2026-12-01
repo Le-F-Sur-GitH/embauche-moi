@@ -9,10 +9,12 @@ import androidx.room.Relation
 import androidx.room.Transaction
 import androidx.room.Upsert
 import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
+import io.github.lefsurgith.target.core.database.entity.BriefingEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
+import io.github.lefsurgith.target.core.database.entity.LetterEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import kotlinx.coroutines.flow.Flow
@@ -261,6 +263,40 @@ interface CompanyDao {
         """,
     )
     fun observeDismissals(campaignId: Long): Flow<List<DismissRow>>
+
+    // --- Letters (L6) ---
+
+    @Upsert
+    suspend fun upsertLetter(letter: LetterEntity)
+
+    @Query("SELECT * FROM letter WHERE campaign_id = :campaignId AND siren = :siren ORDER BY generated_at DESC")
+    fun observeLetters(campaignId: Long, siren: String): Flow<List<LetterEntity>>
+
+    @Query("SELECT * FROM letter WHERE campaign_id = :campaignId AND siren = :siren AND tone = :tone")
+    suspend fun getLetter(campaignId: Long, siren: String, tone: String): LetterEntity?
+
+    @Query("UPDATE letter SET folder_uri = :folderUri WHERE campaign_id = :campaignId AND siren = :siren")
+    suspend fun setFolder(campaignId: Long, siren: String, folderUri: String)
+
+    /** Selected companies of every campaign, for the Letters tab (spec 4.1 then 5). */
+    @Transaction
+    @Query("SELECT * FROM campaign_company WHERE status = 'SELECTED' ORDER BY swiped_at DESC")
+    fun observeSelected(): Flow<List<CandidateWithCompany>>
+
+    @Query("SELECT * FROM letter")
+    fun observeAllLetters(): Flow<List<LetterEntity>>
+
+    @Query("SELECT legal_name FROM company WHERE siren != :siren")
+    suspend fun otherLegalNames(siren: String): List<String>
+
+    @Upsert
+    suspend fun upsertBriefing(briefing: BriefingEntity)
+
+    @Query("SELECT * FROM briefing WHERE campaign_id = :campaignId AND siren = :siren")
+    suspend fun getBriefing(campaignId: Long, siren: String): BriefingEntity?
+
+    @Query("SELECT * FROM briefing")
+    fun observeBriefings(): Flow<List<BriefingEntity>>
 
     // --- Search run ---
 

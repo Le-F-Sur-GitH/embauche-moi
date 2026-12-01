@@ -11,6 +11,7 @@ import io.github.lefsurgith.target.core.database.dao.ExclusionDao
 import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import io.github.lefsurgith.target.core.database.entity.AiCallLogEntity
 import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
+import io.github.lefsurgith.target.core.database.entity.BriefingEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
@@ -19,6 +20,7 @@ import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
 import io.github.lefsurgith.target.core.database.entity.CvParsedEntity
 import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
+import io.github.lefsurgith.target.core.database.entity.LetterEntity
 import io.github.lefsurgith.target.core.database.entity.ProfileEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 
@@ -42,8 +44,10 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         ApplicationHistoryEntity::class,
         CompanyExcerptEntity::class,
         CompanyScoreEntity::class,
+        LetterEntity::class,
+        BriefingEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
@@ -56,6 +60,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 4, to = 5),
         // v6 (L5): company_score, swipe columns, company groups, campaign AI budget.
         AutoMigration(from = 5, to = 6),
+        // v7 (L6): letters and briefings.
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {

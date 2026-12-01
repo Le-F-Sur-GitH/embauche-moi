@@ -213,3 +213,67 @@ data class CompanyScoreEntity(
     @ColumnInfo(name = "reviewer_model") val reviewerModel: String?,
     @ColumnInfo(name = "scored_at") val scoredAt: Long,
 )
+
+/** Generated letter for a company, one per tone (spec 2.4 "plusieurs tons", 9.3 `Letter`). */
+@Entity(
+    tableName = "letter",
+    primaryKeys = ["campaign_id", "siren", "tone"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CampaignEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["campaign_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren")],
+)
+data class LetterEntity(
+    @ColumnInfo(name = "campaign_id") val campaignId: Long,
+    val siren: String,
+    val tone: String,
+    val subject: String,
+    val salutation: String,
+    val body: String,
+    @ColumnInfo(name = "email_body") val emailBody: String,
+    @ColumnInfo(name = "facts_json") val factsJson: String,
+    val status: String,
+    @ColumnInfo(name = "block_reasons_json") val blockReasonsJson: String,
+    val attempts: Int,
+    @ColumnInfo(name = "generated_at") val generatedAt: Long,
+    /** Folder of the company in the user's chosen directory (SAF document URI), once exported. */
+    @ColumnInfo(name = "folder_uri") val folderUri: String? = null,
+)
+
+/** Company briefing (spec 7.8), as Markdown, regenerated on demand before an interview. */
+@Entity(
+    tableName = "briefing",
+    primaryKeys = ["campaign_id", "siren"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CampaignEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["campaign_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren")],
+)
+data class BriefingEntity(
+    @ColumnInfo(name = "campaign_id") val campaignId: Long,
+    val siren: String,
+    val markdown: String,
+    @ColumnInfo(name = "generated_at") val generatedAt: Long,
+)

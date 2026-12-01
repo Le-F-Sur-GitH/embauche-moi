@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ok", "unsupported_claims", "candidate_errors", "spelling_errors"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "unsupported_claims": { "type": "array", "items": { "type": "string" } },
+    "candidate_errors": { "type": "array", "items": { "type": "string" } },
+    "spelling_errors": { "type": "array", "items": { "type": "string" } }
+  }
+}

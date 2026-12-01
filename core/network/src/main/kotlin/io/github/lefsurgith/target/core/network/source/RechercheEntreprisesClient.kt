@@ -58,6 +58,46 @@ class RechercheEntreprisesClient @Inject constructor(
         )
     }
 
+    /**
+     * Public directors of a company, for the briefing only (spec 7.8): never stored in the database,
+     * written only in the user's own briefing file.
+     */
+    suspend fun directors(siren: String): List<String> {
+        val url = "$baseUrl/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", siren)
+            .addQueryParameter("per_page", "1")
+            .build()
+        val dto = json.decodeFromString(DirectorsDto.serializer(), limiter.run { http.get(url) })
+        return dto.results.firstOrNull { it.siren == siren }?.dirigeants.orEmpty().mapNotNull { d ->
+            when (d.type_dirigeant) {
+                "personne physique" -> listOfNotNull(d.prenoms?.split(' ')?.firstOrNull(), d.nom).joinToString(" ")
+                    .takeIf(String::isNotBlank)?.let { name -> d.qualite?.let { "$name, $it" } ?: name }
+
+                "personne morale" -> d.denomination?.let { name -> d.qualite?.let { "$name, $it" } ?: name }
+
+                else -> null
+            }
+        }.distinct().take(10)
+    }
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class DirectorsDto(val results: List<DirectorsResult> = emptyList())
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class DirectorsResult(val siren: String, val dirigeants: List<DirectorDto> = emptyList())
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class DirectorDto(
+        val type_dirigeant: String? = null,
+        val nom: String? = null,
+        val prenoms: String? = null,
+        val denomination: String? = null,
+        val qualite: String? = null,
+    )
+
     internal fun buildUrl(query: CompanyQuery, page: Int): HttpUrl {
         val near = query.near
         val builder = "$baseUrl/${if (near != null) "near_point" else "search"}".toHttpUrl().newBuilder()

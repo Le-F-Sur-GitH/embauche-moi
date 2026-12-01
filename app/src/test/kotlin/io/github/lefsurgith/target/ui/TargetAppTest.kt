@@ -16,8 +16,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lefsurgith.target.R
 import io.github.lefsurgith.target.core.designsystem.theme.TargetTheme
-import io.github.lefsurgith.target.feature.letters.R as LettersR
-import io.github.lefsurgith.target.feature.letters.navigation.lettersScreen
+import io.github.lefsurgith.target.feature.letters.navigation.LettersRoute
 import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
@@ -52,7 +51,7 @@ class TargetAppTest {
                 TargetApp(navGraph = {
                     composable<SearchRoute> { Text(SEARCH_STUB) }
                     composable<SwipeRoute> { Text("swipe-destination") }
-                    lettersScreen()
+                    composable<LettersRoute> { Text(LETTERS_STUB) }
                     outboxScreen()
                     trackingScreen()
                     composable<ProfileRoute> { Text(PROFILE_STUB) }
@@ -72,7 +71,7 @@ class TargetAppTest {
     fun bottomBarNavigatesToLetters() {
         navItem(R.string.nav_letters).performClick()
 
-        compose.onNodeWithText(str(LettersR.string.feature_letters_empty_title)).assertIsDisplayed()
+        compose.onNodeWithText(LETTERS_STUB).assertIsDisplayed()
         navItem(R.string.nav_letters).assertIsSelected()
     }
 
@@ -95,6 +94,7 @@ class TargetAppTest {
 
     private companion object {
         const val SEARCH_STUB = "search-destination"
+        const val LETTERS_STUB = "letters-destination"
         const val PROFILE_STUB = "profile-destination"
         const val SETTINGS_STUB = "settings-destination"
     }

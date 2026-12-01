@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["one_sentence", "activity", "news", "stack", "likely_questions", "questions_to_ask"],
+  "properties": {
+    "one_sentence": { "type": "string" },
+    "activity": { "type": "array", "items": { "type": "string" } },
+    "news": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "source_url"],
+        "properties": { "text": { "type": "string" }, "source_url": { "type": "string" } }
+      }
+    },
+    "stack": { "type": "array", "items": { "type": "string" } },
+    "likely_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "answer_angle"],
+        "properties": { "question": { "type": "string" }, "answer_angle": { "type": "string" } }
+      }
+    },
+    "questions_to_ask": { "type": "array", "items": { "type": "string" } }
+  }
+}

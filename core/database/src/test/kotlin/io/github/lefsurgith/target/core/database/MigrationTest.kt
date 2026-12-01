@@ -103,6 +103,14 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate6To7AddsLetters() {
+        helper.createDatabase(DB, 6).close()
+        helper.runMigrationsAndValidate(DB, 7, true).use { db ->
+            db.query("SELECT COUNT(*) FROM letter").use { assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue() }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

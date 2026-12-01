@@ -273,3 +273,39 @@ déjà retenu demande confirmation. Une exclusion "Groupe" couvre aussi les fili
 À partir de 3 refus "secteur" sur un même code NAF, ou de 3 refus "trop loin", une suggestion est
 affichée (exclure le code NAF, donner 5 points de plus à la distance). Rien ne change sans
 "Appliquer" ; la campagne repasse alors en brouillon, comme après toute modification.
+
+## L6
+
+### D-046 Rédaction et contrôles
+- Rédaction (tâche `LETTER_WRITE`, prompt `letter_write` v1) : corps de lettre (220 à 320 mots), mail
+  d'accompagnement (80 à 150 mots) et liste des faits sur l'entreprise, chacun rattaché à l'id d'un
+  extrait collecté. L'objet (`Candidature spontanée - <Contrat> <Poste> - <Prénom Nom>`) et la formule
+  d'appel sont calculés par l'app, pas par l'IA.
+- Contrôles bloquants sans IA (5.3) : raison sociale exacte présente, aucune autre raison sociale de la
+  base citée, formule d'appel attendue, faits rattachés à un extrait existant, longueurs, liste noire,
+  tiret cadratin, contrat, poste et date de début conformes à la campagne, nom du candidat dans l'objet.
+- Puis relecture IA (tâche `LETTER_CHECK`, prompt `letter_check` v1) : affirmations soutenues par
+  leurs extraits, rien d'inventé sur le candidat, orthographe.
+- Échec : régénération avec la liste des problèmes, 2 fois au plus, puis statut BLOCKED avec les motifs.
+  Une lettre bloquée ne peut pas être exportée.
+- Formule d'appel "Madame, Monsieur," tant que les contacts nommés n'existent pas (L7).
+- Pas de lettre sans extrait du site officiel validé.
+
+### D-047 Liste noire
+Liste par défaut de formules typiques de l'IA ("passionné", "dans un monde en constante évolution",
+"n'hésitez pas", "je me permets"...), complétable par l'utilisateur (DataStore). La comparaison ignore
+accents et casse.
+
+### D-048 Documents
+PDF avec `PdfDocument` (A4, mise en page de lettre française, pagination), DOCX en OOXML minimal écrit
+à la main (pas de bibliothèque lourde). Dossier `Target/<Campagne>/<Raison sociale> - <SIREN>/` dans
+le répertoire choisi par l'utilisateur (Storage Access Framework, permission persistante) : lettre PDF
+et DOCX, CV tel quel, `fiche_entreprise.md`, et `briefing.md` + `briefing.pdf` s'il existe. Les noms de
+fichiers sont nettoyés des caractères interdits. `mail_envoye.eml` viendra avec l'envoi (L8).
+
+### D-049 Briefing
+Généré avec le modèle de `LETTER_WRITE` (prompt `briefing` v1) à partir des seuls extraits ; chaque
+actualité doit citer l'URL de son extrait. L'app ajoute ce qu'elle sait de façon certaine : chiffres du
+registre, raisons du score avec sources, points clés de la lettre, sources. Les dirigeants (données
+publiques) sont lus au moment de la génération et écrits seulement dans le briefing, jamais en base.
+Chiffre d'affaires : non publié par les sources gratuites utilisées, indiqué comme tel.

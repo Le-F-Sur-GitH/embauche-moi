@@ -4,6 +4,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L6 - Lettres, contrôles, documents, dossiers, briefing
+
+#### Ajouté
+- Onglet Lettres : lettre par entreprise retenue et par ton (comparaison possible), lettre et mail
+  lisibles, statut prête ou bloquée avec motifs.
+- Contrôles bloquants de la section 5.3 (raison sociale, autre entreprise citée, formule d'appel, faits
+  sourcés, longueurs, liste noire, tiret cadratin, contrat / poste / date), relecture IA, 2 régénérations
+  au plus.
+- Lettre en PDF et en DOCX, dossier de candidature dans le répertoire choisi (lettre, CV, fiche
+  entreprise, briefing).
+- Briefing entreprise (section 7.8) lisible dans l'app et exporté en Markdown et PDF.
+- Base v7 : lettres et briefings.
+
+
 ### L5 - Notation, contre-vérification, tri en swipe
 
 #### Ajouté

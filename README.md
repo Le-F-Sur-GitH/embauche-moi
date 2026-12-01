@@ -18,7 +18,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L3 | Sources API, filtres durs, WorkManager | En cours de revue |
 | L4 | Identification du site officiel, crawl, extraits | En cours de revue |
 | L5 | Scoring, contre-vérification, swipe entreprises | En cours de revue |
-| L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | A faire |
+| L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | En cours de revue |
 | L7 | Recherche de contacts et niveaux de confiance | A faire |
 | L8 | Boîtes mail, file d'envoi, swipe lettres | A faire |
 | L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
@@ -49,7 +49,7 @@ core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers S
 feature/profile         Profil et CV
 feature/search          Campagnes, critères, recherche et résultats
 feature/swipe           Tri des entreprises proposées (swipe)
-feature/letters         Lettres et validation
+feature/letters         Lettres, contrôles, dossiers de candidature, briefings
 feature/outbox          File d'envoi
 feature/tracking        Suivi des candidatures
 feature/settings        Paramètres (clés IA, boîtes mail)
@@ -83,6 +83,8 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
 4. Campagnes > Nouvelle campagne : renseigner les critères, puis "Enregistrer et marquer prête".
 5. Campagnes > Rechercher : la recherche tourne en arrière-plan, une notification annonce le résultat.
 6. Résultats > Lancer la notation (coût estimé affiché), puis onglet Tri.
+7. Onglet Lettres : choisir le dossier de rangement, générer la lettre (un ou plusieurs tons), le
+   briefing, puis créer le dossier de candidature.
 
 ## Données ouvertes utilisées
 
