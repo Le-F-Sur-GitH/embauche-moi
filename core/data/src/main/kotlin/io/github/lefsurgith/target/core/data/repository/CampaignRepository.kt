@@ -95,6 +95,7 @@ class CampaignRepository @Inject constructor(private val dao: CampaignDao, priva
         tones = json.decodeFromString(SetSerializer(LetterTone.serializer()), tonesJson),
         cvId = cvId,
         reapplyAfterMonths = reapplyAfterMonths,
+        aiBudgetUsd = aiBudgetUsd,
         createdAtEpochMillis = createdAt,
         updatedAtEpochMillis = updatedAt,
     )
@@ -109,6 +110,7 @@ class CampaignRepository @Inject constructor(private val dao: CampaignDao, priva
         tonesJson = json.encodeToString(SetSerializer(LetterTone.serializer()), tones),
         cvId = cvId,
         reapplyAfterMonths = reapplyAfterMonths,
+        aiBudgetUsd = aiBudgetUsd,
         createdAt = createdAtEpochMillis,
         updatedAt = updatedAtEpochMillis,
     )

@@ -17,7 +17,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | Fait |
 | L3 | Sources API, filtres durs, WorkManager | En cours de revue |
 | L4 | Identification du site officiel, crawl, extraits | En cours de revue |
-| L5 | Scoring, contre-vérification, swipe entreprises | A faire |
+| L5 | Scoring, contre-vérification, swipe entreprises | En cours de revue |
 | L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | A faire |
 | L7 | Recherche de contacts et niveaux de confiance | A faire |
 | L8 | Boîtes mail, file d'envoi, swipe lettres | A faire |
@@ -48,7 +48,7 @@ core/mail               (L8) SMTP / IMAP
 core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF
 feature/profile         Profil et CV
 feature/search          Campagnes, critères, recherche et résultats
-feature/swipe           Tri des entreprises
+feature/swipe           Tri des entreprises proposées (swipe)
 feature/letters         Lettres et validation
 feature/outbox          File d'envoi
 feature/tracking        Suivi des candidatures
@@ -82,6 +82,7 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
 3. Profil > Importer un CV : l'analyse se lance, puis vérifier et valider les informations.
 4. Campagnes > Nouvelle campagne : renseigner les critères, puis "Enregistrer et marquer prête".
 5. Campagnes > Rechercher : la recherche tourne en arrière-plan, une notification annonce le résultat.
+6. Résultats > Lancer la notation (coût estimé affiché), puis onglet Tri.
 
 ## Données ouvertes utilisées
 

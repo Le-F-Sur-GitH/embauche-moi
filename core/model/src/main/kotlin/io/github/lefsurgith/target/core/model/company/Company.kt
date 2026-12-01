@@ -22,6 +22,8 @@ data class Company(
     /** Date of the latest collective-procedure notice found in BODACC, if any. */
     val collectiveProcedureDate: String?,
     val bodaccCheckedAtEpochMillis: Long?,
+    /** SIRENs of legal-person directors (holdings): companies sharing one belong to the same group. */
+    val groupSirens: List<String> = emptyList(),
 )
 
 /** The establishment that made a company match a campaign (spec 3.2: distance on the establishment). */
@@ -46,6 +48,18 @@ enum class CandidateStatus {
 
     /** Failed at least one hard filter: never proposed. */
     REJECTED,
+
+    /** Scored, but below the threshold or refused by the reviewer: never proposed. */
+    SCORED,
+
+    /** Scored above the threshold and confirmed by the reviewer: shown in the swipe (spec 4.1). */
+    PROPOSED,
+
+    /** Swiped right: a letter will be written (L6). */
+    SELECTED,
+
+    /** Swiped left. */
+    DISMISSED,
 }
 
 /** Why a company was eliminated (spec 3.2, filtres durs). */

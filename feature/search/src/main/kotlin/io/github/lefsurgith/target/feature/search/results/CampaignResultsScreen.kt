@@ -40,6 +40,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.repository.KeptCompany
 import io.github.lefsurgith.target.core.data.search.RunState
+import io.github.lefsurgith.target.core.data.search.SearchPhase
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.campaign.EmployeeBand
@@ -56,6 +57,8 @@ internal fun CampaignResultsEntry(
         state = state,
         onStart = viewModel::start,
         onCancel = viewModel::cancel,
+        onLoadEstimate = viewModel::loadEstimate,
+        onScore = viewModel::startScoring,
         onMessageConsume = viewModel::consumeMessage,
         onOpenCompany = { siren -> state.campaign?.let { onOpenCompany(it.id, siren) } },
         modifier = modifier,
@@ -67,6 +70,8 @@ internal fun CampaignResultsScreen(
     state: ResultsUiState,
     onStart: () -> Unit,
     onCancel: () -> Unit,
+    onLoadEstimate: () -> Unit,
+    onScore: () -> Unit,
     onMessageConsume: () -> Unit,
     onOpenCompany: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -102,6 +107,11 @@ internal fun CampaignResultsScreen(
         else -> Box(modifier.fillMaxSize()) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { RunCard(state, onStart = launch, onCancel = onCancel) }
+                if (state.run?.state == RunState.DONE && state.run.phase != SearchPhase.SCORE &&
+                    state.kept.isNotEmpty()
+                ) {
+                    item { ScoringCard(state, onLoadEstimate = onLoadEstimate, onScore = onScore) }
+                }
                 if (state.rejections.isNotEmpty()) {
                     item { RejectionsCard(state.rejections) }
                 }
@@ -167,6 +177,42 @@ private fun RunCard(state: ResultsUiState, onStart: () -> Unit, onCancel: () -> 
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ScoringCard(
+    state: ResultsUiState,
+    onLoadEstimate: () -> Unit,
+    onScore: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val load by rememberUpdatedState(onLoadEstimate)
+    LaunchedEffect(state.kept.size) { load() }
+    val estimate = state.estimate
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Noter avec l'IA", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${state.kept.size} entreprises à noter, chaque note étant contre-vérifiée par un second modèle. " +
+                    "Seules celles au-dessus du seuil seront proposées au tri.",
+            )
+            if (estimate != null) {
+                Text(
+                    estimate.maxTotalUsd?.let {
+                        "Coût estimé : au plus ${"%.2f".format(
+                            it,
+                        )} \$ (budget ${"%.2f".format(estimate.budgetUsd)} \$, " +
+                            "déjà dépensé ${"%.2f".format(estimate.spentUsd)} \$)."
+                    }
+                        ?: "Coût inconnu pour ce modèle. La notation s'arrête au budget de la campagne (${"%.2f".format(
+                            estimate.budgetUsd,
+                        )} \$).",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Button(onClick = onScore) { Text("Lancer la notation") }
         }
     }
 }

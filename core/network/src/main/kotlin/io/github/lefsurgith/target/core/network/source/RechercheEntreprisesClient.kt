@@ -109,6 +109,7 @@ class RechercheEntreprisesClient @Inject constructor(
         val siege: EtabDto? = null,
         val matching_etablissements: List<EtabDto> = emptyList(),
         val complements: ComplementsDto? = null,
+        val dirigeants: List<DirigeantDto> = emptyList(),
     ) {
         fun toHit(query: CompanyQuery): CompanyHit? {
             val legalName = (nom_raison_sociale ?: nom_complet)?.trim()?.takeIf(String::isNotEmpty) ?: return null
@@ -128,6 +129,10 @@ class RechercheEntreprisesClient @Inject constructor(
                 commercialOptOut = opposition_diffusion_commerciale == true,
                 collectiveProcedureDate = null,
                 bodaccCheckedAtEpochMillis = null,
+                // Only legal persons: directors who are people are personal data and are not kept.
+                groupSirens = dirigeants.filter { it.type_dirigeant == "personne morale" }
+                    .mapNotNull { it.siren?.filter(Char::isDigit)?.takeIf { s -> s.length == 9 && s != siren } }
+                    .distinct(),
             )
             // The establishment that matched the zone: never the head office by default (homonym trap).
             val matching = matching_etablissements.firstOrNull { it.etat_administratif != "F" }
@@ -163,6 +168,10 @@ class RechercheEntreprisesClient @Inject constructor(
             active = etat_administratif != "F",
         )
     }
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class DirigeantDto(val type_dirigeant: String? = null, val siren: String? = null)
 
     @Suppress("PropertyName", "ConstructorParameterNaming")
     @Serializable

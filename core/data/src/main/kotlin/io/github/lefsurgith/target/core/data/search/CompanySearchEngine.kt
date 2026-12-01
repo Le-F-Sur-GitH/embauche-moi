@@ -39,9 +39,13 @@ enum class SearchPhase(val label: String) {
     FILTER("Application des filtres"),
     ENRICH("Recherche des sites officiels"),
     DONE("Terminé"),
+    SCORE("Notation par l'IA"),
 }
 
 enum class RunState { RUNNING, DONE, FAILED, CANCELLED }
+
+/** Scoring could not start or had to stop; the message is shown as is. */
+class ScoringStopped(message: String) : Exception(message)
 
 /** A failure that a retry later can fix (network, rate limit, server). */
 class RetryableSearchException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -167,7 +171,8 @@ class CompanySearchEngine @Inject constructor(
                     val c = hit.company
                     companies.upsertRegisterData(
                         c.siren, c.legalName, c.displayName, c.naf, c.sizeBand, c.legalForm, c.isAssociation,
-                        c.isPublic, c.active, c.creationDate, c.headOfficeAddress, c.commercialOptOut, now,
+                        c.isPublic, c.active, c.creationDate, c.headOfficeAddress, c.commercialOptOut,
+                        c.groupSirens.joinToString(","), now,
                     )
                     val e = hit.establishment
                     companies.insertCandidate(

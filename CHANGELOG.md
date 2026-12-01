@@ -4,6 +4,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L5 - Notation, contre-vérification, tri en swipe
+
+#### Ajouté
+- Notation IA des entreprises retenues, raisons obligatoirement sourcées, contre-vérification par
+  un second modèle, seuil de la campagne.
+- Estimation du coût avant lancement, budget IA par campagne, arrêt au budget.
+- Onglet Tri : cartes par campagne (note, raisons avec liens, points d'alerte, distance, taille,
+  secteur), glisser ou boutons, annulation, raison de refus, exclusion définitive.
+- Alerte avant de retenir une deuxième entreprise d'un même groupe.
+- Suggestions de critères tirées des refus, appliquées seulement après validation.
+- Notification "X entreprises prêtes à swiper".
+- Base v6 : notes, état du tri, groupes, budget IA.
+
+
 ### L4 - Site officiel, crawl, extraits
 
 #### Ajouté

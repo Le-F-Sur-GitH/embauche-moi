@@ -62,6 +62,8 @@ data class Campaign(
     val cvId: Long? = null,
     /** One application per SIREN per period (spec O5, default 6 months). */
     val reapplyAfterMonths: Int = DEFAULT_REAPPLY_MONTHS,
+    /** AI spending cap for this campaign, in USD of known prices (spec 3.4). */
+    val aiBudgetUsd: Double = DEFAULT_AI_BUDGET_USD,
     val createdAtEpochMillis: Long = 0,
     val updatedAtEpochMillis: Long = 0,
 ) {
@@ -69,6 +71,7 @@ data class Campaign(
         const val DEFAULT_THRESHOLD = 70
         const val MIN_THRESHOLD = 50
         const val DEFAULT_REAPPLY_MONTHS = 6
+        const val DEFAULT_AI_BUDGET_USD = 5.0
 
         /** The official radius search (`near_point`) is capped at 50 km (DECISIONS.md D-031). */
         const val MAX_RADIUS_KM = 50

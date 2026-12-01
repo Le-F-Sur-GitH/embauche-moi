@@ -33,6 +33,8 @@ data class CompanyEntity(
     /** Page whose text proved the link (legal notice). */
     @ColumnInfo(name = "site_evidence_url") val siteEvidenceUrl: String? = null,
     @ColumnInfo(name = "site_checked_at") val siteCheckedAt: Long? = null,
+    /** Comma-separated SIRENs of legal-person directors (holdings), for group duplicates (spec 13.1). */
+    @ColumnInfo(name = "group_sirens", defaultValue = "") val groupSirens: String = "",
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
@@ -73,6 +75,9 @@ data class CampaignCompanyEntity(
     /** Comma-separated `RejectionReason` names; empty when kept. */
     @ColumnInfo(name = "rejection_reasons") val rejectionReasons: String,
     @ColumnInfo(name = "found_at") val foundAt: Long,
+    /** `DismissReason` name when swiped left with a reason (spec 4.1). */
+    @ColumnInfo(name = "swipe_reason") val swipeReason: String? = null,
+    @ColumnInfo(name = "swiped_at") val swipedAt: Long? = null,
 )
 
 /** Persisted progress of a search (spec 3.4: resume after the app is killed). */
@@ -117,6 +122,7 @@ fun CompanyEntity.asModel() = Company(
     commercialOptOut = commercialOptOut,
     collectiveProcedureDate = collectiveProcedureDate,
     bodaccCheckedAtEpochMillis = bodaccCheckedAt,
+    groupSirens = groupSirens.split(',').filter(String::isNotBlank),
 )
 
 fun Company.asEntity(now: Long, validatedSite: String? = null) = CompanyEntity(
@@ -171,4 +177,39 @@ data class CompanyExcerptEntity(
     val title: String,
     val text: String,
     @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
+)
+
+/** AI score and cross-check of a company for a campaign (spec 3.3, 9.3 `CompanyScore`). */
+@Entity(
+    tableName = "company_score",
+    primaryKeys = ["campaign_id", "siren"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CampaignEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["campaign_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren")],
+)
+data class CompanyScoreEntity(
+    @ColumnInfo(name = "campaign_id") val campaignId: Long,
+    val siren: String,
+    val score: Int,
+    val verdict: String,
+    @ColumnInfo(name = "reasons_json") val reasonsJson: String,
+    @ColumnInfo(name = "red_flags_json") val redFlagsJson: String,
+    @ColumnInfo(name = "target_service") val targetService: String,
+    @ColumnInfo(name = "review_confirmed") val reviewConfirmed: Boolean,
+    @ColumnInfo(name = "review_issues_json") val reviewIssuesJson: String,
+    val model: String,
+    @ColumnInfo(name = "reviewer_model") val reviewerModel: String?,
+    @ColumnInfo(name = "scored_at") val scoredAt: Long,
 )

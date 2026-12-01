@@ -170,6 +170,15 @@ class HardFiltersTest {
     }
 
     @Test
+    fun `a group exclusion covers subsidiaries of the holding`() {
+        val c = campaign(exclusions = listOf(CampaignExclusion(ExclusionType.GROUP, "542051180")))
+        val subsidiary = company.copy(groupSirens = listOf("542051180"))
+        assertThat(
+            filters(c).evaluate(subsidiary, aixEstablishment).reasons,
+        ).containsExactly(RejectionReason.EXCLUDED_GROUP)
+    }
+
+    @Test
     fun `a recent application blocks the company`() {
         assertThat(filters(applied = setOf("477550370")).evaluate(company, aixEstablishment).reasons)
             .containsExactly(RejectionReason.ALREADY_APPLIED)

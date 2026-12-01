@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["siren", "score", "verdict", "reasons", "red_flags", "target_service"],
+  "properties": {
+    "siren": { "type": "string" },
+    "score": { "type": "integer" },
+    "verdict": { "type": "string", "enum": ["KEEP", "REJECT"] },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "source_url"],
+        "properties": {
+          "text": { "type": "string" },
+          "source_url": { "type": "string" }
+        }
+      }
+    },
+    "red_flags": { "type": "array", "items": { "type": "string" } },
+    "target_service": { "type": "string" }
+  }
+}

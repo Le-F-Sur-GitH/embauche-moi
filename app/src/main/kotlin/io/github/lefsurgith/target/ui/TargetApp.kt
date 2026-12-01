@@ -50,6 +50,9 @@ import io.github.lefsurgith.target.feature.search.navigation.searchScreen
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.settings.navigation.navigateToSettings
 import io.github.lefsurgith.target.feature.settings.navigation.settingsScreen
+import io.github.lefsurgith.target.feature.swipe.navigation.SwipeDeckRoute
+import io.github.lefsurgith.target.feature.swipe.navigation.navigateToSwipeDeck
+import io.github.lefsurgith.target.feature.swipe.navigation.swipeDeckScreen
 import io.github.lefsurgith.target.feature.swipe.navigation.swipeScreen
 import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
 
@@ -121,7 +124,8 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     campaignResultsScreen(onOpenCompany = navController::navigateToCompanyDetail)
     companyDetailScreen()
     campaignEditorScreen(onClose = navController::navigateUp)
-    swipeScreen()
+    swipeScreen(onOpenDeck = navController::navigateToSwipeDeck)
+    swipeDeckScreen(onOpenDetails = navController::navigateToCompanyDetail)
     lettersScreen()
     outboxScreen()
     trackingScreen()
@@ -143,6 +147,7 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     isOn(CampaignEditorRoute::class) -> R.string.title_campaign
     isOn(CampaignResultsRoute::class) -> R.string.title_results
     isOn(CompanyDetailRoute::class) -> R.string.title_company
+    isOn(SwipeDeckRoute::class) -> R.string.nav_swipe
     else -> R.string.app_name
 }
 

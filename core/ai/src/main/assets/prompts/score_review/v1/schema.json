@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agrees", "issues"],
+  "properties": {
+    "agrees": { "type": "boolean" },
+    "issues": { "type": "array", "items": { "type": "string" } }
+  }
+}

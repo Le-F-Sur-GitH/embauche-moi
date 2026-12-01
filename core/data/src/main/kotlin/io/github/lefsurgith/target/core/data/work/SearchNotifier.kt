@@ -40,7 +40,12 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
         ensureChannels()
         val text = when {
             progress == null -> "Préparation…"
+
             progress.phase == SearchPhase.COLLECT -> "${progress.collected} entreprises collectées"
+
+            progress.phase == SearchPhase.SCORE ->
+                "${progress.rejected} notées sur ${progress.collected}, ${progress.kept} proposées"
+
             else -> "${progress.phase.label} (${progress.collected} entreprises)"
         }
         return NotificationCompat.Builder(context, CHANNEL_PROGRESS)
@@ -61,6 +66,19 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle("$kept entreprises retenues")
                 .setContentText("$campaignName : $analyzed analysées, $kept passent tous les filtres.")
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    /** Spec 3.4: "X entreprises prêtes à swiper". */
+    fun readyToSwipe(campaignId: Long, campaignName: String, count: Int) {
+        post(
+            campaignId,
+            NotificationCompat.Builder(context, CHANNEL_RESULT)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("$count entreprises prêtes à swiper")
+                .setContentText("$campaignName : notation terminée.")
                 .setAutoCancel(true)
                 .build(),
         )

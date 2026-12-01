@@ -22,4 +22,5 @@ data class CampaignEntity(
     @ColumnInfo(name = "reapply_after_months") val reapplyAfterMonths: Int,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "ai_budget_usd", defaultValue = "5.0") val aiBudgetUsd: Double = 5.0,
 )

@@ -50,7 +50,10 @@ class HardFilters(
             zoneCheck(establishment)?.let(::add)
             if (company.siren in recentlyApplied) add(RejectionReason.ALREADY_APPLIED)
             if (company.siren in exclusions[ExclusionType.COMPANY].orEmpty()) add(RejectionReason.EXCLUDED_COMPANY)
-            if (company.siren in exclusions[ExclusionType.GROUP].orEmpty()) add(RejectionReason.EXCLUDED_GROUP)
+            val excludedGroups = exclusions[ExclusionType.GROUP].orEmpty()
+            if (company.siren in excludedGroups || company.groupSirens.any { it in excludedGroups }) {
+                add(RejectionReason.EXCLUDED_GROUP)
+            }
             val names = normalize(company.legalName + " " + company.displayName)
             if (exclusions[ExclusionType.KEYWORD].orEmpty().any { it.isNotEmpty() && it in names }) {
                 add(RejectionReason.EXCLUDED_KEYWORD)

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="feature_swipe_empty_title">Rien à trier</string>
-    <string name="feature_swipe_empty_message">Les entreprises retenues par la recherche apparaîtront ici, une carte à la fois.</string>
-</resources>

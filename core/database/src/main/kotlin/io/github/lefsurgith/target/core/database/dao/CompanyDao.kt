@@ -12,6 +12,7 @@ import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
+import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,12 @@ data class CandidateWithCompany(
 
 data class ReasonCount(val reasons: String, val count: Int)
 
+data class CampaignCount(val campaignId: Long, val count: Int)
+
+data class GroupRow(val siren: String, val legalName: String, val groupSirens: String)
+
+data class DismissRow(val naf: String?, val reason: String)
+
 @Dao
 interface CompanyDao {
 
@@ -35,14 +42,15 @@ interface CompanyDao {
         """
         INSERT INTO company (siren, legal_name, display_name, naf, size_band, legal_form, is_association, is_public,
             active, creation_date, head_office_address, commercial_opt_out, collective_procedure_date, bodacc_checked_at,
-            validated_site, updated_at)
+            validated_site, group_sirens, updated_at)
         VALUES (:siren, :legalName, :displayName, :naf, :sizeBand, :legalForm, :isAssociation, :isPublic, :active,
-            :creationDate, :headOfficeAddress, :commercialOptOut, NULL, NULL, NULL, :updatedAt)
+            :creationDate, :headOfficeAddress, :commercialOptOut, NULL, NULL, NULL, :groupSirens, :updatedAt)
         ON CONFLICT(siren) DO UPDATE SET legal_name = excluded.legal_name, display_name = excluded.display_name,
             naf = excluded.naf, size_band = excluded.size_band, legal_form = excluded.legal_form,
             is_association = excluded.is_association, is_public = excluded.is_public, active = excluded.active,
             creation_date = excluded.creation_date, head_office_address = excluded.head_office_address,
-            commercial_opt_out = excluded.commercial_opt_out, updated_at = excluded.updated_at
+            commercial_opt_out = excluded.commercial_opt_out, group_sirens = excluded.group_sirens,
+            updated_at = excluded.updated_at
         """,
     )
     suspend fun upsertRegisterData(
@@ -58,6 +66,7 @@ interface CompanyDao {
         creationDate: String?,
         headOfficeAddress: String?,
         commercialOptOut: Boolean,
+        groupSirens: String,
         updatedAt: Long,
     )
 
@@ -189,6 +198,69 @@ interface CompanyDao {
 
     @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND siren = :siren")
     fun observeCandidate(campaignId: Long, siren: String): Flow<CampaignCompanyEntity?>
+
+    // --- Scoring and swipe (L5) ---
+
+    @Transaction
+    @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND status = 'KEPT'")
+    suspend fun keptWithCompany(campaignId: Long): List<CandidateWithCompany>
+
+    @Upsert
+    suspend fun upsertScore(score: CompanyScoreEntity)
+
+    @Query("SELECT * FROM company_score WHERE campaign_id = :campaignId AND siren = :siren")
+    suspend fun getScore(campaignId: Long, siren: String): CompanyScoreEntity?
+
+    @Query("SELECT * FROM company_score WHERE campaign_id = :campaignId AND siren = :siren")
+    fun observeScore(campaignId: Long, siren: String): Flow<CompanyScoreEntity?>
+
+    @Query(
+        """
+        UPDATE campaign_company SET status = :status, swipe_reason = :swipeReason, swiped_at = :swipedAt
+        WHERE campaign_id = :campaignId AND siren = :siren
+        """,
+    )
+    suspend fun setStatus(
+        campaignId: Long,
+        siren: String,
+        status: CandidateStatus,
+        swipeReason: String?,
+        swipedAt: Long?,
+    )
+
+    /** Proposed companies, best score first (spec 4.1). */
+    @Transaction
+    @Query(
+        """
+        SELECT cc.* FROM campaign_company cc JOIN company_score s ON s.campaign_id = cc.campaign_id AND s.siren = cc.siren
+        WHERE cc.campaign_id = :campaignId AND cc.status = 'PROPOSED' ORDER BY s.score DESC, cc.siren
+        """,
+    )
+    fun observeProposed(campaignId: Long): Flow<List<CandidateWithCompany>>
+
+    @Query("SELECT * FROM company_score WHERE campaign_id = :campaignId")
+    fun observeScores(campaignId: Long): Flow<List<CompanyScoreEntity>>
+
+    @Query(
+        "SELECT campaign_id AS campaignId, COUNT(*) AS count FROM campaign_company WHERE status = 'PROPOSED' GROUP BY campaign_id",
+    )
+    fun observeProposedCounts(): Flow<List<CampaignCount>>
+
+    @Query(
+        """
+        SELECT c.siren, c.legal_name AS legalName, c.group_sirens AS groupSirens FROM campaign_company cc
+        JOIN company c ON c.siren = cc.siren WHERE cc.status = 'SELECTED'
+        """,
+    )
+    suspend fun selectedGroups(): List<GroupRow>
+
+    @Query(
+        """
+        SELECT c.naf AS naf, cc.swipe_reason AS reason FROM campaign_company cc JOIN company c ON c.siren = cc.siren
+        WHERE cc.campaign_id = :campaignId AND cc.status = 'DISMISSED' AND cc.swipe_reason IS NOT NULL
+        """,
+    )
+    fun observeDismissals(campaignId: Long): Flow<List<DismissRow>>
 
     // --- Search run ---
 

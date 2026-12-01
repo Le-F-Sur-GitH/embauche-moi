@@ -15,6 +15,7 @@ import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
+import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
 import io.github.lefsurgith.target.core.database.entity.CvParsedEntity
 import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
@@ -40,8 +41,9 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         SearchRunEntity::class,
         ApplicationHistoryEntity::class,
         CompanyExcerptEntity::class,
+        CompanyScoreEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
@@ -52,6 +54,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 3, to = 4),
         // v5 (L4): official site columns on company, company_excerpt table.
         AutoMigration(from = 4, to = 5),
+        // v6 (L5): company_score, swipe columns, company groups, campaign AI budget.
+        AutoMigration(from = 5, to = 6),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {

@@ -22,7 +22,7 @@ import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
-import io.github.lefsurgith.target.feature.swipe.navigation.swipeScreen
+import io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute
 import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
 import org.junit.Before
 import org.junit.Rule
@@ -51,7 +51,7 @@ class TargetAppTest {
                 // Profile and settings need Hilt and the encrypted database: stubbed to test the shell.
                 TargetApp(navGraph = {
                     composable<SearchRoute> { Text(SEARCH_STUB) }
-                    swipeScreen()
+                    composable<SwipeRoute> { Text("swipe-destination") }
                     lettersScreen()
                     outboxScreen()
                     trackingScreen()

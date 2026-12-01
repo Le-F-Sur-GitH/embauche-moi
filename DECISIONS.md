@@ -237,3 +237,39 @@ accueil puis 2 pages au plus par catégorie (à propos, services, carrières, ac
 mentions légales), 10 pages au total, 6 000 caractères de texte par page. Les extraits sont
 remplacés à chaque nouveau crawl et gardent leur URL source. 4 sites traités en parallèle,
 revérification au plus tous les 30 jours.
+
+## L5
+
+### D-041 Notation et contre-vérification
+- Note IA (tâche `SCORING`, prompt `score_company` v1) en JSON strict : SIREN recopié, note 0 à 100,
+  verdict, 1 à 5 raisons, points d'alerte, service visé. Chaque raison doit citer l'URL exacte d'une
+  source fournie (extrait du site validé, ou fiche du registre sur annuaire-entreprises.data.gouv.fr
+  pour les données officielles). Une raison sans source rend la réponse invalide : une relance,
+  puis l'entreprise n'est pas proposée.
+- Contre-vérification obligatoire par la tâche `SCORING_REVIEW` (prompt `score_review` v1), qui
+  vérifie chaque raison contre le texte de sa source. Désaccord = pas proposée (section 3.2, étape 6).
+- Proposée au tri seulement si : verdict KEEP, contre-vérification d'accord, note au moins égale au
+  seuil de la campagne. Notes, raisons, modèles utilisés et remarques du vérificateur sont gardés.
+
+### D-042 Coût et budget
+La notation se lance à la main, après affichage du coût estimé (nombre d'entreprises × coût
+maximal d'une note et de sa vérification, quand les prix sont connus). Budget IA par campagne,
+5 $ par défaut : la notation s'arrête avant de le dépasser et dit combien d'entreprises restent.
+Les appels à prix inconnu (hors Anthropic) ne sont pas comptés dans le budget, ce qui est affiché.
+
+### D-043 Tri
+Glisser à droite ou bouton "Retenir", à gauche ou "Écarter" (raison facultative), vers le haut ou
+"Détails". Les mêmes gestes existent en actions d'accessibilité (TalkBack). "Annuler" rétablit le
+dernier choix. "Exclure définitivement" ajoute une exclusion permanente, valable pour toutes les
+campagnes. Pas de favicon pour l'instant : un avatar à initiales évite de charger des images de
+sites tiers.
+
+### D-044 Groupes
+Les dirigeants personnes morales (holdings) renvoyés par l'API sont gardés comme SIREN de groupe ;
+les dirigeants personnes physiques ne sont jamais enregistrés. Retenir une entreprise d'un groupe
+déjà retenu demande confirmation. Une exclusion "Groupe" couvre aussi les filiales.
+
+### D-045 Apprentissage des refus
+À partir de 3 refus "secteur" sur un même code NAF, ou de 3 refus "trop loin", une suggestion est
+affichée (exclure le code NAF, donner 5 points de plus à la distance). Rien ne change sans
+"Appliquer" ; la campagne repasse alors en brouillon, comme après toute modification.
