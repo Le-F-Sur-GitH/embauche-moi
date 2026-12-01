@@ -334,3 +334,42 @@ Un nom n'est retenu que s'il apparaît sur le site officiel avec un rôle RH ("C
 recrutement"). Aucune adresse n'est jamais construite à partir d'un nom. Le genre n'est déduit que de
 la forme grammaticale du rôle (Chargée, Directrice...) ; sinon la formule reste "Madame, Monsieur,".
 Le destinataire de la lettre devient "À l'attention de <nom>, <rôle>" quand un recruteur est publié.
+
+## L8
+
+### D-053 Boîtes mail
+Jakarta Mail (Angus Mail 2.0, artefact compatible Android), SMTP et IMAP en SSL ou STARTTLS avec
+vérification du certificat. Une boîte n'est enregistrée qu'après un test SMTP et IMAP réussi ; le mot
+de passe d'application est chiffré (Tink) et jamais réaffiché. Guide intégré pour créer le mot de
+passe d'application Yahoo, Gmail et iCloud. Copie dans "Envoyés" par IMAP APPEND pour les fournisseurs
+qui ne la font pas (Yahoo, iCloud, Orange, Free, SFR, La Poste, personnalisé).
+
+### D-054 Outlook / Hotmail
+OAuth2 (MSAL) demande l'enregistrement d'une application Azure avec son identifiant client : non
+disponible pour l'instant, le préréglage est affiché comme non pris en charge.
+
+### D-055 File d'envoi
+- Rien ne part sans validation explicite, lettre par lettre ; pas de "tout valider" (4.2).
+- Créneaux : jours ouvrés de 8 h 30 à 18 h (heure de Paris), 3 à 9 minutes aléatoires entre deux
+  envois, quota par boîte (30 par jour par défaut, 80 au plus), répartition sur la boîte qui a le plus de
+  quota restant ; un jour plein reporte au jour ouvré suivant.
+- Contrôle final juste avant l'envoi : doublon SIREN sur la période, exclusions, lettre READY, CV présent,
+  boîte active, et site validé par le SIREN (objectif O2 : un site validé seulement par la raison sociale
+  n'autorise jamais un envoi automatique).
+- Adresse utilisée : niveau A ou B, niveau C seulement si l'option des adresses déduites est activée.
+- Échec : 3 tentatives (5, 10 puis 20 minutes plus tard, dans la plage horaire), puis FAILED avec
+  l'erreur lisible ; un refus d'identifiants passe directement en FAILED.
+- Pause globale en un geste.
+- Mail : formule d'appel, mail court, signature, téléphone, e-mail, puis la mention d'opposition STOP
+  (section 10). Pièces jointes : lettre PDF et CV tel quel. Message-ID généré par l'app, gardé pour les
+  relances dans le même fil (L9).
+- Après envoi : historique anti-doublon mis à jour, `mail_envoye.eml` écrit dans le dossier de
+  l'entreprise s'il existe.
+
+### D-056 Lettres modifiées à la main
+"Modifier" depuis la validation : la lettre modifiée repasse les contrôles bloquants sans IA ; si elle
+échoue, elle est enregistrée BLOCKED avec les motifs et ne peut pas partir.
+
+### D-057 Démarrage
+Carte "Pour bien démarrer" en tête des campagnes tant qu'il manque : profil complet, CV validé, modèles
+IA de notation et de lettres, boîte mail testée.

@@ -121,6 +121,35 @@ class FolderExporter @Inject constructor(
             ),
     )
 
+    /** The letter PDF, in memory, to attach to the mail (spec 7.2). */
+    suspend fun letterPdf(letter: LetterEntity): Pair<String, ByteArray> = withContext(Dispatchers.IO) {
+        val company = requireNotNull(companies.get(letter.siren))
+        val profile = profiles.get()?.asModel() ?: throw ExportException("Profil incomplet.")
+        val out = java.io.ByteArrayOutputStream()
+        PdfLetterWriter.write(layout(profile, company, letter), out)
+        "Lettre de motivation - ${safe(company.legalName)}.pdf" to out.toByteArray()
+    }
+
+    /** The CV as is (spec 2.2), or null when the file is missing. */
+    suspend fun cvPdf(campaign: Campaign): Pair<String, ByteArray>? = withContext(Dispatchers.IO) {
+        val profile = profiles.get()?.asModel() ?: return@withContext null
+        val doc =
+            campaign.cvId?.let { cvs.getDocument(it) } ?: cvs.observeDocuments().first().firstOrNull { it.isDefault }
+        val file = doc?.let { cvFiles.file(it.storedFileName) }?.takeIf { it.exists() } ?: return@withContext null
+        "CV - ${safe(profile.fullName)}.pdf" to file.readBytes()
+    }
+
+    /** `mail_envoye.eml` in the company folder, when the folder exists (spec 8). */
+    suspend fun writeSentMail(folderUri: String?, eml: ByteArray) = withContext(Dispatchers.IO) {
+        val folder =
+            folderUri?.let {
+                DocumentFile.fromTreeUri(context, Uri.parse(it))
+                    ?: DocumentFile.fromSingleUri(context, Uri.parse(it))
+            }
+                ?: return@withContext
+        runCatching { folder.replaceFile("mail_envoye.eml", "message/rfc822") { it.write(eml) } }
+    }
+
     private suspend fun recipient(siren: String, legalName: String): List<String> {
         val named = companies.contacts(siren).firstOrNull { it.name != null }
         return if (named != null) {

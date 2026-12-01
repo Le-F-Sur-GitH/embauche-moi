@@ -8,8 +8,10 @@ import io.github.lefsurgith.target.core.database.dao.CampaignDao
 import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import io.github.lefsurgith.target.core.database.dao.CvDao
 import io.github.lefsurgith.target.core.database.dao.ExclusionDao
+import io.github.lefsurgith.target.core.database.dao.MailDao
 import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import io.github.lefsurgith.target.core.database.entity.AiCallLogEntity
+import io.github.lefsurgith.target.core.database.entity.ApplicationEntity
 import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
 import io.github.lefsurgith.target.core.database.entity.BriefingEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
@@ -22,6 +24,7 @@ import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
 import io.github.lefsurgith.target.core.database.entity.CvParsedEntity
 import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
 import io.github.lefsurgith.target.core.database.entity.LetterEntity
+import io.github.lefsurgith.target.core.database.entity.MailAccountEntity
 import io.github.lefsurgith.target.core.database.entity.ProfileEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 
@@ -48,8 +51,10 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         LetterEntity::class,
         BriefingEntity::class,
         ContactEntity::class,
+        MailAccountEntity::class,
+        ApplicationEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
@@ -66,6 +71,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 6, to = 7),
         // v8 (L7): contacts.
         AutoMigration(from = 7, to = 8),
+        // v9 (L8): mail accounts and applications.
+        AutoMigration(from = 8, to = 9),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {
@@ -80,6 +87,8 @@ abstract class TargetDatabase : RoomDatabase() {
     abstract fun campaignDao(): CampaignDao
 
     abstract fun companyDao(): CompanyDao
+
+    abstract fun mailDao(): MailDao
 
     companion object {
         const val NAME = "target.db"

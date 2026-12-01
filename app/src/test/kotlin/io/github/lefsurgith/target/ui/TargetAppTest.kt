@@ -17,7 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.lefsurgith.target.R
 import io.github.lefsurgith.target.core.designsystem.theme.TargetTheme
 import io.github.lefsurgith.target.feature.letters.navigation.LettersRoute
-import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
+import io.github.lefsurgith.target.feature.outbox.navigation.OutboxRoute
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
@@ -52,7 +52,7 @@ class TargetAppTest {
                     composable<SearchRoute> { Text(SEARCH_STUB) }
                     composable<SwipeRoute> { Text("swipe-destination") }
                     composable<LettersRoute> { Text(LETTERS_STUB) }
-                    outboxScreen()
+                    composable<OutboxRoute> { Text("outbox-destination") }
                     trackingScreen()
                     composable<ProfileRoute> { Text(PROFILE_STUB) }
                     composable<SettingsRoute> { Text(SETTINGS_STUB) }

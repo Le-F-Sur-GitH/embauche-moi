@@ -119,6 +119,16 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate8To9AddsMailTables() {
+        helper.createDatabase(DB, 8).close()
+        helper.runMigrationsAndValidate(DB, 9, true).use { db ->
+            db.query("SELECT COUNT(*) FROM application").use {
+                assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

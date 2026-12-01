@@ -16,6 +16,7 @@ import io.github.lefsurgith.target.core.database.dao.CampaignDao
 import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import io.github.lefsurgith.target.core.database.dao.CvDao
 import io.github.lefsurgith.target.core.database.dao.ExclusionDao
+import io.github.lefsurgith.target.core.database.dao.MailDao
 import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import java.io.File
 import javax.inject.Singleton
@@ -63,4 +64,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCompanyDao(database: TargetDatabase): CompanyDao = database.companyDao()
+
+    @Provides
+    fun provideMailDao(database: TargetDatabase): MailDao = database.mailDao()
 }

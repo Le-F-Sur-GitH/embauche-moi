@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.core.database)
     api(projects.core.network)
     implementation(projects.core.documents)
+    api(projects.core.mail)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
@@ -21,6 +22,7 @@ dependencies {
 
     testImplementation(libs.robolectric)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.greenmail)
     testImplementation(libs.androidx.room.runtime)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)

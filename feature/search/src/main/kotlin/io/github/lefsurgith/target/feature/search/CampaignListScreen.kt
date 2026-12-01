@@ -78,6 +78,18 @@ internal fun CampaignListScreen(
         when {
             state.loading -> LoadingState("Chargement des campagnes")
 
+            state.campaigns.isEmpty() && state.setupSteps.isNotEmpty() -> Column(Modifier.padding(16.dp)) {
+                SetupCard(state.setupSteps)
+                EmptyState(
+                    icon = Icons.Filled.Search,
+                    title = "Aucune campagne",
+                    message = "Une campagne réunit vos critères : contrat, postes, secteurs, zone " +
+                        "et taille d'entreprise.",
+                    actionLabel = "Créer une campagne",
+                    onAction = { naming = true },
+                )
+            }
+
             state.campaigns.isEmpty() -> EmptyState(
                 icon = Icons.Filled.Search,
                 title = "Aucune campagne",
@@ -90,6 +102,7 @@ internal fun CampaignListScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.setupSteps.isNotEmpty()) item { SetupCard(state.setupSteps) }
                 items(state.campaigns, key = { it.id }) { campaign ->
                     CampaignCard(
                         campaign = campaign,
@@ -206,4 +219,15 @@ private fun NameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text("Créer") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
     )
+}
+
+/** Onboarding (spec 9.4): what is left before the first application can leave. */
+@Composable
+private fun SetupCard(steps: List<String>, modifier: Modifier = Modifier) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Pour bien démarrer", style = MaterialTheme.typography.titleMedium)
+            steps.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
 }

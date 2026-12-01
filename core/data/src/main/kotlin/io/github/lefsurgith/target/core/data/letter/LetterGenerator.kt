@@ -159,6 +159,47 @@ class LetterGenerator @Inject constructor(
         return save(blocked)
     }
 
+    /**
+     * The user's own edit of a letter (spec 4.2 "haut = éditer"): the blocking checks run again; a
+     * failing edit is saved as BLOCKED with its reasons.
+     */
+    suspend fun applyEdit(
+        campaignId: Long,
+        siren: String,
+        tone: LetterTone,
+        body: String,
+        emailBody: String,
+    ): List<String> {
+        val stored = requireNotNull(companies.getLetter(campaignId, siren, tone.name)) { "No letter to edit" }
+        val campaign = requireNotNull(campaigns.get(campaignId))
+        val company = requireNotNull(companies.get(siren))
+        val profile = profiles.get()?.asModel() ?: return listOf("Profil incomplet.")
+        val facts = Json {
+            ignoreUnknownKeys = true
+        }.decodeFromString(ListSerializer(LetterFact.serializer()), stored.factsJson)
+        val letter = Letter(
+            campaignId, siren, tone, stored.subject, stored.salutation, body.trim(), emailBody.trim(), facts,
+            LetterStatus.READY, emptyList(), stored.attempts, clock(),
+        )
+        val ctx = LetterChecks.Context(
+            legalName = company.legalName,
+            otherLegalNames = companies.otherLegalNames(siren),
+            expectedSalutation = stored.salutation,
+            excerptIds = companies.observeExcerpts(siren).first().map { it.id }.toSet(),
+            campaign = campaign,
+            blacklist = settings.current(),
+            candidateFullName = profile.fullName,
+        )
+        val problems = LetterChecks.check(letter, ctx)
+        save(
+            letter.copy(
+                status = if (problems.isEmpty()) LetterStatus.READY else LetterStatus.BLOCKED,
+                blockReasons = problems,
+            ),
+        )
+        return problems
+    }
+
     private fun stopOrRetry(reason: AiFailure) {
         when (reason) {
             is AiFailure.NotConfigured -> throw ScoringStopped(reason.userMessage())

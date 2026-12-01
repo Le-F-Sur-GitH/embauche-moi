@@ -1,0 +1,211 @@
+package io.github.lefsurgith.target.core.data.mail
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import com.icegreen.greenmail.util.GreenMail
+import com.icegreen.greenmail.util.ServerSetupTest
+import io.github.lefsurgith.target.core.data.contact.ContactSettingsRepository
+import io.github.lefsurgith.target.core.data.letter.FolderExporter
+import io.github.lefsurgith.target.core.data.referential.ReferentialRepository
+import io.github.lefsurgith.target.core.data.repository.CampaignRepository
+import io.github.lefsurgith.target.core.database.TargetDatabase
+import io.github.lefsurgith.target.core.database.entity.ContactEntity
+import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
+import io.github.lefsurgith.target.core.database.entity.LetterEntity
+import io.github.lefsurgith.target.core.database.entity.asEntity
+import io.github.lefsurgith.target.core.datastore.SecretKey
+import io.github.lefsurgith.target.core.datastore.SecretStore
+import io.github.lefsurgith.target.core.documents.CvFileStore
+import io.github.lefsurgith.target.core.mail.MailClient
+import io.github.lefsurgith.target.core.model.mail.MailAccount
+import io.github.lefsurgith.target.core.model.mail.MailProvider
+import io.github.lefsurgith.target.core.model.mail.STOP_FOOTER
+import io.github.lefsurgith.target.core.model.mail.Security
+import io.github.lefsurgith.target.core.model.mail.SendSchedule
+import io.github.lefsurgith.target.core.model.profile.Profile
+import java.io.File
+import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OutboxTest {
+
+    private lateinit var db: TargetDatabase
+    private lateinit var greenMail: GreenMail
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val outboxSettings by lazy { OutboxSettings(context) }
+
+    /** Tuesday 1 December 2026, 10:00 in Paris. */
+    private var now = LocalDateTime.of(2026, 12, 1, 10, 0).atZone(SendSchedule.ZONE).toInstant().toEpochMilli()
+
+    private class MemorySecrets : SecretStore {
+        val values = MutableStateFlow<Map<SecretKey, String>>(emptyMap())
+        override suspend fun put(key: SecretKey, value: String) {
+            values.value = values.value + (key to value)
+        }
+        override suspend fun get(key: SecretKey) = values.value[key]
+        override suspend fun remove(key: SecretKey) {
+            values.value = values.value - key
+        }
+        override fun observeStoredKeys(): Flow<Set<SecretKey>> = values.map { it.keys }
+        override suspend fun clear() {
+            values.value = emptyMap()
+        }
+    }
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(context, TargetDatabase::class.java).allowMainThreadQueries().build()
+        greenMail = GreenMail(arrayOf(ServerSetupTest.SMTP, ServerSetupTest.IMAP)).apply {
+            start()
+            setUser("camille@example.org", "camille@example.org", "secret")
+            setUser("rh@exemple-logiciel.fr", "rh@exemple-logiciel.fr", "x")
+        }
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        greenMail.stop()
+    }
+
+    private suspend fun outbox(siteStatus: String = "VALIDATED_SIREN", quota: Int = 30): Pair<Outbox, Long> {
+        db.profileDao().upsert(
+            Profile("Camille", "Martin", "0600000000", "camille@example.org", "Aix-en-Provence").asEntity(1),
+        )
+        val cvFiles = CvFileStore(context)
+        File(context.filesDir, "cv").mkdirs()
+        cvFiles.file("cv.pdf").writeBytes("%PDF-1.7 cv".toByteArray())
+        db.cvDao().insertDocument(
+            CvDocumentEntity(
+                0,
+                "CV",
+                "cv.pdf",
+                1,
+                1,
+                true,
+                "x",
+                io.github.lefsurgith.target.core.model.cv.CvParseState.VALIDATED,
+            ),
+        )
+        val campaigns = CampaignRepository(db.campaignDao(), db.cvDao())
+        val id = campaigns.create("C")
+        val dao = db.companyDao()
+        dao.upsertRegisterData(
+            "552100554", "EXEMPLE LOGICIEL", "EXEMPLE LOGICIEL", "62.01Z", "12", "5710", false, false, true,
+            null, null, false, "", 1,
+        )
+        dao.setSite("552100554", "https://exemple-logiciel.fr/", siteStatus, null, 1)
+        dao.replaceContacts(
+            "552100554",
+            listOf(
+                ContactEntity(
+                    0, "552100554", "rh@exemple-logiciel.fr", null, null, null, "https://exemple-logiciel.fr/",
+                    "A", "HR_EMAIL", null, 1,
+                ),
+            ),
+        )
+        dao.upsertLetter(
+            LetterEntity(
+                id, "552100554", "PRO_SOBRE", "Candidature spontanée - Alternance Développeuse - Camille Martin",
+                "Madame, Monsieur,", "Corps de la lettre.", "Mail court pour EXEMPLE LOGICIEL.", "[]", "READY",
+                "[]", 1, 1,
+            ),
+        )
+        val secrets = MemorySecrets()
+        val accounts = MailAccountRepository(db.mailDao(), secrets, MailClient())
+        val account = MailAccount(
+            provider = MailProvider.CUSTOM, email = "camille@example.org", displayName = "Camille Martin",
+            smtpHost = "127.0.0.1", smtpPort = ServerSetupTest.SMTP.port, smtpSecurity = Security.NONE,
+            imapHost = "127.0.0.1", imapPort = ServerSetupTest.IMAP.port, dailyQuota = quota,
+        )
+        assertThat(accounts.add(account, "secret")).isNull()
+        val folders = FolderExporter(
+            context,
+            dao,
+            db.profileDao(),
+            db.cvDao(),
+            cvFiles,
+            ReferentialRepository({ File("src/main/assets/$it").readText() }, Dispatchers.Unconfined),
+        )
+        val outbox = Outbox(
+            context, db.mailDao(), dao, db.exclusionDao(), campaigns, db.profileDao(), accounts, MailClient(), folders,
+            ContactSettingsRepository(context), outboxSettings,
+        ).also {
+            it.clock = { now }
+            it.scheduleWork = {}
+            it.letterPdf =
+                { letter -> "Lettre de motivation - EXEMPLE LOGICIEL.pdf" to "%PDF-1.7 ${letter.siren}".toByteArray() }
+        }
+        return outbox to id
+    }
+
+    @Test
+    fun queuedMailIsSentWithAttachmentsFooterAndHistory() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).isNull()
+        outbox.sendDue()
+
+        // The delivered mail plus its copy filed in "Sent" (provider that does not file it itself).
+        val all = greenMail.getReceivedMessagesForDomain("exemple-logiciel.fr")
+        assertThat(all.map { it.messageID }.distinct()).hasSize(1)
+        assertThat(all).hasLength(2)
+        val received = all.first()
+        assertThat(received.allRecipients.single().toString()).isEqualTo("rh@exemple-logiciel.fr")
+        val raw = String(java.io.ByteArrayOutputStream().also { received.writeTo(it) }.toByteArray())
+        assertThat(raw).contains("Lettre de motivation")
+        assertThat(raw).contains("CV - Camille Martin.pdf")
+        val text = (received.content as jakarta.mail.internet.MimeMultipart).getBodyPart(0).content as String
+        assertThat(text).startsWith("Madame, Monsieur,")
+        assertThat(text).endsWith(STOP_FOOTER)
+        val app = db.mailDao().application(id, "552100554")!!
+        assertThat(app.status).isEqualTo(AppStatus.SENT)
+        assertThat(app.messageId).isNotNull()
+        assertThat(db.companyDao().appliedSince(0)).containsExactly("552100554")
+    }
+
+    @Test
+    fun sameCompanyCannotBeQueuedTwiceInThePeriod() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        outbox.queue(id, "552100554", "PRO_SOBRE")
+        outbox.sendDue()
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).contains("Déjà candidaté")
+    }
+
+    @Test
+    fun siteValidatedByNameOnlyIsNeverSentTo() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox(siteStatus = "VALIDATED_NAME")
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).contains("non validé par le SIREN")
+        assertThat(greenMail.receivedMessages).isEmpty()
+    }
+
+    @Test
+    fun nothingLeavesOutsideTheWindowOrWhenPaused() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        now = LocalDateTime.of(2026, 12, 5, 11, 0).atZone(SendSchedule.ZONE).toInstant().toEpochMilli() // Saturday
+        outbox.queue(id, "552100554", "PRO_SOBRE")
+        val app = db.mailDao().application(id, "552100554")!!
+        val monday = LocalDateTime.of(2026, 12, 7, 8, 30).atZone(SendSchedule.ZONE).toInstant().toEpochMilli()
+        assertThat(app.scheduledAt).isEqualTo(monday)
+        outbox.sendDue()
+        assertThat(greenMail.receivedMessages).isEmpty()
+
+        now = monday + 60_000
+        outboxSettings.setPaused(true)
+        outbox.sendDue()
+        assertThat(greenMail.receivedMessages).isEmpty()
+    }
+}

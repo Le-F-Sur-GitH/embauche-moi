@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L8 - Boîtes mail, file d'envoi, validation des lettres
+
+#### Ajouté
+- Boîtes mail multi-fournisseurs (Yahoo, Gmail, iCloud, Orange, Free, SFR, La Poste, personnalisé),
+  test SMTP et IMAP obligatoire, guide du mot de passe d'application, copie dans "Envoyés".
+- Onglet Envoi : validation des lettres une par une (envoyer, écarter, modifier, dossier seulement),
+  file d'envoi, historique, pause globale.
+- File d'envoi : jours ouvrés 8 h 30 - 18 h, espacement aléatoire de 3 à 9 minutes, quota par boîte,
+  rotation, contrôle final avant envoi, 3 tentatives, mention STOP, `mail_envoye.eml`.
+- Carte "Pour bien démarrer" sur l'écran des campagnes.
+- Base v9 : boîtes mail et candidatures.
+
+
 ### L7 - Contacts et niveaux de confiance
 
 #### Ajouté

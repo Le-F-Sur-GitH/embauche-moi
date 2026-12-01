@@ -29,7 +29,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     unitTests.isIncludeAndroidResources = true
                 }
                 packaging {
-                    resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*")
+                    resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*", "/META-INF/NOTICE*")
                 }
                 lint {
                     abortOnError = true

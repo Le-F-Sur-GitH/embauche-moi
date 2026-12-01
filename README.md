@@ -20,7 +20,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L5 | Scoring, contre-vérification, swipe entreprises | En cours de revue |
 | L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | En cours de revue |
 | L7 | Recherche de contacts et niveaux de confiance | En cours de revue |
-| L8 | Boîtes mail, file d'envoi, swipe lettres | A faire |
+| L8 | Boîtes mail, file d'envoi, swipe lettres | En cours de revue |
 | L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
 | L10 | Formulaires web, export, tableau de bord | A faire |
 | L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | A faire |
@@ -44,13 +44,13 @@ core/datastore          Secrets chiffrés (Tink + Keystore), préférences IA
 core/data               Dépôts (profil, CV, campagnes, IA) et référentiels NAF / ROME / géo embarqués
 core/network            Client HTTP, sources (Recherche d'entreprises, BODACC, BAN, Sirene, geo.api), crawler
 core/ai                 Fournisseurs IA, runner de tâches, prompts versionnés (assets/prompts)
-core/mail               (L8) SMTP / IMAP
+core/mail               SMTP / IMAP (Angus Mail)
 core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF
 feature/profile         Profil et CV
 feature/search          Campagnes, critères, recherche et résultats
 feature/swipe           Tri des entreprises proposées (swipe)
 feature/letters         Lettres, contrôles, dossiers de candidature, briefings
-feature/outbox          File d'envoi
+feature/outbox          Boîtes mail, validation des lettres, file d'envoi
 feature/tracking        Suivi des candidatures
 feature/settings        Paramètres (clés IA, boîtes mail)
 build-logic             Plugins Gradle de convention
@@ -85,6 +85,7 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
 6. Résultats > Lancer la notation (coût estimé affiché), puis onglet Tri.
 7. Onglet Lettres : choisir le dossier de rangement, générer la lettre (un ou plusieurs tons), le
    briefing, puis créer le dossier de candidature.
+8. Onglet Envoi : ajouter une boîte mail (testée), puis valider les lettres une par une.
 
 ## Données ouvertes utilisées
 
