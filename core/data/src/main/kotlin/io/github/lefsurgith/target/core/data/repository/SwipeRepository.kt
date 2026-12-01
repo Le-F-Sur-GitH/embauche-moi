@@ -123,6 +123,26 @@ class SwipeRepository @Inject constructor(
         }?.let { GroupConflict(it.legalName) }
     }
 
+    /**
+     * Bulk "Postuler": every chosen company is selected and its letter written in the background.
+     * Nothing is sent: letters wait in Candidatures for a read.
+     */
+    suspend fun applyAll(choices: Map<Long, List<String>>) {
+        choices.forEach { (campaignId, sirens) ->
+            sirens.forEach { select(campaignId, it) }
+            val request = OneTimeWorkRequestBuilder<io.github.lefsurgith.target.core.data.work.LetterBatchWorker>()
+                .setInputData(workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId))
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                io.github.lefsurgith.target.core.data.work.LetterBatchWorker.uniqueName(campaignId),
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                request,
+            )
+        }
+    }
+
     /** Right swipe: a letter will be prepared. Never sends anything by itself. */
     suspend fun select(campaignId: Long, siren: String) =
         companies.setStatus(campaignId, siren, CandidateStatus.SELECTED, null, clock())

@@ -4,7 +4,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
-import io.github.lefsurgith.target.feature.swipe.SwipeHomeEntry
 import io.github.lefsurgith.target.feature.swipe.deck.SwipeDeckEntry
 import kotlinx.serialization.Serializable
 
@@ -20,8 +19,20 @@ fun NavController.navigateToSwipe(navOptions: NavOptions? = null) = navigate(Swi
 
 fun NavController.navigateToSwipeDeck(campaignId: Long) = navigate(SwipeDeckRoute(campaignId))
 
-fun NavGraphBuilder.swipeScreen(onOpenDeck: (Long) -> Unit) {
-    composable<SwipeRoute> { SwipeHomeEntry(onOpenDeck = onOpenDeck) }
+fun NavGraphBuilder.swipeScreen(
+    onOpenDeck: (Long) -> Unit,
+    onOpenDetails: (Long, String) -> Unit,
+    onOpenApplications: () -> Unit,
+    onOpenHome: () -> Unit,
+) {
+    composable<SwipeRoute> {
+        io.github.lefsurgith.target.feature.swipe.sort.SortEntry(
+            onOpenDeck = onOpenDeck,
+            onOpenDetails = onOpenDetails,
+            onOpenApplications = onOpenApplications,
+            onOpenHome = onOpenHome,
+        )
+    }
 }
 
 fun NavGraphBuilder.swipeDeckScreen(onOpenDetails: (Long, String) -> Unit) {

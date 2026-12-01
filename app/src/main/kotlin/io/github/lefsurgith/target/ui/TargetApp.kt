@@ -94,7 +94,9 @@ fun TargetApp(
         ?: TopLevelDestination.entries.firstOrNull { tab -> tab.children.any { currentDestination.isOn(it) } }
 
     // Home and the running machine draw their own header.
-    val ownHeader = currentDestination.isOn(HomeRoute::class) || currentDestination.isOn(SearchProgressRoute::class)
+    val ownHeader = currentDestination.isOn(HomeRoute::class) ||
+        currentDestination.isOn(SearchProgressRoute::class) ||
+        currentDestination.isOn(io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute::class)
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -182,7 +184,12 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     campaignResultsScreen(onOpenCompany = navController::navigateToCompanyDetail)
     companyDetailScreen()
     campaignEditorScreen(onClose = navController::navigateUp)
-    swipeScreen(onOpenDeck = navController::navigateToSwipeDeck)
+    swipeScreen(
+        onOpenDeck = navController::navigateToSwipeDeck,
+        onOpenDetails = navController::navigateToCompanyDetail,
+        onOpenApplications = { navController.navigateToTopLevel(TopLevelDestination.LETTERS) },
+        onOpenHome = { navController.navigateToTopLevel(TopLevelDestination.HOME) },
+    )
     swipeDeckScreen(onOpenDetails = navController::navigateToCompanyDetail)
     lettersScreen()
     outboxScreen(onOpenForm = navController::navigateToForm)

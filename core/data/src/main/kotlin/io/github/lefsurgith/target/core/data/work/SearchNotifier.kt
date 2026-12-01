@@ -84,6 +84,19 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
         )
     }
 
+    /** End of a bulk "Postuler": the letters wait for a read. */
+    fun lettersReady(campaignId: Long, count: Int) {
+        post(
+            campaignId,
+            NotificationCompat.Builder(context, CHANNEL_RESULT)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("$count lettres prêtes, grand fou")
+                .setContentText("Relis-les et envoie-les depuis Candidatures.")
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
     fun failed(campaignId: Long, campaignName: String, message: String) {
         post(
             campaignId,
