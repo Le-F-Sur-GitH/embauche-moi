@@ -415,3 +415,30 @@ ou "Possiblement" sur les 8 mêmes premiers chiffres. Aucune donnée d'appel enr
 Mode entretien : briefing, pitch de 30 secondes et 3 points forts ; chaque point fort cite un élément
 présent tel quel dans le profil, sinon la génération est rejetée. Liste "à rappeler" : réponse positive
 sans suite depuis 7 jours, avec numéro publié et briefing ; "Fait" la retire.
+
+## L10
+
+### D-064 Formulaires web
+Le formulaire de contact ou de carrière relevé sur le site validé s'ouvre dans une WebView. Un script
+remplit les champs visibles reconnus (prénom, nom, e-mail, téléphone, objet, message) ; les valeurs
+passent par un littéral JSON, aucun contenu ne peut devenir du code. Le script ne clique jamais, ne
+soumet jamais, ne touche ni aux mots de passe, ni aux champs cachés, ni aux fichiers. Remplissage
+automatique seulement sur le domaine validé ; ailleurs, uniquement sur "Remplir". Le sélecteur de
+fichier du site reçoit le CV. L'utilisateur envoie lui-même avec le bouton du site puis déclare
+"J'ai envoyé le formulaire" : statut FORM_SUBMITTED et historique anti-doublon. L'envoi étant fait
+par l'utilisateur sur le site, un site validé par la raison sociale suffit ici (la règle O2 reste
+stricte pour les e-mails automatiques). Pas d'accès fichiers ni contenus pour la WebView.
+
+### D-065 Export
+CSV pour Excel français (UTF-8 avec BOM, point-virgule, cellules entre guillemets) et XLSX minimal
+écrit par l'app (sans bibliothèque). Les cellules commençant par = + - @ sont préfixées d'une
+apostrophe (pas d'injection de formule). Fichier créé par le sélecteur système.
+
+### D-066 Tableau de bord et tons
+Taux de réponse = réponses humaines (ni automatiques ni retours en erreur) / envois. Par campagne, par
+ton, par secteur (division NAF). Un ton n'est suggéré qu'avec au moins 10 envois sur au moins deux
+tons et un meilleur taux de réponses positives sans égalité ; sinon "pas encore assez d'envois".
+
+### D-067 Widget
+Widget RemoteViews (sans dépendance) : envois du jour, réponses, prochaine relance. Uniquement des
+nombres et une date, aucune donnée personnelle. Rafraîchi après chaque envoi et chaque relève.

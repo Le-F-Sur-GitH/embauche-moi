@@ -15,6 +15,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /** One card of the letter swipe (spec 4.2). */
 data class LetterCard(
@@ -29,6 +30,8 @@ data class LetterCard(
     val body: String,
     val emailBody: String,
     val attachments: List<String>,
+    /** Contact or careers form of the validated site (spec 7.4), when there is one. */
+    val formUrl: String? = null,
 ) {
     val canSend: Boolean get() = contact?.email != null
 }
@@ -52,6 +55,8 @@ class OutboxRepository @Inject constructor(
     private val outbox: Outbox,
     private val generator: LetterGenerator,
     private val contactSettings: ContactSettingsRepository,
+    private val folders: io.github.lefsurgith.target.core.data.letter.FolderExporter,
+    private val profiles: io.github.lefsurgith.target.core.data.repository.ProfileRepository,
     val settings: OutboxSettings,
 ) {
     /** Ready letters of selected companies without an application yet, newest first. */
@@ -73,7 +78,8 @@ class OutboxRepository @Inject constructor(
             val campaign = byCampaign[key.first] ?: return@mapNotNull null
             val contact = with(ContactFinder) { contactsBySiren[row.candidate.siren].orEmpty().map { it.toModel() } }
                 .firstOrNull { it.email != null && (it.level.sendable || (it.level == ContactLevel.C && allowC)) }
-            card(campaign.name, row.company.legalName, letter, contact)
+            val form = contactsBySiren[row.candidate.siren].orEmpty().firstOrNull { it.kind == "FORM" }?.sourceUrl
+            card(campaign.name, row.company.legalName, letter, contact).copy(formUrl = form)
         }
     }
 
@@ -104,6 +110,41 @@ class OutboxRepository @Inject constructor(
 
     suspend fun cancel(applicationId: Long) = outbox.cancel(applicationId)
 
+    suspend fun formSubmitted(campaignId: Long, siren: String, tone: String): String? =
+        outbox.formSubmitted(campaignId, siren, tone)
+
+    suspend fun cvForUpload(campaignId: Long): java.io.File? = campaigns.get(campaignId)?.let {
+        folders.cvFileForUpload(it)
+    }
+
+    suspend fun formValues(context: FormContext): io.github.lefsurgith.target.core.model.form.FormValues {
+        val p = profiles.profile.first()
+        return io.github.lefsurgith.target.core.model.form.FormValues(
+            p.firstName,
+            p.lastName,
+            p.displayEmail,
+            p.phone,
+            context.subject,
+            context.message,
+        )
+    }
+
+    /** Everything the form page needs, read again from the database. */
+    suspend fun formContext(campaignId: Long, siren: String, tone: String): FormContext? {
+        val letter = companies.getLetter(campaignId, siren, tone) ?: return null
+        val company = companies.get(siren) ?: return null
+        val form =
+            companies.contacts(siren).firstOrNull { it.kind == "FORM" }?.sourceUrl ?: company.validatedSite
+                ?: return null
+        return FormContext(
+            company.legalName,
+            form,
+            company.validatedSite,
+            letter.subject,
+            letter.salutation + "\n\n" + letter.emailBody,
+        )
+    }
+
     suspend fun setPaused(paused: Boolean) {
         settings.setPaused(paused)
         if (!paused) outbox.scheduleWork(0)
@@ -123,3 +164,11 @@ class OutboxRepository @Inject constructor(
         attachments = listOf("Lettre de motivation - $legalName.pdf", "CV.pdf"),
     )
 }
+
+data class FormContext(
+    val legalName: String,
+    val url: String,
+    val validatedSite: String?,
+    val subject: String,
+    val message: String,
+)

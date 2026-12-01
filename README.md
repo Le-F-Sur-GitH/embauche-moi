@@ -22,7 +22,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L7 | Recherche de contacts et niveaux de confiance | En cours de revue |
 | L8 | Boîtes mail, file d'envoi, swipe lettres | En cours de revue |
 | L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
-| L10 | Formulaires web, export, tableau de bord | A faire |
+| L10 | Formulaires web, export, tableau de bord | En cours de revue |
 | L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | A faire |
 | L12 | Durcissement et recette | A faire |
 
@@ -86,7 +86,8 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
 7. Onglet Lettres : choisir le dossier de rangement, générer la lettre (un ou plusieurs tons), le
    briefing, puis créer le dossier de candidature.
 8. Onglet Envoi : ajouter une boîte mail (testée), puis valider les lettres une par une.
-9. Onglet Suivi : réponses classées, entretiens, relances, liste à rappeler, mode entretien.
+9. Onglet Suivi : réponses classées, entretiens, relances, liste à rappeler, mode entretien,
+   tableau de bord et export XLSX / CSV. Widget d'écran d'accueil disponible.
 
 ## Données ouvertes utilisées
 

@@ -29,6 +29,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import io.github.lefsurgith.target.R
 import io.github.lefsurgith.target.feature.letters.navigation.lettersScreen
+import io.github.lefsurgith.target.feature.outbox.navigation.formScreen
+import io.github.lefsurgith.target.feature.outbox.navigation.navigateToForm
 import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
 import io.github.lefsurgith.target.feature.profile.navigation.CvReviewRoute
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
@@ -141,7 +143,8 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     swipeScreen(onOpenDeck = navController::navigateToSwipeDeck)
     swipeDeckScreen(onOpenDetails = navController::navigateToCompanyDetail)
     lettersScreen()
-    outboxScreen()
+    outboxScreen(onOpenForm = navController::navigateToForm)
+    formScreen(onDone = navController::navigateUp)
     trackingScreen(onOpenInterview = navController::navigateToInterview)
     interviewScreen()
     profileScreen(onOpenCvReview = navController::navigateToCvReview)

@@ -18,4 +18,5 @@
     <string name="action_open_profile">Ouvrir le profil</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="action_back">Retour</string>
+    <string name="widget_description">Envois du jour, réponses et prochaine relance</string>
 </resources>

@@ -32,6 +32,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -207,5 +208,45 @@ class OutboxTest {
         outboxSettings.setPaused(true)
         outbox.sendDue()
         assertThat(greenMail.receivedMessages).isEmpty()
+    }
+
+    @Test
+    fun formSubmittedByTheUserIsRecordedOnceWithHistory() = runTest(timeout = 3.minutes) {
+        // Forms are sent by the user on the site: a site validated by name is enough.
+        val (outbox, id) = outbox(siteStatus = "VALIDATED_NAME")
+        assertThat(outbox.formSubmitted(id, "552100554", "PRO_SOBRE")).isNull()
+        val app = db.mailDao().application(id, "552100554")!!
+        assertThat(app.status).isEqualTo(AppStatus.FORM_SUBMITTED)
+        assertThat(app.sentAt).isEqualTo(now)
+        assertThat(db.companyDao().appliedSince(0)).containsExactly("552100554")
+        assertThat(outbox.formSubmitted(id, "552100554", "PRO_SOBRE")).isNotNull()
+        assertThat(greenMail.receivedMessages).isEmpty()
+    }
+
+    @Test
+    fun reportAndWidgetCountWhatWasSent() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        outbox.queue(id, "552100554", "PRO_SOBRE")
+        outbox.sendDue()
+        val reports = io.github.lefsurgith.target.core.data.report.ReportRepository(
+            context,
+            db.mailDao(),
+            db.companyDao(),
+            CampaignRepository(db.campaignDao(), db.cvDao()),
+            ReferentialRepository({ File("src/main/assets/$it").readText() }, Dispatchers.Unconfined),
+        )
+        val rows = reports.rows.first()
+        assertThat(rows.single().status).isEqualTo("Envoyée")
+        assertThat(rows.single().contact).isEqualTo("rh@exemple-logiciel.fr")
+        assertThat(reports.dashboard.first().total.sent).isEqualTo(1)
+
+        val widget = io.github.lefsurgith.target.core.data.tracking.WidgetSummaryProvider(
+            context,
+            db.mailDao(),
+            io.github.lefsurgith.target.core.data.tracking.TrackingSettings(context),
+        ).also { it.clock = { now } }
+        val summary = widget.summary()
+        assertThat(summary.sentToday).isEqualTo(1)
+        assertThat(summary.nextFollowUp).isNotNull()
     }
 }

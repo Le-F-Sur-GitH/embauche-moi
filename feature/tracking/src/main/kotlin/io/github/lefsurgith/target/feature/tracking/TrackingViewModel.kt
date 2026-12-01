@@ -25,19 +25,24 @@ data class TrackingUiState(
     val items: List<TrackedApplication> = emptyList(),
     val callBacks: List<CallBack> = emptyList(),
     val prefs: TrackingPrefs = TrackingPrefs(),
+    val dashboard: io.github.lefsurgith.target.core.model.report.Dashboard? = null,
     val message: String? = null,
 )
 
 @HiltViewModel
-class TrackingViewModel @Inject constructor(private val repository: TrackingRepository) : ViewModel() {
+class TrackingViewModel @Inject constructor(
+    private val repository: TrackingRepository,
+    private val reports: io.github.lefsurgith.target.core.data.report.ReportRepository,
+) : ViewModel() {
     private val message = MutableStateFlow<String?>(null)
 
-    val state: StateFlow<TrackingUiState> = combine(repository.applications, repository.settings.prefs, message) {
-            items,
-            prefs,
-            msg,
-        ->
-        TrackingUiState(false, items, repository.callBacks(items), prefs, msg)
+    val state: StateFlow<TrackingUiState> = combine(
+        repository.applications,
+        repository.settings.prefs,
+        message,
+        reports.dashboard,
+    ) { items, prefs, msg, dashboard ->
+        TrackingUiState(false, items, repository.callBacks(items), prefs, dashboard, msg)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TrackingUiState())
 
     fun refresh() {
@@ -52,6 +57,11 @@ class TrackingViewModel @Inject constructor(private val repository: TrackingRepo
     fun setPollMinutes(minutes: Int) = viewModelScope.launch { repository.setPollMinutes(minutes) }
 
     fun setCallScreening(enabled: Boolean) = viewModelScope.launch { repository.setCallScreening(enabled) }
+
+    fun export(uri: android.net.Uri, format: io.github.lefsurgith.target.core.data.report.ExportFormat) =
+        viewModelScope.launch {
+            message.value = reports.export(uri, format) ?: "Export enregistré."
+        }
 
     fun consumeMessage() = message.update { null }
 }

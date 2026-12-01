@@ -63,10 +63,12 @@ class TrackingWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val tracker: ReplyTracker,
     private val scheduler: TrackingScheduler,
+    private val widget: WidgetSummaryProvider,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         tracker.scheduleReminder = scheduler::remind
         tracker.run()
+        widget.refresh()
         return Result.success()
     }
 

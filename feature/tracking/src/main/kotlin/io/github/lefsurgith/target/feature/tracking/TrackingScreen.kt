@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.data.report.ExportFormat
 import io.github.lefsurgith.target.core.data.tracking.CallBack
 import io.github.lefsurgith.target.core.data.tracking.ReplyView
 import io.github.lefsurgith.target.core.data.tracking.TrackedApplication
@@ -54,6 +55,9 @@ import io.github.lefsurgith.target.core.data.tracking.TrackingPrefs
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.mail.ReplyClass
+import io.github.lefsurgith.target.core.model.report.Dashboard
+import io.github.lefsurgith.target.core.model.report.Rate
+import io.github.lefsurgith.target.core.model.report.Reports
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -72,6 +76,8 @@ internal interface TrackingActions {
     fun setCallScreening(enabled: Boolean)
 
     fun openInterview(siren: String)
+
+    fun export(format: ExportFormat)
 }
 
 @Composable
@@ -90,8 +96,20 @@ internal fun TrackingEntry(
             consume()
         }
     }
+    val csv =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mimeType)) { uri ->
+            uri?.let { viewModel.export(it, ExportFormat.CSV) }
+        }
+    val xlsx =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.XLSX.mimeType)) { uri ->
+            uri?.let { viewModel.export(it, ExportFormat.XLSX) }
+        }
     val actions = remember(viewModel) {
         object : TrackingActions {
+            override fun export(format: ExportFormat) = when (format) {
+                ExportFormat.CSV -> csv.launch("suivi-candidatures.csv")
+                ExportFormat.XLSX -> xlsx.launch("suivi-candidatures.xlsx")
+            }
             override fun refresh() = viewModel.refresh()
             override fun setHandled(replyId: Long) {
                 viewModel.setHandled(replyId)
@@ -136,6 +154,7 @@ private fun TrackingList(state: TrackingUiState, actions: TrackingActions, modif
                 TextButton(onClick = actions::refresh) { Text("Relever") }
             }
         }
+        state.dashboard?.let { d -> item { DashboardCard(d, actions) } }
         if (state.callBacks.isNotEmpty()) {
             item { Heading("À rappeler") }
             items(state.callBacks, key = { "cb-${it.replyId}" }) { CallBackRow(it, actions) }
@@ -145,6 +164,50 @@ private fun TrackingList(state: TrackingUiState, actions: TrackingActions, modif
         item { SettingsCard(state.prefs, actions) }
     }
 }
+
+/** Spec 8: sent, replies, rates, interviews, per campaign; L10: per tone and sector with a suggestion. */
+@Composable
+private fun DashboardCard(d: Dashboard, actions: TrackingActions, modifier: Modifier = Modifier) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Tableau de bord", style = MaterialTheme.typography.titleMedium)
+            RateLine(d.total)
+            if (d.byCampaign.size > 1) {
+                Text("Par campagne", style = MaterialTheme.typography.titleSmall)
+                d.byCampaign.forEach { RateLine(it) }
+            }
+            if (d.byTone.isNotEmpty()) {
+                Text("Par ton de lettre", style = MaterialTheme.typography.titleSmall)
+                d.byTone.forEach { RateLine(it) }
+                Text(
+                    d.suggestedTone?.let { "Ton le plus efficace jusqu'ici : $it." }
+                        ?: "Pas encore assez d'envois (${Reports.MIN_SENT_PER_TONE} par ton) pour comparer les tons.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (d.bySector.size > 1) {
+                Text("Par secteur", style = MaterialTheme.typography.titleSmall)
+                d.bySector.take(6).forEach { RateLine(it) }
+            }
+            Row {
+                TextButton(onClick = { actions.export(ExportFormat.XLSX) }) { Text("Exporter en XLSX") }
+                TextButton(onClick = { actions.export(ExportFormat.CSV) }) { Text("Exporter en CSV") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RateLine(rate: Rate, modifier: Modifier = Modifier) {
+    Text(
+        "${rate.label} : ${rate.sent} envoyées, ${rate.answered} réponses (${percent(rate.answerRate)}), " +
+            "${rate.interviews} entretiens",
+        style = MaterialTheme.typography.bodySmall,
+        modifier = modifier,
+    )
+}
+
+private fun percent(value: Double) = "${(value * 100).toInt()} %"
 
 @Composable
 private fun CallBackRow(cb: CallBack, actions: TrackingActions, modifier: Modifier = Modifier) {

@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L10 - Formulaires, export, tableau de bord, widget
+
+#### Ajouté
+- Formulaire du site dans l'app, prérempli, envoyé par l'utilisateur lui-même, statut
+  "Formulaire envoyé".
+- Export du suivi en XLSX et CSV.
+- Tableau de bord : envois, réponses, taux, entretiens, par campagne, par ton et par secteur, ton
+  suggéré quand les données suffisent.
+- Widget d'écran d'accueil : envois du jour, réponses, prochaine relance.
+
+
 ### L9 - Suivi des réponses, relances, appels entrants
 
 #### Ajouté

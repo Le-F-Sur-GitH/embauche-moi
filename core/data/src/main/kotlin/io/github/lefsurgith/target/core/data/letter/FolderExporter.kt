@@ -139,6 +139,16 @@ class FolderExporter @Inject constructor(
         "CV - ${safe(profile.fullName)}.pdf" to file.readBytes()
     }
 
+    /** The CV copied to the app cache, offered to a site's file field (spec 7.4); replaced at each use. */
+    suspend fun cvFileForUpload(campaign: Campaign): java.io.File? = withContext(Dispatchers.IO) {
+        val (name, bytes) = cvPdf(campaign) ?: return@withContext null
+        val dir = java.io.File(context.cacheDir, "upload").apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        java.io.File(dir, name).apply { writeBytes(bytes) }
+    }
+
     /** `mail_envoye.eml` in the company folder, when the folder exists (spec 8). */
     suspend fun writeSentMail(folderUri: String?, eml: ByteArray) = withContext(Dispatchers.IO) {
         val folder =

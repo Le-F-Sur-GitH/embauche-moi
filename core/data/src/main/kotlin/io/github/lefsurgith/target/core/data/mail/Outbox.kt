@@ -50,6 +50,7 @@ object AppStatus {
     const val CANCELLED = "CANCELLED"
     const val REJECTED = "REJECTED"
     const val FOLDER_ONLY = "FOLDER_ONLY"
+    const val FORM_SUBMITTED = "FORM_SUBMITTED"
 }
 
 /** Global "pause" of spec 7.2, one tap. */
@@ -137,6 +138,20 @@ class Outbox @Inject constructor(
     /** No usable address: the application folder is the deliverable (spec 6.1 step 6). */
     suspend fun folderOnly(campaignId: Long, siren: String, tone: String) =
         record(campaignId, siren, tone, AppStatus.FOLDER_ONLY)
+
+    /**
+     * Spec 7.4: the user sent the site's form themselves and says so. Recorded with the anti-duplicate
+     * history. @return null when recorded, else why not.
+     */
+    suspend fun formSubmitted(campaignId: Long, siren: String, tone: String): String? {
+        problemsBeforeSend(campaignId, siren, requireSirenSite = false)?.let { return it }
+        record(campaignId, siren, tone, AppStatus.FORM_SUBMITTED)
+        val app = mail.application(campaignId, siren) ?: return "Candidature déjà enregistrée."
+        if (app.status != AppStatus.FORM_SUBMITTED) return "Candidature déjà enregistrée."
+        mail.updateApplication(app.copy(sentAt = clock()))
+        companies.recordApplication(ApplicationHistoryEntity(siren, clock(), campaignId))
+        return null
+    }
 
     suspend fun cancel(applicationId: Long) {
         val app = mail.applicationById(applicationId) ?: return
@@ -239,11 +254,12 @@ class Outbox @Inject constructor(
         campaignId: Long,
         siren: String,
         ignoreOwnApplication: Boolean = false,
+        requireSirenSite: Boolean = true,
     ): String? {
         val campaign = campaigns.get(campaignId) ?: return "Campagne supprimée."
         val company = companies.get(siren) ?: return "Entreprise inconnue."
         // O2: SIREN, domain and legal name must agree: only sites validated by SIREN are sent to.
-        if (company.siteStatus != SiteStatus.VALIDATED_SIREN.name) {
+        if (requireSirenSite && company.siteStatus != SiteStatus.VALIDATED_SIREN.name) {
             return "Site officiel non validé par le SIREN : envoi automatique impossible."
         }
         val since = clock() - campaign.reapplyAfterMonths * MONTH_MS

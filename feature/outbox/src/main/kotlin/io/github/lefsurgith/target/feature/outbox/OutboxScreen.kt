@@ -52,7 +52,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-internal fun OutboxEntry(modifier: Modifier = Modifier, viewModel: OutboxViewModel = hiltViewModel()) {
+internal fun OutboxEntry(
+    onOpenForm: (Long, String, String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: OutboxViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val consume by rememberUpdatedState(viewModel::consumeMessage)
@@ -104,6 +108,7 @@ internal fun OutboxEntry(modifier: Modifier = Modifier, viewModel: OutboxViewMod
                         onReject = { viewModel.reject(state.deck.first()) },
                         onEdit = { viewModel.openEdit(state.deck.first()) },
                         onFolder = { viewModel.folderOnly(state.deck.first()) },
+                        onForm = { state.deck.first().let { onOpenForm(it.campaignId, it.siren, it.tone.name) } },
                     )
                 }
             }
@@ -178,6 +183,7 @@ private fun DeckCard(
     onReject: () -> Unit,
     onEdit: () -> Unit,
     onFolder: () -> Unit,
+    onForm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier.fillMaxWidth()) {
@@ -198,6 +204,9 @@ private fun DeckCard(
             Text("Objet : ${card.subject}", style = MaterialTheme.typography.titleSmall)
             Text(card.salutation + "\n\n" + card.emailBody, style = MaterialTheme.typography.bodyMedium)
             Text("Pièces jointes : ${card.attachments.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+            if (card.formUrl != null) {
+                TextButton(onClick = onForm, enabled = enabled) { Text("Postuler par le formulaire du site") }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 OutlinedButton(onClick = onReject, enabled = enabled) { Text("Écarter") }
                 TextButton(onClick = onEdit, enabled = enabled) { Text("Modifier") }
