@@ -66,6 +66,10 @@ class DemoDataReceiver : BroadcastReceiver() {
         fun mail(): MailDao
 
         fun campaigns(): CampaignRepository
+
+        fun crawler(): io.github.lefsurgith.target.core.network.crawl.SiteCrawler
+
+        fun logos(): io.github.lefsurgith.target.core.data.search.LogoStore
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -73,6 +77,10 @@ class DemoDataReceiver : BroadcastReceiver() {
         val deps = EntryPointAccessors.fromApplication(context.applicationContext, Deps::class.java)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                if (intent.action == PROBE_ACTION) {
+                    probeLogos(intent.getStringExtra("urls").orEmpty().split(','), deps)
+                    return@launch
+                }
                 seed(
                     context.applicationContext,
                     Db(deps.profiles(), deps.cvs(), deps.companies(), deps.mail()),
@@ -382,5 +390,24 @@ class DemoDataReceiver : BroadcastReceiver() {
         }
         val dir = File(context.filesDir, CompanyLogos.DIR).apply { mkdirs() }
         File(dir, CompanyLogos.fileName(siren)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Development only: tries the logo lookup on given sites and logs what each step finds. */
+    private suspend fun probeLogos(urls: List<String>, deps: Deps) {
+        var ok = 0
+        urls.filter { it.isNotBlank() }.forEachIndexed { i, url ->
+            val home = runCatching { deps.crawler().home(url.trim()) }.getOrNull()
+            val bytes = home?.let { h ->
+                runCatching { deps.crawler().logo(h) { deps.logos().save("probe$i", it) } }.getOrNull()
+            }
+            val saved = bytes != null
+            if (saved) ok++
+            android.util.Log.d("TargetLogo", "${url.trim()} home=${home != null} bytes=${bytes?.size} saved=$saved")
+        }
+        android.util.Log.d("TargetLogo", "RESULT $ok / ${urls.count { it.isNotBlank() }}")
+    }
+
+    private companion object {
+        const val PROBE_ACTION = "io.github.lefsurgith.target.LOGO_PROBE"
     }
 }

@@ -47,7 +47,17 @@ class ScoringWorker @AssistedInject constructor(
             notifier.failed(campaignId, campaign.name, e.message.orEmpty())
             Result.failure()
         } catch (e: RetryableSearchException) {
-            if (runAttemptCount < CompanySearchWorker.MAX_ATTEMPTS) Result.retry() else Result.failure()
+            if (runAttemptCount < CompanySearchWorker.MAX_ATTEMPTS) {
+                Result.retry()
+            } else {
+                // Never stop silently: the user must know why scoring ended.
+                notifier.failed(
+                    campaignId,
+                    campaign.name,
+                    e.message ?: "Service d'IA indisponible. Relancez plus tard.",
+                )
+                Result.failure()
+            }
         }
     }
 

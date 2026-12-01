@@ -53,19 +53,21 @@ class SiteLogoTest {
     private fun crawler() = SiteCrawler(PoliteFetcher(OkHttpClient()).also { it.minIntervalMs = 0 })
 
     @Test
-    fun picksTheTouchIconFirstAndNeverSvg() = runTest {
+    fun picksTheTouchIconFirstThenOtherSources() = runTest {
         val c = crawler()
         val home = c.home(server.url("/").toString())!!
         val candidates = c.logoCandidates(home.doc, home.finalUrl).map { it.encodedPath }
         assertThat(candidates.first()).isEqualTo("/apple-touch-icon.png")
-        assertThat(candidates).doesNotContain("/logo.svg")
-        assertThat(candidates).containsAtLeast("/img/logo-header.png", "/favicon-16.png", "/favicon.ico").inOrder()
+        // SVG logos are fetched too (the app draws them); the favicon comes last.
+        assertThat(
+            candidates,
+        ).containsAtLeast("/img/logo-header.png", "/logo.svg", "/favicon-16.png", "/favicon.ico").inOrder()
         assertThat(c.logo(home)).isEqualTo(png)
     }
 
     @Test
     fun robotsTxtIsHonouredForImagesToo() = runTest {
-        robots = "User-agent: *\nDisallow: /apple-touch-icon.png\nDisallow: /img/\nDisallow: /favicon"
+        robots = "User-agent: *\nDisallow: /apple-touch-icon.png\nDisallow: /img/\nDisallow: /favicon\nDisallow: /logo"
         val c = crawler()
         val home = c.home(server.url("/").toString())!!
         assertThat(c.logo(home)).isNull()

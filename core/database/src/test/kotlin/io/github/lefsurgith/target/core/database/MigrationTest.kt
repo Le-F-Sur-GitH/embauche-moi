@@ -153,6 +153,12 @@ class MigrationTest {
         helper.runMigrationsAndValidate(DB, 12, true).close()
     }
 
+    @Test
+    fun migrate12To13AddsLogoCheck() {
+        helper.createDatabase(DB, 12).close()
+        helper.runMigrationsAndValidate(DB, 13, true).close()
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -8,6 +8,7 @@
             android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="io.github.lefsurgith.target.DEMO_DATA" />
+                <action android:name="io.github.lefsurgith.target.LOGO_PROBE" />
             </intent-filter>
         </receiver>
     </application>

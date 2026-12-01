@@ -362,4 +362,16 @@ interface CompanyDao {
 
     @Query("DELETE FROM hiring_signal WHERE observed_at < :before")
     suspend fun purgeSignals(before: Long)
+
+    /** Companies with a validated site whose logo was never looked for. */
+    @Query(
+        """
+        SELECT * FROM company WHERE validated_site IS NOT NULL AND site_status LIKE 'VALIDATED%'
+        AND logo_checked_at IS NULL LIMIT :limit
+        """,
+    )
+    suspend fun companiesNeedingLogo(limit: Int): List<CompanyEntity>
+
+    @Query("UPDATE company SET logo_checked_at = :at WHERE siren = :siren")
+    suspend fun setLogoChecked(siren: String, at: Long)
 }

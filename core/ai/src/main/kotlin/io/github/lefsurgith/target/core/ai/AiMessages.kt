@@ -15,6 +15,11 @@ private fun providerMessage(provider: String, model: String, error: LlmError): S
 
     is LlmError.RateLimited -> "Limite de requêtes atteinte chez $provider. Réessayez plus tard."
 
+    LlmError.QuotaExhausted ->
+        "$provider refuse : plus de crédit, ou facturation non activée sur le compte de cette clé. " +
+            "Vérifiez la facturation chez $provider (pour Gemini : Google AI Studio, rubrique facturation), " +
+            "puis relancez."
+
     is LlmError.ServerError -> "$provider est indisponible (erreur ${error.status}). Réessayez plus tard."
 
     is LlmError.Network -> "Pas de connexion à $provider. Vérifiez le réseau."

@@ -44,7 +44,34 @@ internal suspend fun okhttp3.OkHttpClient.await(request: Request): HttpReply = s
 }
 
 /** Maps an HTTP failure to a provider-neutral error. */
-internal fun httpError(reply: HttpReply, json: Json): LlmError = when (reply.code) {
+internal fun httpError(reply: HttpReply, json: Json): LlmError = when {
+    isBillingProblem(reply.code, errorMessage(reply.body, json)) -> LlmError.QuotaExhausted
+    else -> statusError(reply, json)
+}
+
+/**
+ * "You exceeded your current quota, please check your plan and billing details", "billing not
+ * enabled", "insufficient credit": a 429 or 403 about money, not about speed.
+ */
+internal fun isBillingProblem(code: Int, message: String?): Boolean {
+    if (code != 429 && code != 403 && code != 402) return false
+    if (code == 402) return true
+    val m = message?.lowercase() ?: return false
+    return BILLING_WORDS.any { it in m }
+}
+
+private val BILLING_WORDS = listOf(
+    "billing",
+    "quota",
+    "credit",
+    "insufficient",
+    "exceeded your current",
+    "payment",
+    "prepay",
+    "balance",
+)
+
+private fun statusError(reply: HttpReply, json: Json): LlmError = when (reply.code) {
     401, 403 -> LlmError.Unauthorized
     429 -> LlmError.RateLimited(reply.retryAfter?.toDoubleOrNull()?.let { (it * 1000).toLong() })
     408, 409, in 500..599 -> LlmError.ServerError(reply.code)

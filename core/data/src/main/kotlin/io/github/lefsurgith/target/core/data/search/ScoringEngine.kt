@@ -3,6 +3,7 @@ package io.github.lefsurgith.target.core.data.search
 import io.github.lefsurgith.target.core.ai.AiFailure
 import io.github.lefsurgith.target.core.ai.AiOutcome
 import io.github.lefsurgith.target.core.ai.CostEstimate
+import io.github.lefsurgith.target.core.ai.LlmError
 import io.github.lefsurgith.target.core.ai.score.ScoreResult
 import io.github.lefsurgith.target.core.ai.score.ScoringInput
 import io.github.lefsurgith.target.core.ai.score.ScoringService
@@ -194,7 +195,18 @@ class ScoringEngine @Inject constructor(
     ): CandidateStatus {
         when (reason) {
             is AiFailure.NotConfigured -> throw ScoringStopped(reason.userMessage())
-            is AiFailure.Provider -> if (reason.error.retryable) throw RetryableSearchException(reason.userMessage())
+
+            is AiFailure.Provider -> when {
+                // No credit or a refused key concerns every company: stop and say why, instead of
+                // marking each company as unscorable.
+                reason.error == LlmError.QuotaExhausted || reason.error == LlmError.Unauthorized -> {
+                    setRun(campaign.id, RunState.FAILED, reason.userMessage())
+                    throw ScoringStopped(reason.userMessage())
+                }
+
+                reason.error.retryable -> throw RetryableSearchException(reason.userMessage())
+            }
+
             is AiFailure.InvalidOutput -> Unit
         }
         save(

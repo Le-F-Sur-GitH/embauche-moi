@@ -58,12 +58,14 @@ class ScoringEngineTest {
 
     /** Score answer per SIREN, and whether the reviewer agrees. */
     private val scores = mutableMapOf<String, Int>()
+    private var noCredit = false
     private val reviewerAgrees = mutableMapOf<String, Boolean>()
     private var citeUnknownSource = false
 
     private val model = object : LlmProvider {
         override val id = "fake"
         override suspend fun complete(request: LlmRequest): LlmResult {
+            if (noCredit) return LlmResult.Failure(io.github.lefsurgith.target.core.ai.LlmError.QuotaExhausted, 1)
             val siren = scores.keys.first { request.user.contains(it) }
             val text = if (request.system.contains("contre-vérifies")) {
                 """{"agrees":${reviewerAgrees[siren] ?: true},"issues":[]}"""
@@ -217,8 +219,26 @@ class ScoringEngineTest {
         swipe.apply(id, suggestion)
         assertThat(campaigns.get(id)!!.criteria.exclusions.map { it.value }).contains("62.01Z")
     }
+
+    @Test
+    fun noCreditStopsScoringWithoutMarkingCompanies() = runTest(timeout = 3.minutes) {
+        scores += mapOf("552100554" to 85, "542051180" to 85)
+        noCredit = true
+        val (engine, id) = setup()
+
+        val error =
+            assertThrows(ScoringStopped::class.java) {
+                kotlinx.coroutines.runBlocking { engine.run(id) { _, _, _ -> } }
+            }
+
+        assertThat(error.message).contains("facturation")
+        // Nothing was judged: both companies wait for scoring once the account is fixed.
+        assertThat(db.companyDao().countByStatus(id, CandidateStatus.KEPT)).isEqualTo(2)
+    }
 }
 
 private val OPUS = io.github.lefsurgith.target.core.ai.ModelPricing.pricedModels(
     io.github.lefsurgith.target.core.model.ai.AiProviderId.ANTHROPIC,
-).first { it.endsWith("opus-5-5") }
+).first {
+    it.endsWith("opus-5-5")
+}

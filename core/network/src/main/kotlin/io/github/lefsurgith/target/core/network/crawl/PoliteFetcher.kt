@@ -55,9 +55,19 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
 
     suspend fun fetch(url: String): FetchedPage? = url.toHttpUrlOrNull()?.let { fetch(it) }
 
+    /** A small text resource of the site (its web manifest), same courtesy rules. */
+    suspend fun fetchText(url: HttpUrl): String? {
+        if (url.scheme != "https" && url.scheme != "http") return null
+        if (!robotsFor(url).isAllowed(url.encodedPath)) return null
+        val response = limiter(url.host).run { execute(url) } ?: return null
+        if (response.code !in 200..299) return null
+        return response.body?.take(MANIFEST_MAX_CHARS)
+    }
+
     /**
-     * A small raster image (a company logo), same courtesy rules as pages. SVG is refused: Android
-     * cannot draw it without a library, and it may carry scripts.
+     * A small image (a company logo), same courtesy rules as pages. The declared type is only a hint
+     * (many servers label icons oddly): the caller decodes the bytes and keeps them only if they are
+     * really an image.
      */
     suspend fun fetchImage(url: HttpUrl): ByteArray? {
         if (url.scheme != "https" && url.scheme != "http") return null
@@ -66,8 +76,9 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
         val (code, contentType, bytes) = result
         if (code !in 200..299 || bytes == null || bytes.isEmpty()) return null
         val type = contentType?.lowercase().orEmpty()
-        if (!type.startsWith("image/") || "svg" in type) return null
-        return bytes
+        val plausible =
+            type.isEmpty() || type.startsWith("image/") || "octet-stream" in type || type.startsWith("text/plain")
+        return if (plausible) bytes else null
     }
 
     private suspend fun executeBytes(url: HttpUrl): Triple<Int, String?, ByteArray?>? =
@@ -75,7 +86,7 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
             val call = http.newCall(
                 Request.Builder().url(
                     url,
-                ).header("Accept", "image/png,image/webp,image/jpeg,image/*;q=0.8").get().build(),
+                ).header("Accept", "image/png,image/webp,image/svg+xml,image/*;q=0.8").get().build(),
             )
             cont.invokeOnCancellation { call.cancel() }
             call.enqueue(
@@ -147,5 +158,6 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
 
         /** Logos above this size are not logos (photos, banners): ignored. */
         const val MAX_IMAGE_BYTES = 300L * 1024
+        private const val MANIFEST_MAX_CHARS = 50_000
     }
 }

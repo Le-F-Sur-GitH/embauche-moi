@@ -4,6 +4,21 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.2] - 2026-12-01
+
+### Corrigé
+- Très peu de logos affichés. Désormais :
+  - les logos des entreprises déjà trouvées sont récupérés en arrière-plan au démarrage ;
+  - les logos au format SVG et les icônes ICO sont acceptés, ainsi que les logos larges ;
+  - les icônes déclarées par le site (fichier de manifeste) sont utilisées ;
+  - si une image ne convient pas (trop petite, illisible), l'appli essaie la suivante au lieu
+    d'abandonner ;
+  - une photo d'en-tête n'est plus prise pour un logo.
+- Notation qui semblait ne jamais finir quand le compte de l'IA n'a plus de crédit ou que la
+  facturation n'est pas activée : l'appli réessayait pendant des heures puis s'arrêtait sans rien
+  dire. Elle reconnaît maintenant ce cas, s'arrête tout de suite et l'explique dans une
+  notification ; les entreprises restent à noter.
+
 ## [1.3.1] - 2026-12-01
 
 ### Corrigé

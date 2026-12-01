@@ -44,6 +44,9 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   reçoivent un budget de réflexion selon l'effort demandé (aucune réflexion pour Flash sur une tâche
   simple, 512 jetons pour la notation, le minimum imposé pour Pro), ajouté à la longueur maximale
   de la réponse pour qu'une réponse ne soit jamais coupée par la réflexion.
+- **Crédit épuisé** : un refus pour quota, crédit ou facturation (429, 402 ou 403 avec ces mots)
+  n'est pas une surcharge passagère : il n'est pas réessayé, la notation s'arrête avec une
+  explication et les entreprises restent à noter. Une notation ne s'arrête jamais sans notification.
 - **Coûts** : estimation avant les traitements longs, budget par campagne, arrêt propre au
   dépassement. Les prix ne sont intégrés que pour les modèles dont le tarif public est connu ;
   sinon le coût est affiché comme inconnu plutôt que deviné.
@@ -73,10 +76,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 
 ## Site officiel et notation
 
-- **Logos** : pris uniquement sur un site validé (icône déclarée pour les téléphones, grandes
-  icônes, image « logo » de l'en-tête, puis favicon), robots.txt respecté, SVG refusé, 300 Ko au
-  plus. Chaque image est décodée, vérifiée (taille, proportions) et réenregistrée en PNG de 256 px
-  au plus dans les fichiers privés de l'appli ; rien n'est stocké tel que reçu.
+- **Logos** : pris uniquement sur un site validé : icône déclarée pour les téléphones, icônes du
+  manifeste du site, grandes icônes, image marquée « logo » ou lien vers l'accueil (jamais une
+  image d'en-tête quelconque, souvent une photo), puis favicon. robots.txt respecté, 300 Ko au plus.
+  Chaque image est décodée (PNG, JPEG, WebP, ICO, SVG dessiné sans exécution de script), vérifiée
+  (48 px au moins, proportions jusqu'à 6 pour 1) et réenregistrée en PNG dans les fichiers privés
+  de l'appli ; si elle ne convient pas, le candidat suivant est essayé. Les entreprises déjà
+  trouvées reçoivent leur logo par une tâche de fond, une seule fois. Mesure sur des sites réels
+  lisibles : environ 8 logos sur 10.
 - **Notation en parallèle** : 8 entreprises à la fois. La première est notée seule pour connaître
   son coût ; ensuite une entreprise ne démarre que si la dépense plus le coût probable des notations
   en cours reste sous le budget. La contre-vérification ne sert qu'à bloquer une proposition : elle

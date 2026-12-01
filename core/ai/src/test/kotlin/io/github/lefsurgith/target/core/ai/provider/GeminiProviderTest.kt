@@ -100,4 +100,23 @@ class GeminiProviderTest {
             GeminiProvider.thinkingBudget("gemini-1.5-flash", io.github.lefsurgith.target.core.ai.Effort.MEDIUM),
         ).isNull()
     }
+
+    @Test
+    fun `no credit is told apart from a temporary limit`() = runTest {
+        server.enqueue(
+            MockResponse.Builder().code(429).body(
+                """{"error":{"code":429,"message":"You exceeded your current quota, please check your plan and billing details.","status":"RESOURCE_EXHAUSTED"}}""",
+            ).build(),
+        )
+        server.enqueue(
+            MockResponse.Builder().code(
+                429,
+            ).body("""{"error":{"code":429,"message":"Too many requests","status":"UNAVAILABLE"}}""").build(),
+        )
+        val p = provider()
+        assertThat((p.complete(sampleRequest()) as LlmResult.Failure).error).isEqualTo(LlmError.QuotaExhausted)
+        assertThat(
+            (p.complete(sampleRequest()) as LlmResult.Failure).error,
+        ).isInstanceOf(LlmError.RateLimited::class.java)
+    }
 }

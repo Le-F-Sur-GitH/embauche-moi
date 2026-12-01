@@ -112,7 +112,8 @@ class SiteEnricher @Inject constructor(
         val now = clock()
         val pages = crawler.crawl(home)
         // The logo is only taken from a validated site, never from a candidate that failed.
-        crawler.logo(home)?.let { logos.save(company.siren, it) }
+        crawler.logo(home) { logos.save(company.siren, it) }
+        companies.setLogoChecked(company.siren, now)
         companies.setSite(company.siren, root, status.name, evidenceUrl, now)
         companies.replaceExcerpts(
             company.siren,

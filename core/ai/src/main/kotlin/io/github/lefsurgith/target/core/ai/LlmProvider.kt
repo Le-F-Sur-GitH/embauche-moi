@@ -47,6 +47,12 @@ sealed class LlmError(val kind: String, val retryable: Boolean) {
 
     data class RateLimited(val retryAfterMs: Long?) : LlmError("RATE_LIMITED", retryable = true)
 
+    /**
+     * No credit left, or billing not enabled on the account: waiting does not help, so it is not
+     * retried and the user is told what to check.
+     */
+    data object QuotaExhausted : LlmError("QUOTA_EXHAUSTED", retryable = false)
+
     data class ServerError(val status: Int) : LlmError("SERVER_ERROR", retryable = true)
 
     data class Network(val detail: String?) : LlmError("NETWORK", retryable = true)

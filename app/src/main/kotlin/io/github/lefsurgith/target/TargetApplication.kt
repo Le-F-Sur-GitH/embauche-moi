@@ -27,6 +27,8 @@ class TargetApplication :
             enableStrictMode()
         }
         // Release builds plant no Timber tree: nothing is logged, in particular no personal data.
+        // Logos missing for companies already found (they are fetched in the background, once).
+        io.github.lefsurgith.target.core.data.search.LogoBackfillWorker.schedule(this)
     }
 
     private fun enableStrictMode() {

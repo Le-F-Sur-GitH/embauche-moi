@@ -35,18 +35,15 @@ import kotlinx.coroutines.withContext
 /** Decoded logos, so lists and the swipe deck do not read the same file twice. */
 private object LogoCache {
     private val cache = LruCache<String, ImageBitmap>(64)
-    private val missing = HashSet<String>()
 
     fun peek(siren: String): ImageBitmap? = cache.get(siren)
 
-    fun isMissing(siren: String) = synchronized(missing) { siren in missing }
-
     fun load(dir: File, siren: String): ImageBitmap? {
         cache.get(siren)?.let { return it }
-        if (isMissing(siren)) return null
         val bitmap = File(dir, CompanyLogos.fileName(siren)).takeIf { it.exists() }
             ?.let { BitmapFactory.decodeFile(it.path) }?.asImageBitmap()
-        if (bitmap == null) synchronized(missing) { missing += siren } else cache.put(siren, bitmap)
+        // A missing logo is not remembered: it may arrive later from the background lookup.
+        if (bitmap != null) cache.put(siren, bitmap)
         return bitmap
     }
 }

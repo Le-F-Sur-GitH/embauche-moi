@@ -53,32 +53,58 @@ class SiteCrawler @Inject constructor(private val fetcher: PoliteFetcher) {
     }
 
     /**
-     * The company's logo from its home page, best candidate first: the icon declared for phones
-     * (apple-touch-icon, usually 180 px), large declared icons, a header image named "logo", then
-     * the favicon. Null when none is a usable raster image.
+     * The company's logo from its home page, best candidate first: icons the site declares for
+     * phones and in its web manifest (often 192 to 512 px), large declared icons, the header logo
+     * (SVG included), then the favicon. Null when none could be fetched.
      */
-    suspend fun logo(home: HomePage): ByteArray? =
-        logoCandidates(home.doc, home.finalUrl).take(MAX_LOGO_TRIES).firstNotNullOfOrNull { fetcher.fetchImage(it) }
+    suspend fun logo(home: HomePage): ByteArray? = logo(home) { true }
 
-    internal fun logoCandidates(doc: Document, base: HttpUrl): List<HttpUrl> {
+    /**
+     * Tries the candidates in order until [accept] keeps one (a tiny favicon or an unreadable file
+     * is refused and the next candidate is tried). @return the accepted image, or null.
+     */
+    suspend fun logo(home: HomePage, accept: suspend (ByteArray) -> Boolean): ByteArray? {
+        val candidates = logoCandidates(home.doc, home.finalUrl, manifestIcons(home)).take(MAX_LOGO_TRIES)
+        for (url in candidates) {
+            val bytes = fetcher.fetchImage(url) ?: continue
+            if (accept(bytes)) return bytes
+        }
+        return null
+    }
+
+    /** Icons listed in the site's web manifest, largest first. */
+    private suspend fun manifestIcons(home: HomePage): List<HttpUrl> {
+        val href = home.doc.selectFirst("link[rel~=(?i)manifest]")?.absUrl("href")?.toHttpUrlOrNull()
+            ?: return emptyList()
+        if (!sameSite(href, home.finalUrl)) return emptyList()
+        val text = fetcher.fetchText(href) ?: return emptyList()
+        return MANIFEST_ICON.findAll(text).mapNotNull { m ->
+            val size = ICON_SIZE.find(m.value)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            val src = ICON_SRC.find(m.value)?.groupValues?.get(1) ?: return@mapNotNull null
+            href.resolve(src)?.let { it to size }
+        }.sortedByDescending { it.second }.map { it.first }.toList()
+    }
+
+    internal fun logoCandidates(doc: Document, base: HttpUrl, manifest: List<HttpUrl> = emptyList()): List<HttpUrl> {
         fun size(sizes: String?): Int =
             sizes?.split(' ')?.mapNotNull { it.substringBefore('x').toIntOrNull() }?.maxOrNull() ?: 0
-        fun isSvg(url: HttpUrl) = url.encodedPath.lowercase().endsWith(".svg")
         val touch = doc.select("link[rel~=(?i)apple-touch-icon]")
             .sortedByDescending { size(it.attr("sizes")) }.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
-        val icons = doc.select("link[rel~=(?i)icon]").filter { !it.attr("type").contains("svg") }
-            .sortedByDescending { size(it.attr("sizes")) }
+        val icons = doc.select("link[rel~=(?i)icon]").sortedByDescending { size(it.attr("sizes")) }
         val bigIcons = icons.filter {
             size(it.attr("sizes")) >= MIN_LOGO_PX
         }.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
-        val headerLogos = doc.select(
-            "header img, nav img, a[href=/] img, img[class*=logo], img[id*=logo], img[alt*=logo], img[src*=logo]",
-        )
-            .mapNotNull { img -> (img.absUrl("src").ifBlank { img.absUrl("data-src") }).toHttpUrlOrNull() }
+        val headerLogos = doc.select(HEADER_LOGO).mapNotNull { img ->
+            listOf(img.absUrl("src"), img.absUrl("data-src"), img.absUrl("data-lazy-src"))
+                .firstOrNull { it.isNotBlank() }?.toHttpUrlOrNull()
+        }
+        val svgIcons = icons.filter {
+            it.attr("type").contains("svg")
+        }.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
         val smallIcons = icons.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
         val favicon = base.resolve("/favicon.ico")
-        return (touch + bigIcons + headerLogos + smallIcons + listOfNotNull(favicon))
-            .filter { !isSvg(it) && (it.scheme == "https" || it.scheme == "http") }
+        return (touch + manifest + bigIcons + headerLogos + svgIcons + smallIcons + listOfNotNull(favicon))
+            .filter { it.scheme == "https" || it.scheme == "http" }
             .distinct()
     }
 
@@ -130,7 +156,14 @@ class SiteCrawler @Inject constructor(private val fetcher: PoliteFetcher) {
         const val PER_CATEGORY = 1
         const val MAX_TEXT = 6_000
         private const val MAX_LEGAL_TRIES = 4
-        private const val MAX_LOGO_TRIES = 4
+        private const val MAX_LOGO_TRIES = 8
+        private val MANIFEST_ICON = Regex("\\{[^{}]*\"src\"[^{}]*\\}")
+        private val ICON_SIZE = Regex("(\\d+)x\\d+")
+        private val ICON_SRC = Regex("\"src\"\\s*:\\s*\"([^\"]+)\"")
+        private const val HEADER_LOGO =
+            // Only images marked as a logo, or the home link's image: a bare header image is often a photo.
+            "a[href=/] img, img[class*=logo], img[id*=logo], img[alt*=logo], img[src*=logo], [class*=logo] img, " +
+                "[id*=logo] img"
         private const val MIN_LOGO_PX = 64
 
         private val CRAWLED = listOf(

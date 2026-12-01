@@ -35,6 +35,8 @@ data class CompanyEntity(
     @ColumnInfo(name = "site_checked_at") val siteCheckedAt: Long? = null,
     /** Comma-separated SIRENs of legal-person directors (holdings), for group duplicates. */
     @ColumnInfo(name = "group_sirens", defaultValue = "") val groupSirens: String = "",
+    /** Last attempt to fetch the logo from the validated site; null = never tried. */
+    @ColumnInfo(name = "logo_checked_at") val logoCheckedAt: Long? = null,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
