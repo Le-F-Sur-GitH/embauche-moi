@@ -16,7 +16,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | Fait |
 | L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | Fait |
 | L3 | Sources API, filtres durs, WorkManager | En cours de revue |
-| L4 | Identification du site officiel, crawl, extraits | A faire |
+| L4 | Identification du site officiel, crawl, extraits | En cours de revue |
 | L5 | Scoring, contre-vérification, swipe entreprises | A faire |
 | L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | A faire |
 | L7 | Recherche de contacts et niveaux de confiance | A faire |
@@ -42,7 +42,7 @@ core/designsystem       Thème Target, états vide / chargement / erreur
 core/database           Room + SQLCipher, DAO, passphrase Keystore
 core/datastore          Secrets chiffrés (Tink + Keystore), préférences IA
 core/data               Dépôts (profil, CV, campagnes, IA) et référentiels NAF / ROME / géo embarqués
-core/network            Client HTTP, sources : Recherche d'entreprises, BODACC, BAN, Sirene, geo.api
+core/network            Client HTTP, sources (Recherche d'entreprises, BODACC, BAN, Sirene, geo.api), crawler
 core/ai                 Fournisseurs IA, runner de tâches, prompts versionnés (assets/prompts)
 core/mail               (L8) SMTP / IMAP
 core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF

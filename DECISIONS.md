@@ -211,3 +211,29 @@ entreprises déjà trouvées.
 ### D-037 Permission Internet
 Le manifeste ne déclarait pas `INTERNET` jusqu'ici : les appels IA de L1 n'auraient pas fonctionné
 sur un téléphone. Corrigé en L3 (avec l'état réseau, les notifications et le service de premier plan).
+
+## L4
+
+### D-038 Identification du site officiel
+Candidats, dans l'ordre : domaines dérivés de la raison sociale et du nom d'usage (`nom.fr`,
+`nom.com`, avec et sans tirets, formes juridiques retirées), puis jusqu'à 3 adresses proposées par
+l'IA (tâche `SITE_IDENTIFICATION`, prompt `site_identify` v1) si un modèle est choisi. Annuaires et
+réseaux sociaux sont écartés. Aucun candidat n'est retenu sans preuve lue sur le site lui-même.
+
+### D-039 Preuve par les mentions légales
+- Le SIREN de l'entreprise (avec espaces, points ou dans un SIRET, contrôle de Luhn) dans les
+  mentions légales ou le pied de la page d'accueil : site validé.
+- Un autre SIREN sur ces pages : le site appartient à une autre entreprise, jamais utilisé (piège 11.1).
+- Raison sociale exacte sans aucun SIREN : acceptée seulement si le code postal ou la ville de
+  l'établissement figure aussi sur le site (protection contre les homonymes). Statut distinct
+  "validé par la raison sociale" : l'objectif O2 exige SIREN + domaine + raison sociale pour un
+  envoi, donc ces sites ne serviront jamais à un envoi automatique (L8).
+- Sinon : pas de site (`NOT_FOUND`), aucune devinette.
+
+### D-040 Crawl
+User-Agent identifiable, robots.txt respecté (un robots.txt en erreur serveur interdit tout le site),
+1 requête par seconde et par hôte, HTML seulement, 2 Mo par page au plus. Sur un site validé :
+accueil puis 2 pages au plus par catégorie (à propos, services, carrières, actualités, contact,
+mentions légales), 10 pages au total, 6 000 caractères de texte par page. Les extraits sont
+remplacés à chaque nouveau crawl et gardent leur URL source. 4 sites traités en parallèle,
+revérification au plus tous les 30 jours.

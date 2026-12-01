@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import io.github.lefsurgith.target.feature.search.CampaignListEntry
+import io.github.lefsurgith.target.feature.search.company.CompanyDetailEntry
 import io.github.lefsurgith.target.feature.search.editor.CampaignEditorEntry
 import io.github.lefsurgith.target.feature.search.results.CampaignResultsEntry
 import kotlinx.serialization.Serializable
@@ -21,6 +22,13 @@ data class CampaignEditorRoute(val campaignId: Long)
 @Serializable
 data class CampaignResultsRoute(val campaignId: Long)
 
+/** Enriched sheet of one company found by a campaign. */
+@Serializable
+data class CompanyDetailRoute(val campaignId: Long, val siren: String)
+
+fun NavController.navigateToCompanyDetail(campaignId: Long, siren: String) =
+    navigate(CompanyDetailRoute(campaignId, siren))
+
 fun NavController.navigateToCampaignResults(campaignId: Long) = navigate(CampaignResultsRoute(campaignId))
 
 fun NavController.navigateToSearch(navOptions: NavOptions? = null) = navigate(SearchRoute, navOptions)
@@ -33,9 +41,15 @@ fun NavGraphBuilder.searchScreen(onOpenCampaign: (Long) -> Unit, onOpenResults: 
     }
 }
 
-fun NavGraphBuilder.campaignResultsScreen() {
+fun NavGraphBuilder.campaignResultsScreen(onOpenCompany: (Long, String) -> Unit) {
     composable<CampaignResultsRoute> {
-        CampaignResultsEntry()
+        CampaignResultsEntry(onOpenCompany = onOpenCompany)
+    }
+}
+
+fun NavGraphBuilder.companyDetailScreen() {
+    composable<CompanyDetailRoute> {
+        CompanyDetailEntry()
     }
 }
 

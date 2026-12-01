@@ -1,15 +1,23 @@
 package io.github.lefsurgith.target.core.data.search
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import io.github.lefsurgith.target.core.ai.AiTaskRunner
+import io.github.lefsurgith.target.core.ai.LlmProvider
+import io.github.lefsurgith.target.core.ai.LlmProviderFactory
+import io.github.lefsurgith.target.core.ai.prompt.PromptRepository
+import io.github.lefsurgith.target.core.ai.site.SiteProposalService
 import io.github.lefsurgith.target.core.data.referential.ReferentialRepository
 import io.github.lefsurgith.target.core.data.repository.CampaignRepository
 import io.github.lefsurgith.target.core.database.TargetDatabase
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
+import io.github.lefsurgith.target.core.datastore.AiSettingsRepository
 import io.github.lefsurgith.target.core.datastore.SecretKey
 import io.github.lefsurgith.target.core.datastore.SecretStore
+import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import io.github.lefsurgith.target.core.model.campaign.ContractType
 import io.github.lefsurgith.target.core.model.campaign.NafLevel
 import io.github.lefsurgith.target.core.model.campaign.NafRef
@@ -18,6 +26,8 @@ import io.github.lefsurgith.target.core.model.campaign.Zone
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import io.github.lefsurgith.target.core.model.company.RejectionReason
 import io.github.lefsurgith.target.core.model.cv.CvParseState
+import io.github.lefsurgith.target.core.network.crawl.PoliteFetcher
+import io.github.lefsurgith.target.core.network.crawl.SiteCrawler
 import io.github.lefsurgith.target.core.network.source.BodaccClient
 import io.github.lefsurgith.target.core.network.source.GeocodingClient
 import io.github.lefsurgith.target.core.network.source.RechercheEntreprisesClient
@@ -37,11 +47,16 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertThrows
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CompanySearchEngineTest {
+
+    @get:Rule
+    val tmp = TemporaryFolder()
 
     private lateinit var db: TargetDatabase
     private lateinit var server: MockWebServer
@@ -138,6 +153,25 @@ class CompanySearchEngineTest {
         server.close()
     }
 
+    /** Site enrichment without any candidate: keeps the test offline. */
+    private fun offlineSites(): SiteEnricher {
+        val settings = AiSettingsRepository(
+            PreferenceDataStoreFactory.create { File(tmp.newFolder(), "ai.preferences_pb") },
+        )
+        val factory = object : LlmProviderFactory {
+            override suspend fun create(provider: AiProviderId): LlmProvider = error("no AI in this test")
+            override fun createWithKey(provider: AiProviderId, apiKey: String?, baseUrl: String?) = error("unused")
+        }
+        val proposals =
+            SiteProposalService(
+                AiTaskRunner(settings, factory) {
+                },
+                PromptRepository({ File("../ai/src/main/assets/$it").takeIf(File::exists)?.readText() }),
+            )
+        return SiteEnricher(db.companyDao(), SiteCrawler(PoliteFetcher(OkHttpClient())), proposals)
+            .also { it.nameCandidates = { emptyList() } }
+    }
+
     private suspend fun engineWithReadyCampaign(): Pair<CompanySearchEngine, Long> {
         val base = server.url("/").toString().trimEnd('/')
         val http = OkHttpClient()
@@ -176,6 +210,7 @@ class CompanySearchEngineTest {
             geocoding = GeocodingClient(http, json, base),
             sirene = SireneClient(http, json, base),
             secrets = NoSecrets,
+            sites = offlineSites(),
         )
         return engine to id
     }

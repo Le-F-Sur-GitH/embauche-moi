@@ -67,6 +67,26 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate4To5KeepsCompaniesAndAddsSiteColumns() {
+        helper.createDatabase(DB, 4).use { db ->
+            db.execSQL(
+                "INSERT INTO company (siren, legal_name, display_name, naf, size_band, legal_form, " +
+                    "is_association, is_public, active, creation_date, head_office_address, " +
+                    "commercial_opt_out, collective_procedure_date, bodacc_checked_at, validated_site, " +
+                    "updated_at) VALUES ('552100554', 'EXEMPLE', 'EXEMPLE', '62.01Z', '12', '5710', " +
+                    "0, 0, 1, NULL, NULL, 0, NULL, NULL, NULL, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate(DB, 5, true).use { db ->
+            db.query("SELECT legal_name, site_status FROM company").use {
+                assertThat(it.moveToFirst()).isTrue()
+                assertThat(it.getString(0)).isEqualTo("EXEMPLE")
+                assertThat(it.isNull(1)).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

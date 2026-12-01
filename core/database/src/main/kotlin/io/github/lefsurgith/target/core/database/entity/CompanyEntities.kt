@@ -28,6 +28,11 @@ data class CompanyEntity(
     @ColumnInfo(name = "bodacc_checked_at") val bodaccCheckedAt: Long?,
     /** Website validated in L4; null means none (never guessed). */
     @ColumnInfo(name = "validated_site") val validatedSite: String? = null,
+    /** `SiteStatus` name, null until checked. */
+    @ColumnInfo(name = "site_status") val siteStatus: String? = null,
+    /** Page whose text proved the link (legal notice). */
+    @ColumnInfo(name = "site_evidence_url") val siteEvidenceUrl: String? = null,
+    @ColumnInfo(name = "site_checked_at") val siteCheckedAt: Long? = null,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
 
@@ -143,4 +148,27 @@ fun CampaignCompanyEntity.establishment() = Establishment(
     longitude = longitude,
     isHeadOffice = isHeadOffice,
     active = establishmentActive,
+)
+
+/** Text from one page of a validated site, kept with its URL (spec 3.2 step 4, 9.3 `CompanyExcerpt`). */
+@Entity(
+    tableName = "company_excerpt",
+    foreignKeys = [
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren")],
+)
+data class CompanyExcerptEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val siren: String,
+    val url: String,
+    val category: String,
+    val title: String,
+    val text: String,
+    @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
 )

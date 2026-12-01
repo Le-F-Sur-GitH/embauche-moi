@@ -11,6 +11,7 @@ import androidx.room.Upsert
 import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
+import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import kotlinx.coroutines.flow.Flow
@@ -148,6 +149,46 @@ interface CompanyDao {
 
     @Query("SELECT COUNT(*) FROM campaign_company WHERE campaign_id = :campaignId AND status = :status")
     suspend fun countByStatus(campaignId: Long, status: CandidateStatus): Int
+
+    // --- Official site and excerpts (L4) ---
+
+    @Query(
+        """
+        SELECT c.* FROM campaign_company cc JOIN company c ON c.siren = cc.siren
+        WHERE cc.campaign_id = :campaignId AND cc.status = 'KEPT' AND (c.site_checked_at IS NULL OR c.site_checked_at < :olderThan)
+        """,
+    )
+    suspend fun keptNeedingSite(campaignId: Long, olderThan: Long): List<CompanyEntity>
+
+    @Query(
+        """
+        UPDATE company SET validated_site = :site, site_status = :status, site_evidence_url = :evidenceUrl,
+            site_checked_at = :checkedAt WHERE siren = :siren
+        """,
+    )
+    suspend fun setSite(siren: String, site: String?, status: String, evidenceUrl: String?, checkedAt: Long)
+
+    @Query("DELETE FROM company_excerpt WHERE siren = :siren")
+    suspend fun deleteExcerpts(siren: String)
+
+    @Insert
+    suspend fun insertExcerpts(excerpts: List<CompanyExcerptEntity>)
+
+    /** Excerpts are replaced as a whole: they always describe one crawl of the validated site. */
+    @Transaction
+    suspend fun replaceExcerpts(siren: String, excerpts: List<CompanyExcerptEntity>) {
+        deleteExcerpts(siren)
+        if (excerpts.isNotEmpty()) insertExcerpts(excerpts)
+    }
+
+    @Query("SELECT * FROM company_excerpt WHERE siren = :siren ORDER BY id")
+    fun observeExcerpts(siren: String): Flow<List<CompanyExcerptEntity>>
+
+    @Query("SELECT * FROM company WHERE siren = :siren")
+    fun observeCompany(siren: String): Flow<CompanyEntity?>
+
+    @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND siren = :siren")
+    fun observeCandidate(campaignId: Long, siren: String): Flow<CampaignCompanyEntity?>
 
     // --- Search run ---
 

@@ -4,6 +4,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L4 - Site officiel, crawl, extraits
+
+#### Ajouté
+- Identification du site officiel des entreprises retenues : domaines dérivés du nom, puis
+  propositions de l'IA, chaque candidat validé uniquement par les mentions légales (SIREN, ou
+  raison sociale exacte avec la ville ou le code postal de l'établissement).
+- Crawl respectueux (robots.txt, 1 requête par seconde et par site, User-Agent identifiable) des
+  pages utiles, extraits stockés avec leur URL source.
+- Fiche entreprise : identité, site et preuve de validation, extraits du site.
+- Nouvelle étape "Recherche des sites officiels" à la fin de chaque recherche.
+- Base v5 : statut et preuve du site, table des extraits.
+
+
 ### L3 - Sources, filtres durs, recherche en tâche de fond
 
 #### Ajouté

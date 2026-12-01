@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun CampaignResultsEntry(
+    onOpenCompany: (Long, String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CampaignResultsViewModel = hiltViewModel(),
 ) {
@@ -55,6 +57,7 @@ internal fun CampaignResultsEntry(
         onStart = viewModel::start,
         onCancel = viewModel::cancel,
         onMessageConsume = viewModel::consumeMessage,
+        onOpenCompany = { siren -> state.campaign?.let { onOpenCompany(it.id, siren) } },
         modifier = modifier,
     )
 }
@@ -65,6 +68,7 @@ internal fun CampaignResultsScreen(
     onStart: () -> Unit,
     onCancel: () -> Unit,
     onMessageConsume: () -> Unit,
+    onOpenCompany: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -111,7 +115,9 @@ internal fun CampaignResultsScreen(
                                 .semantics { heading() },
                         )
                     }
-                    items(state.kept, key = { it.company.siren }) { KeptRow(it) }
+                    items(state.kept, key = {
+                        it.company.siren
+                    }) { KeptRow(it, onClick = { onOpenCompany(it.company.siren) }) }
                 }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -184,8 +190,8 @@ private fun RejectionsCard(
 }
 
 @Composable
-private fun KeptRow(item: KeptCompany, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth()) {
+private fun KeptRow(item: KeptCompany, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(item.company.legalName, style = MaterialTheme.typography.titleMedium)
             val place = listOfNotNull(item.establishment.city, item.distanceKm?.let { "${it.roundToInt()} km" })

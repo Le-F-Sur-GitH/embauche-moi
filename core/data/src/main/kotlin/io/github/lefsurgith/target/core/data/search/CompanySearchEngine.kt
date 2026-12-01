@@ -23,6 +23,8 @@ import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -35,6 +37,7 @@ enum class SearchPhase(val label: String) {
     BODACC("Vérification des procédures collectives"),
     SIRENE("Vérification au répertoire Sirene"),
     FILTER("Application des filtres"),
+    ENRICH("Recherche des sites officiels"),
     DONE("Terminé"),
 }
 
@@ -58,6 +61,7 @@ class CompanySearchEngine @Inject constructor(
     private val geocoding: GeocodingClient,
     private val sirene: SireneClient,
     private val secrets: SecretStore,
+    private val sites: SiteEnricher,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     var clock: () -> Long = System::currentTimeMillis
@@ -118,6 +122,11 @@ class CompanySearchEngine @Inject constructor(
             if (phase == SearchPhase.FILTER) {
                 report(campaignId, SearchPhase.FILTER, onProgress)
                 applyFilters(campaignId)
+                phase = advance(campaignId, SearchPhase.ENRICH)
+            }
+            if (phase == SearchPhase.ENRICH) {
+                report(campaignId, SearchPhase.ENRICH, onProgress)
+                enrichSites(campaignId, onProgress)
                 advance(campaignId, SearchPhase.DONE, RunState.DONE)
                 report(campaignId, SearchPhase.DONE, onProgress)
             }
@@ -249,6 +258,26 @@ class CompanySearchEngine @Inject constructor(
         }
     }
 
+    /**
+     * Official sites of kept companies, a few domains at a time (each host keeps its 1 request per
+     * second). A company is checked again only after [SITE_TTL_MS]; an interrupted run resumes.
+     */
+    private suspend fun enrichSites(campaignId: Long, onProgress: suspend (SearchProgress) -> Unit) {
+        val todo = companies.keptNeedingSite(campaignId, olderThan = clock() - SITE_TTL_MS)
+        val semaphore = kotlinx.coroutines.sync.Semaphore(SITE_PARALLELISM)
+        kotlinx.coroutines.coroutineScope {
+            todo.forEach { company ->
+                launch {
+                    semaphore.withPermit {
+                        val candidate = companies.observeCandidate(campaignId, company.siren).first()
+                        sites.enrich(company, candidate, campaignId)
+                    }
+                }
+            }
+        }
+        report(campaignId, SearchPhase.ENRICH, onProgress)
+    }
+
     // --- Run bookkeeping ---
 
     private suspend fun loadPlan(campaignId: Long): List<PlannedQuery> = json.decodeFromString(
@@ -303,5 +332,7 @@ class CompanySearchEngine @Inject constructor(
         private const val MONTH_MS = 30L * 24 * 3600 * 1000
 
         val SECRET_INSEE = SecretKey("source.insee")
+        private const val SITE_TTL_MS = 30L * 24 * 3600 * 1000
+        private const val SITE_PARALLELISM = 4
     }
 }

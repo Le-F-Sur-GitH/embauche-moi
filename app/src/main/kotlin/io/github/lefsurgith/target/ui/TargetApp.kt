@@ -38,11 +38,14 @@ import io.github.lefsurgith.target.feature.profile.navigation.navigateToProfile
 import io.github.lefsurgith.target.feature.profile.navigation.profileScreen
 import io.github.lefsurgith.target.feature.search.navigation.CampaignEditorRoute
 import io.github.lefsurgith.target.feature.search.navigation.CampaignResultsRoute
+import io.github.lefsurgith.target.feature.search.navigation.CompanyDetailRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.search.navigation.campaignEditorScreen
 import io.github.lefsurgith.target.feature.search.navigation.campaignResultsScreen
+import io.github.lefsurgith.target.feature.search.navigation.companyDetailScreen
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignEditor
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignResults
+import io.github.lefsurgith.target.feature.search.navigation.navigateToCompanyDetail
 import io.github.lefsurgith.target.feature.search.navigation.searchScreen
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.settings.navigation.navigateToSettings
@@ -115,7 +118,8 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
         onOpenCampaign = navController::navigateToCampaignEditor,
         onOpenResults = navController::navigateToCampaignResults,
     )
-    campaignResultsScreen()
+    campaignResultsScreen(onOpenCompany = navController::navigateToCompanyDetail)
+    companyDetailScreen()
     campaignEditorScreen(onClose = navController::navigateUp)
     swipeScreen()
     lettersScreen()
@@ -138,6 +142,7 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     isOn(CvReviewRoute::class) -> R.string.title_cv_review
     isOn(CampaignEditorRoute::class) -> R.string.title_campaign
     isOn(CampaignResultsRoute::class) -> R.string.title_results
+    isOn(CompanyDetailRoute::class) -> R.string.title_company
     else -> R.string.app_name
 }
 
