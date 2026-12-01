@@ -84,4 +84,20 @@ class GeminiProviderTest {
         )
         assertThat(provider().listModels().getOrThrow()).containsExactly("gemini-a", "gemini-b").inOrder()
     }
+
+    @Test
+    fun `thinking is bounded on thinking models and absent on older ones`() {
+        assertThat(
+            GeminiProvider.thinkingBudget("gemini-2.5-flash", io.github.lefsurgith.target.core.ai.Effort.LOW),
+        ).isEqualTo(0)
+        assertThat(
+            GeminiProvider.thinkingBudget("gemini-2.5-pro", io.github.lefsurgith.target.core.ai.Effort.LOW),
+        ).isEqualTo(128)
+        assertThat(
+            GeminiProvider.thinkingBudget("gemini-3-flash", io.github.lefsurgith.target.core.ai.Effort.MEDIUM),
+        ).isEqualTo(512)
+        assertThat(
+            GeminiProvider.thinkingBudget("gemini-1.5-flash", io.github.lefsurgith.target.core.ai.Effort.MEDIUM),
+        ).isNull()
+    }
 }

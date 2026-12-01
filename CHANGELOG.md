@@ -4,6 +4,19 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.1] - 2026-12-01
+
+### Corrigé
+- Notation très lente avec Gemini : les modèles Gemini récents réfléchissaient sans limite avant de
+  répondre, et ce temps de réflexion était compté dans la longueur de la réponse, qui pouvait être
+  coupée puis redemandée. La réflexion est maintenant bornée selon la tâche, et n'empiète plus sur
+  la réponse.
+
+### Modifié
+- 8 entreprises notées en même temps au lieu de 4.
+- Lecture des sites officiels plus courte : 7 pages au plus par site (accueil, présentation,
+  carrières, services, actualités, contact, mentions légales) au lieu de 10.
+
 ## [1.3.0] - 2026-12-01
 
 ### Ajouté

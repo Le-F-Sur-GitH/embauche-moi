@@ -126,8 +126,8 @@ class SiteCrawler @Inject constructor(private val fetcher: PoliteFetcher) {
         .replace(Regex("\\p{Mn}+"), "").lowercase()
 
     companion object {
-        const val MAX_PAGES = 10
-        const val PER_CATEGORY = 2
+        const val MAX_PAGES = 7
+        const val PER_CATEGORY = 1
         const val MAX_TEXT = 6_000
         private const val MAX_LEGAL_TRIES = 4
         private const val MAX_LOGO_TRIES = 4

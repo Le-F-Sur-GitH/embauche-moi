@@ -40,6 +40,10 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   nouvelle version au lieu de modifier l'ancienne.
 - **Contenus reçus traités comme des données** : un site ou un mail ne peut pas donner
   d'instructions au modèle.
+- **Réflexion des modèles Gemini** : les modèles qui « réfléchissent » (Gemini 2.5 et suivants)
+  reçoivent un budget de réflexion selon l'effort demandé (aucune réflexion pour Flash sur une tâche
+  simple, 512 jetons pour la notation, le minimum imposé pour Pro), ajouté à la longueur maximale
+  de la réponse pour qu'une réponse ne soit jamais coupée par la réflexion.
 - **Coûts** : estimation avant les traitements longs, budget par campagne, arrêt propre au
   dépassement. Les prix ne sont intégrés que pour les modèles dont le tarif public est connu ;
   sinon le coût est affiché comme inconnu plutôt que deviné.
@@ -73,14 +77,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   icônes, image « logo » de l'en-tête, puis favicon), robots.txt respecté, SVG refusé, 300 Ko au
   plus. Chaque image est décodée, vérifiée (taille, proportions) et réenregistrée en PNG de 256 px
   au plus dans les fichiers privés de l'appli ; rien n'est stocké tel que reçu.
-- **Notation en parallèle** : 4 entreprises à la fois. La première est notée seule pour connaître
+- **Notation en parallèle** : 8 entreprises à la fois. La première est notée seule pour connaître
   son coût ; ensuite une entreprise ne démarre que si la dépense plus le coût probable des notations
   en cours reste sous le budget. La contre-vérification ne sert qu'à bloquer une proposition : elle
   n'est plus demandée pour une entreprise déjà rejetée ou sous le seuil.
 
 - Un site n'est retenu que si ses mentions légales donnent le SIREN de l'entreprise (ou, à
   défaut, sa raison sociale exacte avec sa ville et aucun autre SIREN). Sinon : pas de site.
-- Lecture respectueuse : robots.txt, une requête par seconde et par site, pages utiles seulement,
+- Lecture respectueuse : robots.txt, une requête par seconde et par site, 7 pages utiles au plus,
   extraits conservés avec leur adresse.
 - **Notation sourcée** : chaque raison cite l'adresse exacte d'un extrait ; une raison sans source
   est refusée. Un second modèle contre-vérifie ; en cas de désaccord, l'entreprise est écartée.

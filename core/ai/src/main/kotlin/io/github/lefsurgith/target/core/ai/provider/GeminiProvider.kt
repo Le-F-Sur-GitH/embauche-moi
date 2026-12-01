@@ -109,8 +109,12 @@ class GeminiProvider(
                 },
             )
         }
+        val thinking = thinkingBudget(request.model, request.effort)
         putJsonObject("generationConfig") {
-            put("maxOutputTokens", request.maxOutputTokens)
+            // Gemini counts its thinking inside maxOutputTokens: without room for it, answers are cut
+            // off, judged invalid and asked again, which doubles the wait for nothing.
+            put("maxOutputTokens", request.maxOutputTokens + (thinking ?: 0))
+            if (thinking != null) putJsonObject("thinkingConfig") { put("thinkingBudget", thinking) }
             if (request.deterministic) put("temperature", 0.1)
             request.jsonSchema?.let {
                 put("responseMimeType", "application/json")
@@ -119,7 +123,25 @@ class GeminiProvider(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val KEY_HEADER = "x-goog-api-key"
+
+        /**
+         * How long a "thinking" Gemini model (2.5 and later) may think before answering. Left unset,
+         * these models think as long as they like, which made scoring take ages. Flash can skip
+         * thinking for simple tasks; Pro cannot go under 128 tokens. Older models do not think: null.
+         */
+        fun thinkingBudget(model: String, effort: io.github.lefsurgith.target.core.ai.Effort): Int? {
+            val m = model.lowercase()
+            if (!Regex("gemini-(2\\.5|[3-9])").containsMatchIn(m)) return null
+            val pro = "pro" in m
+            return when (effort) {
+                io.github.lefsurgith.target.core.ai.Effort.LOW -> if (pro) PRO_MIN_THINKING else 0
+                io.github.lefsurgith.target.core.ai.Effort.MEDIUM -> 512
+                io.github.lefsurgith.target.core.ai.Effort.HIGH -> 4_096
+            }
+        }
+
+        private const val PRO_MIN_THINKING = 128
     }
 }

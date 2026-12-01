@@ -358,6 +358,6 @@ class ScoringEngine @Inject constructor(
         const val BATCH_SIZE = 100
 
         /** Companies scored at the same time. The budget is checked before each one starts. */
-        const val PARALLEL_COMPANIES = 4
+        const val PARALLEL_COMPANIES = 8
     }
 }
