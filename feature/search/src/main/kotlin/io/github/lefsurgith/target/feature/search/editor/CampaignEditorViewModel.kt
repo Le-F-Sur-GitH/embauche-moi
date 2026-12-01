@@ -212,7 +212,8 @@ class CampaignEditorViewModel @Inject constructor(
 
     /** Asks the AI to turn the free sector description into NAF codes, for the user to accept or not. */
     override fun proposeNafFromText() {
-        val text = state.value.draft?.criteria?.freeSectorText?.trim().orEmpty()
+        // The local draft is the source of truth: the combined state may still lag behind the last edit.
+        val text = (local.value.draft ?: state.value.draft)?.criteria?.freeSectorText?.trim().orEmpty()
         if (text.isEmpty() || local.value.mapping == MappingState.Loading) return
         local.update { it.copy(mapping = MappingState.Loading) }
         viewModelScope.launch {

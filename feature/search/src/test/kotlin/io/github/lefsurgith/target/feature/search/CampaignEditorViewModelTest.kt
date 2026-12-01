@@ -65,6 +65,7 @@ class CampaignEditorViewModelTest {
 
     private lateinit var db: TargetDatabase
     private lateinit var server: MockWebServer
+    private val dataStoreScope = kotlinx.coroutines.CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     /** Fake model for NAF mapping: always proposes two real codes. */
@@ -89,6 +90,7 @@ class CampaignEditorViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+        dataStoreScope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
         db.close()
         server.close()
     }
@@ -96,8 +98,10 @@ class CampaignEditorViewModelTest {
     private suspend fun TestScope.viewModel(savedDraft: String? = null): Pair<CampaignEditorViewModel, Long> {
         val campaigns = CampaignRepository(db.campaignDao(), db.cvDao())
         val id = campaigns.create("Alternance Android")
+        // Own real scope: the ViewModel reads these settings from its own dispatcher, not the test's
+        // virtual clock (tying both together made the test hang intermittently on CI).
         val settings = AiSettingsRepository(
-            PreferenceDataStoreFactory.create(scope = backgroundScope) { File(tmp.root, "ai.preferences_pb") },
+            PreferenceDataStoreFactory.create(scope = dataStoreScope) { File(tmp.newFolder(), "ai.preferences_pb") },
         )
         settings.setAssignment(TaskAssignment(LlmTask.NAF_MAPPING, AiProviderId.ANTHROPIC, "test-opus-5-5"))
         val factory = object : LlmProviderFactory {
@@ -139,6 +143,7 @@ class CampaignEditorViewModelTest {
         return vm to id
     }
 
+    /** The state combines several flows (Room among them): wait for the expected value, never read it at once. */
     private suspend fun CampaignEditorViewModel.awaitState(predicate: (EditorUiState) -> Boolean) =
         state.first(predicate)
 
@@ -153,7 +158,7 @@ class CampaignEditorViewModelTest {
         vm.toggleProposal("62.01Z")
         vm.acceptProposals()
 
-        val sectors = vm.state.value.draft!!.criteria.sectors
+        val sectors = vm.awaitState { it.draft!!.criteria.sectors.isNotEmpty() }.draft!!.criteria.sectors
         assertThat(sectors.map { it.code }).containsExactly("62.01Z")
         assertThat(sectors.single().fromAi).isTrue()
         assertThat(sectors.single().label).isEqualTo("Programmation informatique")
@@ -164,11 +169,11 @@ class CampaignEditorViewModelTest {
         val (vm, _) = viewModel()
         vm.addZone(Zone.Department("13", "Bouches-du-Rhône"))
         vm.addZone(Zone.France)
-        assertThat(vm.state.value.draft!!.criteria.zones).containsExactly(Zone.France)
+        assertThat(vm.awaitState { it.draft!!.criteria.zones == listOf(Zone.France) }.draft!!.criteria.zones)
+            .containsExactly(Zone.France)
         vm.addZone(Zone.Region("93", "Provence-Alpes-Côte d'Azur"))
-        assertThat(
-            vm.state.value.draft!!.criteria.zones,
-        ).containsExactly(Zone.Region("93", "Provence-Alpes-Côte d'Azur"))
+        val region = Zone.Region("93", "Provence-Alpes-Côte d'Azur")
+        assertThat(vm.awaitState { region in it.draft!!.criteria.zones }.draft!!.criteria.zones).containsExactly(region)
     }
 
     @Test
@@ -186,7 +191,9 @@ class CampaignEditorViewModelTest {
         vm.changeRadius(35)
         vm.addPendingCity()
 
-        val zone = vm.state.value.draft!!.criteria.zones.single() as Zone.Radius
+        val zone = vm.awaitState {
+            it.draft!!.criteria.zones.isNotEmpty()
+        }.draft!!.criteria.zones.single() as Zone.Radius
         assertThat(zone.city).isEqualTo("Aix-en-Provence")
         assertThat(zone.radiusKm).isEqualTo(35)
         assertThat(zone.latitude).isWithin(1e-6).of(43.5283)
@@ -198,12 +205,13 @@ class CampaignEditorViewModelTest {
         vm.changeExclusionType(ExclusionType.COMPANY)
         vm.changeExclusionInput("123456789")
         vm.addExclusion()
-        assertThat(vm.state.value.exclusionError).isNotNull()
-        assertThat(vm.state.value.draft!!.criteria.exclusions).isEmpty()
+        val refused = vm.awaitState { it.exclusionError != null }
+        assertThat(refused.draft!!.criteria.exclusions).isEmpty()
 
         vm.changeExclusionInput("552 100 554")
         vm.addExclusion()
-        assertThat(vm.state.value.draft!!.criteria.exclusions.single().value).isEqualTo("552100554")
+        val added = vm.awaitState { it.draft!!.criteria.exclusions.isNotEmpty() }
+        assertThat(added.draft!!.criteria.exclusions.single().value).isEqualTo("552100554")
     }
 
     @Test

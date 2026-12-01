@@ -1,22 +1,40 @@
 package io.github.lefsurgith.target
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.mutableStateOf
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.lefsurgith.target.core.data.tracking.TrackingNotifier
 import io.github.lefsurgith.target.core.designsystem.theme.TargetTheme
+import io.github.lefsurgith.target.ui.OpenRequest
 import io.github.lefsurgith.target.ui.TargetApp
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val openRequest = mutableStateOf<OpenRequest?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) openRequest.value = intent.openRequest()
         setContent {
             TargetTheme {
-                TargetApp()
+                TargetApp(openRequest = openRequest.value, onOpenHandle = { openRequest.value = null })
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRequest.value = intent.openRequest()
+    }
+
+    /** Notifications open the Suivi tab, or the interview mode of a company (spec 7.9, 7.10). */
+    private fun Intent.openRequest(): OpenRequest? = when (getStringExtra(TrackingNotifier.EXTRA_OPEN)) {
+        TrackingNotifier.OPEN_TRACKING -> OpenRequest(siren = getStringExtra(TrackingNotifier.EXTRA_SIREN))
+        else -> null
     }
 }

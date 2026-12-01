@@ -13,10 +13,14 @@ class SendWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val outbox: Outbox,
+    private val trackingSettings: io.github.lefsurgith.target.core.data.tracking.TrackingSettings,
+    private val tracking: io.github.lefsurgith.target.core.data.tracking.TrackingScheduler,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val next = outbox.sendDue()
+        // Once mails are out, replies are polled periodically (spec 7.5).
+        tracking.schedule(trackingSettings.current().pollMinutes)
         if (next != null) outbox.scheduleWork(maxOf(MIN_DELAY_MS, next - System.currentTimeMillis()))
         return Result.success()
     }

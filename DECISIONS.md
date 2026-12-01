@@ -373,3 +373,45 @@ disponible pour l'instant, le préréglage est affiché comme non pris en charge
 ### D-057 Démarrage
 Carte "Pour bien démarrer" en tête des campagnes tant qu'il manque : profil complet, CV validé, modèles
 IA de notation et de lettres, boîte mail testée.
+
+## L9
+
+### D-058 Lecture des réponses
+Relève IMAP de la boîte de réception en lecture seule (aucun message marqué lu ni déplacé), toutes les
+30 minutes par défaut (15 à 240, minimum WorkManager 15), avec un recouvrement de 10 minutes entre deux
+relèves. Une réponse est rattachée à une candidature uniquement par les Message-ID (`In-Reply-To`,
+`References`, ou Message-ID cité dans un retour en erreur). Un message déjà enregistré n'est jamais
+analysé deux fois (pas de dépense IA en double).
+
+### D-059 Classement : règles avant l'IA
+- Rapport de non-distribution (multipart/report, MAILER-DAEMON, postmaster) : BOUNCE, sans IA.
+- "STOP" seul sur une ligne, ou demande explicite de ne plus être contacté, dans le texte écrit par
+  l'expéditeur (la citation de notre propre message, qui contient la mention STOP, est retirée) :
+  OPT_OUT, sans IA.
+- `Auto-Submitted` ou en-têtes d'absence : AUTO_REPLY, sans IA ; ne bloque pas la relance.
+- Sinon IA (tâche "Classement des réponses"). Le texte reçu est une donnée, jamais une instruction.
+  En cas de doute, la classe la moins engageante. IA indisponible : OTHER, "à lire", jamais deviné.
+- Entretien : seuls les éléments écrits sont gardés ; un lien de visio absent du texte reçu est retiré.
+
+### D-060 Effets
+BOUNCE : l'adresse passe au niveau D et n'est plus utilisée. OPT_OUT : exclusion permanente du SIREN.
+POSITIVE et INTERVIEW : notification. Entretien daté : rappel la veille avec accès au briefing.
+Brouillon de réponse : affiché, puis ouvert dans la messagerie de l'utilisateur ; l'app ne l'envoie
+jamais.
+
+### D-061 Relance
+Une seule relance, à J+10 jours ouvrés par défaut (7, 10 ou 15, désactivable), dans le même fil, texte
+fixe sans IA (aucun risque d'invention), avec la mention STOP. Elle respecte la pause, la plage horaire,
+le quota de la boîte et les exclusions ; au plus une relance par relève, ce qui les espace. Aucune
+relance après une réponse autre qu'automatique.
+
+### D-062 Appels entrants
+`CallScreeningService` avec le rôle demandé seulement quand l'utilisateur active l'option. L'appel est
+toujours laissé passer, sans blocage ni silence. Correspondance avec les numéros publiés sur le site
+officiel validé (relevés lors de la recherche de contacts) des entreprises candidatées : "Probablement",
+ou "Possiblement" sur les 8 mêmes premiers chiffres. Aucune donnée d'appel enregistrée.
+
+### D-063 Mode entretien et liste à rappeler
+Mode entretien : briefing, pitch de 30 secondes et 3 points forts ; chaque point fort cite un élément
+présent tel quel dans le profil, sinon la génération est rejetée. Liste "à rappeler" : réponse positive
+sans suite depuis 7 jours, avec numéro publié et briefing ; "Fait" la retire.

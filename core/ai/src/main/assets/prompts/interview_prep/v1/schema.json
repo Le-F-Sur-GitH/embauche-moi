@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pitch", "strengths"],
+  "properties": {
+    "pitch": { "type": "string" },
+    "strengths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "evidence"],
+        "properties": { "text": { "type": "string" }, "evidence": { "type": "string" } }
+      }
+    }
+  }
+}

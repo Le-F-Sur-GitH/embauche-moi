@@ -51,7 +51,7 @@ feature/search          Campagnes, critères, recherche et résultats
 feature/swipe           Tri des entreprises proposées (swipe)
 feature/letters         Lettres, contrôles, dossiers de candidature, briefings
 feature/outbox          Boîtes mail, validation des lettres, file d'envoi
-feature/tracking        Suivi des candidatures
+feature/tracking        Suivi des réponses, relances, mode entretien des candidatures
 feature/settings        Paramètres (clés IA, boîtes mail)
 build-logic             Plugins Gradle de convention
 ```
@@ -86,6 +86,7 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
 7. Onglet Lettres : choisir le dossier de rangement, générer la lettre (un ou plusieurs tons), le
    briefing, puis créer le dossier de candidature.
 8. Onglet Envoi : ajouter une boîte mail (testée), puis valider les lettres une par une.
+9. Onglet Suivi : réponses classées, entretiens, relances, liste à rappeler, mode entretien.
 
 ## Données ouvertes utilisées
 

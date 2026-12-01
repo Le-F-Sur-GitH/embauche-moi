@@ -48,6 +48,7 @@ class ContactFinder @Inject constructor(
     private val companies: CompanyDao,
     private val dns: DnsClient,
     private val settings: ContactSettingsRepository,
+    private val mail: io.github.lefsurgith.target.core.database.dao.MailDao,
 ) {
     var clock: () -> Long = System::currentTimeMillis
 
@@ -60,7 +61,18 @@ class ContactFinder @Inject constructor(
             fromSite(siren, site.host)
         }
         companies.replaceContacts(siren, contacts.map { it.toEntity() })
+        if (site != null) savePhones(siren)
         return contacts.sortedBy { it.level }
+    }
+
+    /** Numbers published on the validated site, kept only to recognise incoming calls (spec 7.9). */
+    private suspend fun savePhones(siren: String) {
+        val phones = companies.observeExcerpts(siren).first().flatMap { e ->
+            io.github.lefsurgith.target.core.model.mail.PhoneNumbers.extract(e.text).map {
+                io.github.lefsurgith.target.core.database.entity.CompanyPhoneEntity(siren, it, e.url)
+            }
+        }.distinctBy { it.number }
+        if (phones.isNotEmpty()) mail.insertPhones(phones)
     }
 
     private suspend fun fromSite(siren: String, domain: String): List<Contact> {

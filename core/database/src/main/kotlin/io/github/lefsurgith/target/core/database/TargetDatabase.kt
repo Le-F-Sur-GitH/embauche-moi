@@ -18,6 +18,7 @@ import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
+import io.github.lefsurgith.target.core.database.entity.CompanyPhoneEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
 import io.github.lefsurgith.target.core.database.entity.ContactEntity
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
@@ -26,6 +27,7 @@ import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
 import io.github.lefsurgith.target.core.database.entity.LetterEntity
 import io.github.lefsurgith.target.core.database.entity.MailAccountEntity
 import io.github.lefsurgith.target.core.database.entity.ProfileEntity
+import io.github.lefsurgith.target.core.database.entity.ReplyEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 
 /**
@@ -53,8 +55,10 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         ContactEntity::class,
         MailAccountEntity::class,
         ApplicationEntity::class,
+        ReplyEntity::class,
+        CompanyPhoneEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
@@ -73,6 +77,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 7, to = 8),
         // v9 (L8): mail accounts and applications.
         AutoMigration(from = 8, to = 9),
+        // v10 (L9): replies, published phone numbers, IMAP polling mark, interview prep.
+        AutoMigration(from = 9, to = 10),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {

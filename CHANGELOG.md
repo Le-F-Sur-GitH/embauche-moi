@@ -4,6 +4,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L9 - Suivi des réponses, relances, appels entrants
+
+#### Ajouté
+- Relève IMAP périodique, rattachement des réponses par Message-ID, classement (règles puis IA),
+  résumé en une ligne, extraction des entretiens, brouillon de réponse.
+- Retours en erreur : adresse invalidée. STOP : exclusion permanente. Notifications des réponses
+  positives et entretiens, rappel la veille.
+- Relance unique à J+10 ouvrés dans le même fil, réglable et désactivable.
+- Reconnaissance des appels des entreprises contactées (optionnelle, sans blocage).
+- Onglet Suivi : candidatures, réponses, ajout à l'agenda, liste à rappeler, réglages du suivi.
+- Mode entretien : briefing, pitch de 30 secondes, 3 points forts appuyés sur le profil.
+- Base v10 : réponses, numéros publiés, relève IMAP, préparation d'entretien.
+
+
 ### L8 - Boîtes mail, file d'envoi, validation des lettres
 
 #### Ajouté

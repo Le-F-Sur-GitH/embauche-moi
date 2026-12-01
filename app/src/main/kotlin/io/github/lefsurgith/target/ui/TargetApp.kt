@@ -54,7 +54,12 @@ import io.github.lefsurgith.target.feature.swipe.navigation.SwipeDeckRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.navigateToSwipeDeck
 import io.github.lefsurgith.target.feature.swipe.navigation.swipeDeckScreen
 import io.github.lefsurgith.target.feature.swipe.navigation.swipeScreen
+import io.github.lefsurgith.target.feature.tracking.navigation.interviewScreen
+import io.github.lefsurgith.target.feature.tracking.navigation.navigateToInterview
 import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
+
+/** Where a notification asks the app to open: the Suivi tab, or a company's interview mode. */
+data class OpenRequest(val siren: String?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +67,16 @@ fun TargetApp(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     navGraph: NavGraphBuilder.(NavHostController) -> Unit = { targetNavGraph(it) },
+    openRequest: OpenRequest? = null,
+    onOpenHandle: () -> Unit = {},
 ) {
+    val handled by androidx.compose.runtime.rememberUpdatedState(onOpenHandle)
+    androidx.compose.runtime.LaunchedEffect(openRequest) {
+        val request = openRequest ?: return@LaunchedEffect
+        navController.navigateToTopLevel(TopLevelDestination.TRACKING)
+        request.siren?.let(navController::navigateToInterview)
+        handled()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTopLevel = TopLevelDestination.entries.firstOrNull { currentDestination.isOn(it.routeClass) }
@@ -128,7 +142,8 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     swipeDeckScreen(onOpenDetails = navController::navigateToCompanyDetail)
     lettersScreen()
     outboxScreen()
-    trackingScreen()
+    trackingScreen(onOpenInterview = navController::navigateToInterview)
+    interviewScreen()
     profileScreen(onOpenCvReview = navController::navigateToCvReview)
     cvReviewScreen(onBack = navController::navigateUp)
     settingsScreen()

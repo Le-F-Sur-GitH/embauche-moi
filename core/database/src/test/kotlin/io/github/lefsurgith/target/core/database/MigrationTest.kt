@@ -129,6 +129,14 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate9To10AddsRepliesAndPhones() {
+        helper.createDatabase(DB, 9).close()
+        helper.runMigrationsAndValidate(DB, 10, true).use { db ->
+            db.query("SELECT COUNT(*) FROM reply").use { assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue() }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

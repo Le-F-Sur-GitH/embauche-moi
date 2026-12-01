@@ -22,7 +22,7 @@ import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute
-import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
+import io.github.lefsurgith.target.feature.tracking.navigation.TrackingRoute
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -53,7 +53,7 @@ class TargetAppTest {
                     composable<SwipeRoute> { Text("swipe-destination") }
                     composable<LettersRoute> { Text(LETTERS_STUB) }
                     composable<OutboxRoute> { Text("outbox-destination") }
-                    trackingScreen()
+                    composable<TrackingRoute> { Text("tracking-destination") }
                     composable<ProfileRoute> { Text(PROFILE_STUB) }
                     composable<SettingsRoute> { Text(SETTINGS_STUB) }
                 })

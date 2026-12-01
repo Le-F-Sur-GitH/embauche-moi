@@ -125,6 +125,58 @@ class MailClient @Inject constructor() {
         }
     }
 
+    /** Inbox messages received since [sinceEpochMillis], newest last (spec 7.5). Read-only, nothing is flagged. */
+    suspend fun fetchInbox(
+        account: MailAccount,
+        password: String,
+        sinceEpochMillis: Long,
+        limit: Int = 200,
+    ): List<IncomingMail> = withContext(Dispatchers.IO) {
+        mapErrors {
+            session(account, password).getStore("imap").use { store ->
+                store.connect(account.imapHost, account.imapPort, account.email, password)
+                val inbox = store.getFolder("INBOX")
+                inbox.open(Folder.READ_ONLY)
+                try {
+                    // IMAP SINCE has day precision: filter again on the exact time.
+                    val found = inbox.search(
+                        jakarta.mail.search.ReceivedDateTerm(
+                            jakarta.mail.search.ComparisonTerm.GE,
+                            java.util.Date(sinceEpochMillis),
+                        ),
+                    )
+                    found.takeLast(limit).mapNotNull { m ->
+                        val received = (m.receivedDate ?: m.sentDate)?.time ?: return@mapNotNull null
+                        if (received < sinceEpochMillis) return@mapNotNull null
+                        toIncoming(m as MimeMessage, received)
+                    }
+                } finally {
+                    inbox.close(false)
+                }
+            }
+        }
+    }
+
+    private fun toIncoming(m: MimeMessage, received: Long): IncomingMail {
+        val from = (m.from?.firstOrNull() as? InternetAddress)?.address.orEmpty()
+        val contentType = m.contentType.orEmpty().lowercase()
+        val report = "multipart/report" in contentType ||
+            from.substringBefore('@').lowercase().let { it == "mailer-daemon" || it == "postmaster" }
+        val auto = m.getHeader("Auto-Submitted")?.any { !it.equals("no", true) } == true ||
+            m.getHeader("X-Autoreply") != null || m.getHeader("X-Autorespond") != null
+        return IncomingMail(
+            messageId = m.messageID,
+            inReplyTo = m.getHeader("In-Reply-To")?.firstOrNull(),
+            references = m.getHeader("References")?.toList().orEmpty(),
+            from = from,
+            subject = m.subject.orEmpty(),
+            receivedAtEpochMillis = received,
+            text = MailText.extract(m, includeAll = report).take(MAX_TEXT),
+            isDeliveryReport = report,
+            isAutoReply = auto,
+        )
+    }
+
     private fun sentFolder(store: jakarta.mail.Store): Folder? {
         val all = store.defaultFolder.list("*")
         all.firstOrNull { f ->
@@ -182,6 +234,7 @@ class MailClient @Inject constructor() {
     }
 
     private companion object {
+        const val MAX_TEXT = 20_000
         val SENT_NAMES =
             setOf("sent", "envoyés", "envoyes", "sent messages", "sent items", "éléments envoyés", "inbox.sent")
     }

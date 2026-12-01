@@ -17,6 +17,7 @@ import org.junit.Test
 class MailClientTest {
 
     private lateinit var greenMail: GreenMail
+    private lateinit var camille: com.icegreen.greenmail.user.GreenMailUser
     private val client = MailClient()
 
     private val account = MailAccount(
@@ -34,7 +35,7 @@ class MailClientTest {
     fun setUp() {
         greenMail = GreenMail(arrayOf(ServerSetupTest.SMTP, ServerSetupTest.IMAP)).apply {
             start()
-            setUser("camille@example.org", "camille@example.org", "secret")
+            camille = setUser("camille@example.org", "camille@example.org", "secret")
             setUser("rh@exemple-logiciel.fr", "rh@exemple-logiciel.fr", "x")
         }
     }
@@ -88,5 +89,43 @@ class MailClientTest {
         sentFolder.open(jakarta.mail.Folder.READ_ONLY)
         assertThat(sentFolder.messages.single().getHeader("Message-ID").single()).isEqualTo(sent.messageId)
         store.close()
+    }
+
+    @Test
+    fun `reads replies and bounces from the inbox`() = runTest {
+        val sent = client.send(account, "secret", OutgoingMail("rh@exemple-logiciel.fr", "Candidature", "Corps"))
+        val session = client.session(account, "secret")
+        val reply = jakarta.mail.internet.MimeMessage(session).apply {
+            setFrom(jakarta.mail.internet.InternetAddress("rh@exemple-logiciel.fr"))
+            setRecipients(jakarta.mail.Message.RecipientType.TO, "camille@example.org")
+            subject = "RE: Candidature"
+            setHeader("In-Reply-To", sent.messageId)
+            setText("Bonjour, seriez-vous disponible mardi à 14 h ?", "UTF-8")
+        }
+        val bounce = jakarta.mail.internet.MimeMessage(session).apply {
+            setFrom(jakarta.mail.internet.InternetAddress("MAILER-DAEMON@mx.exemple.fr"))
+            setRecipients(jakarta.mail.Message.RecipientType.TO, "camille@example.org")
+            subject = "Undelivered Mail Returned to Sender"
+            setText("Delivery failed for rh@inconnu.fr\n\nMessage-ID: ${sent.messageId}", "UTF-8")
+        }
+        reply.saveChanges()
+        bounce.saveChanges()
+        camille.deliver(reply)
+        camille.deliver(bounce)
+
+        val inbox = client.fetchInbox(account, "secret", System.currentTimeMillis() - 3_600_000)
+
+        val r = inbox.single { it.subject == "RE: Candidature" }
+        assertThat(r.referencedIds()).containsExactly(sent.messageId)
+        assertThat(r.text).contains("mardi à 14 h")
+        assertThat(r.isDeliveryReport).isFalse()
+        val b = inbox.single { it.isDeliveryReport }
+        assertThat(b.referencedIds()).contains(sent.messageId)
+    }
+
+    @Test
+    fun `html is reduced to text`() {
+        assertThat(MailText.stripHtml("<p>Bonjour&nbsp;Camille</p><style>x{}</style><br>Merci"))
+            .isEqualTo("Bonjour Camille\nMerci")
     }
 }

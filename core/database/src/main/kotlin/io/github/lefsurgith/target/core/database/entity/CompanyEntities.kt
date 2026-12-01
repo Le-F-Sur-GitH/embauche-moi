@@ -276,6 +276,8 @@ data class BriefingEntity(
     val siren: String,
     val markdown: String,
     @ColumnInfo(name = "generated_at") val generatedAt: Long,
+    /** Interview mode (L9): pitch and strengths, JSON. */
+    @ColumnInfo(name = "interview_json") val interviewJson: String? = null,
 )
 
 /** Contact of a company (spec 6, 9.3 `Contact`). Only public, professional data from the official site. */

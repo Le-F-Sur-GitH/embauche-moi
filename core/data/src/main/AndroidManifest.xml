@@ -14,5 +14,15 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
+
+        <!-- Incoming call recognition (spec 7.9): needs the call screening role, never blocks a call. -->
+        <service
+            android:name="io.github.lefsurgith.target.core.data.tracking.TargetCallScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

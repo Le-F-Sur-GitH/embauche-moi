@@ -57,7 +57,7 @@ class ContactFinderTest {
         )
         settings.setAllowDeduced(allowDeduced)
         val dns = DnsClient(OkHttpClient(), Json { ignoreUnknownKeys = true }, server.url("/").toString().trimEnd('/'))
-        return ContactFinder(dao, dns, settings)
+        return ContactFinder(dao, dns, settings, db.mailDao())
     }
 
     @Test

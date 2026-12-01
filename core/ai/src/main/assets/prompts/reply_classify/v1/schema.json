@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["classification", "summary", "interview", "draft_reply"],
+  "properties": {
+    "classification": { "type": "string", "enum": ["POSITIVE", "INTERVIEW", "NEGATIVE", "AUTO_REPLY", "OPT_OUT", "BOUNCE", "OTHER"] },
+    "summary": { "type": "string" },
+    "interview": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["date", "time", "place", "video_link", "contact_name"],
+      "properties": {
+        "date": { "type": ["string", "null"] },
+        "time": { "type": ["string", "null"] },
+        "place": { "type": ["string", "null"] },
+        "video_link": { "type": ["string", "null"] },
+        "contact_name": { "type": ["string", "null"] }
+      }
+    },
+    "draft_reply": { "type": "string" }
+  }
+}
