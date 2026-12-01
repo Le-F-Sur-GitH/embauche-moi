@@ -4,6 +4,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L2 - Campagnes et critères
+
+#### Ajouté
+- Campagnes : liste, création, édition, suppression, statut brouillon / prête.
+- Critères complets (section 2.3) : contrats, rythme d'alternance, date de début, durée, postes
+  (fiches ROME et intitulés libres), secteurs NAF (section, division ou sous-classe), zones (ville +
+  rayon, département, région, France entière, combinables), tailles INSEE, public / privé /
+  associatif, exclusions, signaux bonus.
+- Secteurs décrits en texte libre : codes NAF proposés par l'IA dans la liste officielle, ajoutés
+  seulement si l'utilisateur les coche.
+- Pondérations du score (curseurs), seuil, tons de lettre, CV utilisé, délai avant nouvelle
+  candidature.
+- Référentiels officiels embarqués (NAF rév. 2, ROME octobre 2026, régions et départements).
+- Recherche de communes via geo.api.gouv.fr.
+- Base v3 (table `campaign`) avec migration testée.
+
+
 ### L1 - Profil, CV, couche IA
 
 #### Ajouté

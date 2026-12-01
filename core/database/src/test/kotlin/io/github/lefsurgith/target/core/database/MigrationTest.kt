@@ -41,6 +41,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate2To3AddsCampaigns() {
+        helper.createDatabase(DB, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO cv_document (display_name, stored_file_name, size_bytes, imported_at, is_default, " +
+                    "extracted_text, parse_state) VALUES ('CV', 'a.pdf', 10, 1, 1, NULL, 'IMPORTED')",
+            )
+        }
+        helper.runMigrationsAndValidate(DB, 3, true).use { db ->
+            db.query("SELECT COUNT(*) FROM cv_document").use {
+                assertThat(it.moveToFirst() && it.getInt(0) == 1).isTrue()
+            }
+            db.query("SELECT COUNT(*) FROM campaign").use { assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue() }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

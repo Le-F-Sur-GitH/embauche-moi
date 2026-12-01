@@ -120,3 +120,48 @@ réponse (données personnelles).
 ### D-021 Onboarding reporté
 L'onboarding guidé (9.4 : profil, CV, clé IA, boîte mail, test) sera fait au lot L8, quand les
 boîtes mail existeront. En L1, Profil et Paramètres sont accessibles depuis la barre du haut.
+
+## L2
+
+### D-022 Référentiels embarqués
+NAF rév. 2 (INSEE : 21 sections, 88 divisions, 732 sous-classes), ROME (France Travail, arborescence
+principale d'octobre 2026 : 1 923 fiches, 12 402 appellations), régions et départements (COG via
+geo.api.gouv.fr) sont embarqués en JSON dans `core/data/src/main/assets/referential`, sous Licence
+Ouverte. La recherche est locale (sans réseau, accents ignorés). Le script de reconstruction est
+`tools/referential/build_referentials.py`. Les intitulés libres de poste restent libres (le cahier
+ne demande pas de les rattacher à un code ROME).
+
+### D-023 Critères stockés en JSON
+La table `campaign` garde critères, pondérations et tons en JSON : ils sont toujours lus et écrits
+en bloc, et pourront évoluer sans migration de schéma.
+
+### D-024 Tailles par défaut
+Par défaut, toutes les tranches d'effectif INSEE sauf "effectif inconnu" et "0 salarié" : une
+candidature spontanée doit pouvoir être lue par quelqu'un. Les deux restent sélectionnables.
+Type de structure par défaut : privé.
+
+### D-025 Campagne prête
+Une campagne n'est "prête" (utilisable par la recherche en L3) qu'avec : nom, contrat, poste,
+secteur, zone, taille, type de structure, ton, et un CV validé. Un critère manquant est refusé
+plutôt qu'interprété comme "tout" (section 0 : l'option la plus sûre). Toute modification d'une
+campagne prête la repasse en brouillon.
+
+### D-026 Secteurs en texte libre
+L'IA (tâche `NAF_MAPPING`, prompt `naf_map` v1) reçoit la liste fermée des 732 sous-classes et
+propose 8 codes au plus avec une raison. Un code absent de la liste invalide la réponse (une
+relance, puis rejet). Rien n'est ajouté sans que l'utilisateur coche le code ; les codes acceptés
+sont marqués "IA".
+
+### D-027 Exclusions
+Les exclusions propres à une campagne sont dans la campagne. Les exclusions globales (opt-out,
+rebonds, exclusions définitives) restent dans la table `exclusion` et s'appliquent à toutes les
+campagnes. Le filtrage (L3) combinera les deux.
+
+### D-028 Zones
+"Toute la France" remplace les autres zones, et ajouter une zone précise retire "Toute la
+France". Le centre d'une ville vient de geo.api.gouv.fr (réseau requis, message clair sinon).
+Rayon de 5 à 200 km dans l'écran.
+
+### D-029 Premier onglet
+L'onglet "Recherche" devient "Campagnes" : c'est ce qu'il contient. La recherche d'entreprises
+(L3) se lancera depuis une campagne prête.

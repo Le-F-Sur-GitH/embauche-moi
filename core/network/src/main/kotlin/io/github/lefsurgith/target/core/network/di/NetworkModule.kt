@@ -4,7 +4,9 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.lefsurgith.target.core.network.geo.GeoApiClient
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -39,4 +41,8 @@ object NetworkModule {
             chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
         }
         .build()
+
+    @Provides
+    @Named(GeoApiClient.BASE_URL_NAME)
+    fun provideGeoApiBaseUrl(): String = GeoApiClient.DEFAULT_BASE_URL
 }

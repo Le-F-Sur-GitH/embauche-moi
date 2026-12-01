@@ -13,8 +13,8 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | Lot | Contenu | État |
 |---|---|---|
 | L0 | Squelette multi-module, Hilt, Room + SQLCipher, thème, navigation, CI | Fait |
-| L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | En cours de revue |
-| L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | A faire |
+| L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | Fait |
+| L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | En cours de revue |
 | L3 | Sources API, filtres durs, WorkManager | A faire |
 | L4 | Identification du site officiel, crawl, extraits | A faire |
 | L5 | Scoring, contre-vérification, swipe entreprises | A faire |
@@ -41,13 +41,13 @@ core/model              Modèle métier pur Kotlin (Siren, Exclusion...)
 core/designsystem       Thème Target, états vide / chargement / erreur
 core/database           Room + SQLCipher, DAO, passphrase Keystore
 core/datastore          Secrets chiffrés (Tink + Keystore), préférences IA
-core/data               Dépôts : profil, CV, configuration IA, journal des appels
-core/network            Client HTTP partagé ; (L3) sources API, crawler
+core/data               Dépôts (profil, CV, campagnes, IA) et référentiels NAF / ROME / géo embarqués
+core/network            Client HTTP partagé, geo.api.gouv.fr ; (L3) sources API, crawler
 core/ai                 Fournisseurs IA, runner de tâches, prompts versionnés (assets/prompts)
 core/mail               (L8) SMTP / IMAP
 core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF
 feature/profile         Profil et CV
-feature/search          Campagnes et recherche
+feature/search          Campagnes et critères ; (L3) recherche
 feature/swipe           Tri des entreprises
 feature/letters         Lettres et validation
 feature/outbox          File d'envoi
@@ -80,6 +80,12 @@ La signature release se configure en local uniquement, aucun keystore n'est vers
    Ollama : saisir l'adresse du serveur sur le réseau local.
 2. Paramètres > Modèle par tâche : choisir le modèle de chaque tâche (et un secours si besoin).
 3. Profil > Importer un CV : l'analyse se lance, puis vérifier et valider les informations.
+4. Campagnes > Nouvelle campagne : renseigner les critères, puis "Enregistrer et marquer prête".
+
+## Données ouvertes utilisées
+
+NAF rév. 2 (INSEE), ROME (France Travail), régions et départements (geo.api.gouv.fr), sous
+Licence Ouverte / Etalab. Reconstruction : `tools/referential/build_referentials.py`.
 
 ## Sécurité et données personnelles
 

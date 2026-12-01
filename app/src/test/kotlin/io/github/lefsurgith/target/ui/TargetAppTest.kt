@@ -20,8 +20,7 @@ import io.github.lefsurgith.target.feature.letters.R as LettersR
 import io.github.lefsurgith.target.feature.letters.navigation.lettersScreen
 import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
-import io.github.lefsurgith.target.feature.search.R as SearchR
-import io.github.lefsurgith.target.feature.search.navigation.searchScreen
+import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.swipeScreen
 import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
@@ -51,7 +50,7 @@ class TargetAppTest {
             TargetTheme(dynamicColor = false) {
                 // Profile and settings need Hilt and the encrypted database: stubbed to test the shell.
                 TargetApp(navGraph = {
-                    searchScreen()
+                    composable<SearchRoute> { Text(SEARCH_STUB) }
                     swipeScreen()
                     lettersScreen()
                     outboxScreen()
@@ -65,7 +64,7 @@ class TargetAppTest {
 
     @Test
     fun startsOnSearch() {
-        compose.onNodeWithText(str(SearchR.string.feature_search_empty_title)).assertIsDisplayed()
+        compose.onNodeWithText(SEARCH_STUB).assertIsDisplayed()
         navItem(R.string.nav_search).assertIsSelected()
     }
 
@@ -84,7 +83,7 @@ class TargetAppTest {
         compose.onNodeWithText(SETTINGS_STUB).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.title_settings)).assertIsDisplayed()
         compose.onNodeWithContentDescription(str(R.string.action_back)).performClick()
-        compose.onNodeWithText(str(SearchR.string.feature_search_empty_title)).assertIsDisplayed()
+        compose.onNodeWithText(SEARCH_STUB).assertIsDisplayed()
     }
 
     @Test
@@ -95,6 +94,7 @@ class TargetAppTest {
     }
 
     private companion object {
+        const val SEARCH_STUB = "search-destination"
         const val PROFILE_STUB = "profile-destination"
         const val SETTINGS_STUB = "settings-destination"
     }
