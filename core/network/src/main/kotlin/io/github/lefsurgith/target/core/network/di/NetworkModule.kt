@@ -70,4 +70,19 @@ object NetworkModule {
     @Provides
     @Named(DnsClient.BASE_URL_NAME)
     fun provideDohBaseUrl(): String = DnsClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(io.github.lefsurgith.target.core.network.signal.FranceTravailClient.TOKEN_URL_NAME)
+    fun provideFranceTravailTokenUrl(): String =
+        io.github.lefsurgith.target.core.network.signal.FranceTravailClient.DEFAULT_TOKEN_URL
+
+    @Provides
+    @Named(io.github.lefsurgith.target.core.network.signal.FranceTravailClient.API_URL_NAME)
+    fun provideFranceTravailApiUrl(): String =
+        io.github.lefsurgith.target.core.network.signal.FranceTravailClient.DEFAULT_API_URL
+
+    @Provides
+    @Named(io.github.lefsurgith.target.core.network.signal.LaBonneAlternanceClient.BASE_URL_NAME)
+    fun provideLbaBaseUrl(): String =
+        io.github.lefsurgith.target.core.network.signal.LaBonneAlternanceClient.DEFAULT_BASE_URL
 }

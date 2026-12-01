@@ -306,3 +306,28 @@ data class ContactEntity(
     val note: String?,
     @ColumnInfo(name = "found_at") val foundAt: Long,
 )
+
+/**
+ * A hiring signal from France Travail or La bonne alternance (spec 3.1, 3.3), matched by SIRET only.
+ * Kept apart from site excerpts, which are replaced at each crawl.
+ */
+@Entity(
+    tableName = "hiring_signal",
+    primaryKeys = ["siren", "source", "url"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class HiringSignalEntity(
+    val siren: String,
+    /** OFFER, LA_BONNE_BOITE, ALTERNANCE. */
+    val source: String,
+    val url: String,
+    val text: String,
+    @ColumnInfo(name = "observed_at") val observedAt: Long,
+)

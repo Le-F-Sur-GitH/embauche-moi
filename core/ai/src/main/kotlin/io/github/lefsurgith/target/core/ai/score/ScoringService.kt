@@ -194,7 +194,7 @@ class ScoringService @Inject constructor(
     private data class ReviewDto(val agrees: Boolean, val issues: List<String> = emptyList())
 
     companion object {
-        val SCORE_PROMPT = PromptId("score_company", 1)
+        val SCORE_PROMPT = PromptId("score_company", 2)
         val REVIEW_PROMPT = PromptId("score_review", 1)
         const val MAX_ITEMS = 5
 

@@ -211,6 +211,13 @@ class CompanySearchEngineTest {
             sirene = SireneClient(http, json, base),
             secrets = NoSecrets,
             sites = offlineSites(),
+            signals = SignalCollector(
+                db.companyDao(),
+                campaigns,
+                NoSecrets,
+                io.github.lefsurgith.target.core.network.signal.FranceTravailClient(http, json, "$base/token", base),
+                io.github.lefsurgith.target.core.network.signal.LaBonneAlternanceClient(http, json, base),
+            ),
         )
         return engine to id
     }

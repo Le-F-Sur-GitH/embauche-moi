@@ -88,11 +88,36 @@ class SettingsViewModelTest {
 
     private val secrets = MemorySecrets()
 
+    private val db by lazy {
+        androidx.room.Room.inMemoryDatabaseBuilder(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            io.github.lefsurgith.target.core.database.TargetDatabase::class.java,
+        ).allowMainThreadQueries().build()
+    }
+
     private fun TestScope.viewModel(): Pair<SettingsViewModel, AiSettingsRepository> {
         val settings = AiSettingsRepository(
             PreferenceDataStoreFactory.create(scope = backgroundScope) { File(tmp.root, "ai.preferences_pb") },
         )
-        val sources = SourceSettingsRepository(secrets, SireneClient(OkHttpClient(), Json, "http://127.0.0.1:9"))
+        val ft = io.github.lefsurgith.target.core.network.signal.FranceTravailClient(
+            OkHttpClient(),
+            Json,
+            "http://127.0.0.1:9/token",
+            "http://127.0.0.1:9",
+        )
+        val signals = io.github.lefsurgith.target.core.data.search.SignalCollector(
+            db.companyDao(),
+            io.github.lefsurgith.target.core.data.repository.CampaignRepository(db.campaignDao(), db.cvDao()),
+            secrets,
+            ft,
+            io.github.lefsurgith.target.core.network.signal.LaBonneAlternanceClient(
+                OkHttpClient(),
+                Json,
+                "http://127.0.0.1:9",
+            ),
+        )
+        val sources =
+            SourceSettingsRepository(secrets, SireneClient(OkHttpClient(), Json, "http://127.0.0.1:9"), ft, signals)
         val contacts = io.github.lefsurgith.target.core.data.contact.ContactSettingsRepository(
             androidx.test.core.app.ApplicationProvider.getApplicationContext(),
         )

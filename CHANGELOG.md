@@ -4,6 +4,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L11 - Signaux de recrutement
+
+#### Ajouté
+- France Travail (offres en cours, La Bonne Boîte) et La bonne alternance, avec clés facultatives
+  dans Paramètres, testées avant enregistrement.
+- Signaux rattachés par SIRET seulement, gardés 60 jours, donnés à la notation comme sources citées
+  (prompt de notation v2).
+- Adresse publiée dans une offre France Travail proposée comme contact, avec la règle de domaine.
+- Nouvelle étape de recherche "Signaux de recrutement". Base v11.
+
+
 ### L10 - Formulaires, export, tableau de bord, widget
 
 #### Ajouté

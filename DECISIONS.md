@@ -442,3 +442,32 @@ tons et un meilleur taux de réponses positives sans égalité ; sinon "pas enco
 ### D-067 Widget
 Widget RemoteViews (sans dépendance) : envois du jour, réponses, prochaine relance. Uniquement des
 nombres et une date, aucune donnée personnelle. Rafraîchi après chaque envoi et chaque relève.
+
+## L11
+
+### D-068 Signaux de recrutement : correspondance par SIRET uniquement
+Les sources France Travail (Offres d'emploi v2, La Bonne Boîte) et La bonne alternance ne comptent
+pour une entreprise que si leur réponse contient un SIRET dont le SIREN est celui d'une entreprise
+retenue. Jamais de correspondance par nom : une réponse sans SIRET ne donne aucun signal. La lecture
+des réponses cherche tout champ `siret` sans dépendre d'un schéma précis, ce qui protège d'un
+changement de format sans jamais inventer de lien.
+
+### D-069 Place des signaux
+Un signal ne filtre jamais (section 2.3). Il est stocké à part (table `hiring_signal`, conservé
+60 jours, non effacé par un nouveau crawl du site) et donné au modèle de notation comme une source
+citable, avec son URL (offre France Travail, ou page de La Bonne Boîte / La bonne alternance). Le
+prompt de notation passe en v2 : un signal ne vaut que pour le critère "Signal de recrutement", une
+estimation La Bonne Boîte est un indice, et l'absence de signal ne fait pas rejeter. "Offres actives"
+active les offres et La bonne alternance ; "Recrutements récents" active La Bonne Boîte.
+
+### D-070 Adresse publiée dans une offre
+Rang 2 de la section 6.1 : l'adresse publiée dans une offre France Travail de la même entreprise est
+proposée après celles du site, avec la même règle de domaine (un autre domaine que le site validé
+n'est jamais utilisé automatiquement).
+
+### D-071 Clés et pannes
+Identifiants francetravail.io testés par une demande de jeton avant d'être enregistrés (chiffrés).
+La bonne alternance : pas de point de test documenté, le jeton est enregistré puis vérifié à la
+première recherche. Une source sans clé n'est pas appelée ; une source en panne est ignorée pour la
+recherche en cours et l'incident s'affiche dans Paramètres. Les URL des API sont des constantes
+centralisées, à confirmer avec de vrais identifiants (recette L12).

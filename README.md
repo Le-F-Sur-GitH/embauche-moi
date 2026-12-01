@@ -23,7 +23,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L8 | Boîtes mail, file d'envoi, swipe lettres | En cours de revue |
 | L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
 | L10 | Formulaires web, export, tableau de bord | En cours de revue |
-| L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | A faire |
+| L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | En cours de revue |
 | L12 | Durcissement et recette | A faire |
 
 ## Stack

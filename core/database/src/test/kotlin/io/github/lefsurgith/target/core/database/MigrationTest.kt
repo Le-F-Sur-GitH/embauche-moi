@@ -137,6 +137,16 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate10To11AddsHiringSignals() {
+        helper.createDatabase(DB, 10).close()
+        helper.runMigrationsAndValidate(DB, 11, true).use { db ->
+            db.query("SELECT COUNT(*) FROM hiring_signal").use {
+                assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

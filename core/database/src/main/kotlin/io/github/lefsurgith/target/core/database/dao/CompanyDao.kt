@@ -341,4 +341,16 @@ interface CompanyDao {
 
     @Upsert
     suspend fun recordApplication(entry: ApplicationHistoryEntity)
+
+    @androidx.room.Upsert
+    suspend fun upsertSignals(signals: List<io.github.lefsurgith.target.core.database.entity.HiringSignalEntity>)
+
+    @Query("SELECT * FROM hiring_signal WHERE siren = :siren AND observed_at >= :since ORDER BY observed_at DESC")
+    suspend fun signals(
+        siren: String,
+        since: Long,
+    ): List<io.github.lefsurgith.target.core.database.entity.HiringSignalEntity>
+
+    @Query("DELETE FROM hiring_signal WHERE observed_at < :before")
+    suspend fun purgeSignals(before: Long)
 }

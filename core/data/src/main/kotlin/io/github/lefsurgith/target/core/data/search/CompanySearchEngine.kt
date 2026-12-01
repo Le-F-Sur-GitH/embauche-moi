@@ -38,6 +38,7 @@ enum class SearchPhase(val label: String) {
     SIRENE("Vérification au répertoire Sirene"),
     FILTER("Application des filtres"),
     ENRICH("Recherche des sites officiels"),
+    SIGNALS("Signaux de recrutement"),
     DONE("Terminé"),
     SCORE("Notation par l'IA"),
 }
@@ -64,6 +65,7 @@ class CompanySearchEngine @Inject constructor(
     private val bodacc: BodaccClient,
     private val geocoding: GeocodingClient,
     private val sirene: SireneClient,
+    private val signals: SignalCollector,
     private val secrets: SecretStore,
     private val sites: SiteEnricher,
 ) {
@@ -131,6 +133,11 @@ class CompanySearchEngine @Inject constructor(
             if (phase == SearchPhase.ENRICH) {
                 report(campaignId, SearchPhase.ENRICH, onProgress)
                 enrichSites(campaignId, onProgress)
+                phase = advance(campaignId, SearchPhase.SIGNALS)
+            }
+            if (phase == SearchPhase.SIGNALS) {
+                report(campaignId, SearchPhase.SIGNALS, onProgress)
+                signals.collect(campaignId)
                 advance(campaignId, SearchPhase.DONE, RunState.DONE)
                 report(campaignId, SearchPhase.DONE, onProgress)
             }

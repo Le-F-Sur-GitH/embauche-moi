@@ -78,7 +78,18 @@ class ContactFinder @Inject constructor(
     private suspend fun fromSite(siren: String, domain: String): List<Contact> {
         val excerpts = companies.observeExcerpts(siren).first()
         val people = excerpts.flatMap { ContactExtraction.people(it.text, it.url) }
-        val emails = excerpts.flatMap { ContactExtraction.emails(it.text, it.url, domain) }.distinctBy { it.email }
+        // Spec 6.1 rank 2: an address published in a France Travail offer of the same SIREN, after the
+        // site's own, and under the same domain rule.
+        val offers = companies.signals(
+            siren,
+            since =
+                clock() - io.github.lefsurgith.target.core.data.search.SignalCollector.SIGNAL_TTL_MS,
+        )
+            .filter { it.source == io.github.lefsurgith.target.core.data.search.SignalSource.OFFER.name }
+        val emails = (
+            excerpts.flatMap { ContactExtraction.emails(it.text, it.url, domain) } +
+                offers.flatMap { ContactExtraction.emails(it.text, it.url, domain) }
+            ).distinctBy { it.email }
 
         val found = emails.map { e ->
             val person = if (e.kind ==

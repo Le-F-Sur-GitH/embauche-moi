@@ -7,4 +7,6 @@ dependencies {
 
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(projects.core.database)
+    testImplementation(libs.androidx.room.runtime)
 }

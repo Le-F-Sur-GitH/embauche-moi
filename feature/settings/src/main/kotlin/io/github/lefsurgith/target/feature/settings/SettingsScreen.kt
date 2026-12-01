@@ -113,6 +113,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
                     }
                 }
             }
+            item { SignalSourcesSection() }
 
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

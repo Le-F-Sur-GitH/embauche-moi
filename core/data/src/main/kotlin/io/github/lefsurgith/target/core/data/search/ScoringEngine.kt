@@ -197,6 +197,11 @@ class ScoringEngine @Inject constructor(
             val label = runCatching { ExcerptCategory.valueOf(it.category).label }.getOrDefault(it.category)
             ScoringSource(url = it.url, label = "Site : $label", text = it.text)
         }
+        // Hiring signals (spec 3.3), sourced like the site excerpts.
+        val signalSources = companies.signals(c.siren, since = clock() - SignalCollector.SIGNAL_TTL_MS).map {
+            val label = runCatching { SignalSource.valueOf(it.source).label }.getOrDefault(it.source)
+            ScoringSource(url = it.url, label = "Signal de recrutement : $label", text = it.text)
+        }
         val companyText = listOfNotNull(
             "Raison sociale : ${c.legalName}",
             if (c.displayName != c.legalName) "Nom d'usage : ${c.displayName}" else null,
@@ -210,7 +215,7 @@ class ScoringEngine @Inject constructor(
             candidate = candidate,
             company = companyText,
             weights = weightsText(campaign),
-            sources = listOf(register) + excerpts,
+            sources = listOf(register) + excerpts + signalSources,
         )
     }
 
