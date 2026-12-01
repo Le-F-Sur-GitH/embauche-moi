@@ -44,6 +44,11 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   geo.api.gouv.fr ; Sirene INSEE en option. Référentiels NAF, ROME et géographiques embarqués.
 - **Filtres stricts sans IA** : une information manquante fait rejeter, pas garder (lieu inconnu,
   BODACC non vérifié…). Le secteur réel ne remplace jamais un code NAF hors liste.
+- **Tous les secteurs** : pour un métier transverse (réseau, informatique, RH…), filtrer par
+  secteur n'a pas de sens. Le mode est un choix explicite (une liste vide n'est jamais
+  interprétée comme « tout ») ; la recherche porte alors sur la zone et la taille, et la notation
+  évalue le besoin du métier en interne d'après les sources. Les exclusions de secteur restent
+  appliquées.
 - La distance est calculée sur l'établissement, pas sur le siège.
 - Une seule candidature par entreprise (SIREN) sur la période choisie, toutes campagnes
   confondues, avec un historique minimal conservé même après suppression d'une campagne.

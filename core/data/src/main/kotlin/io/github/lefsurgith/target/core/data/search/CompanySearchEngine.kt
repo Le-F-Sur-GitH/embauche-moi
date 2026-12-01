@@ -248,13 +248,15 @@ class CompanySearchEngine @Inject constructor(
         val globalExclusions = exclusions.observeAll().first().map { it.asModel() }
         val pending = companies.pendingWithCompany(campaignId)
         // NAF matching needs the reference lists: precomputed so the filter itself stays pure.
-        pending.mapNotNull { it.company.naf }.distinct().forEach { naf ->
-            nafCache[naf] = referential.nafMatches(selection, naf)
+        if (!campaign.criteria.allSectors) {
+            pending.mapNotNull { it.company.naf }.distinct().forEach { naf ->
+                nafCache[naf] = referential.nafMatches(selection, naf)
+            }
         }
         val filters = HardFilters(
             campaign = campaign,
             globalExclusions = globalExclusions,
-            nafAllowed = { nafCache[it] == true },
+            nafAllowed = { campaign.criteria.allSectors || nafCache[it] == true },
             regionOfDepartment = { regionOf[it] },
             recentlyApplied = companies.appliedSince(since).toSet(),
         )

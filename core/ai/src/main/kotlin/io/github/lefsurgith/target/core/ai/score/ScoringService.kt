@@ -194,8 +194,8 @@ class ScoringService @Inject constructor(
     private data class ReviewDto(val agrees: Boolean, val issues: List<String> = emptyList())
 
     companion object {
-        val SCORE_PROMPT = PromptId("score_company", 2)
-        val REVIEW_PROMPT = PromptId("score_review", 1)
+        val SCORE_PROMPT = PromptId("score_company", 3)
+        val REVIEW_PROMPT = PromptId("score_review", 2)
         const val MAX_ITEMS = 5
 
         /** Total text of the sources sent per company (about 4,000 tokens). */

@@ -243,6 +243,12 @@ class ScoringEngine @Inject constructor(
                     } + criteria.freeJobTitles
                     ).joinToString(" ; "),
             )
+            if (criteria.allSectors) {
+                appendLine(
+                    "Recherche tous secteurs : le poste visé existe dans toute structure d'une certaine taille. " +
+                        "Le secteur de l'entreprise n'est pas un critère ; juge si elle a besoin de ce métier en interne.",
+                )
+            }
             appendLine("Compétences : ${parsed.skills.joinToString(", ")}")
             appendLine("Outils : ${parsed.tools.joinToString(", ")}")
             appendLine(

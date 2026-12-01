@@ -172,7 +172,7 @@ class CompanySearchEngineTest {
             .also { it.nameCandidates = { emptyList() } }
     }
 
-    private suspend fun engineWithReadyCampaign(): Pair<CompanySearchEngine, Long> {
+    private suspend fun engineWithReadyCampaign(allSectors: Boolean = false): Pair<CompanySearchEngine, Long> {
         val base = server.url("/").toString().trimEnd('/')
         val http = OkHttpClient()
         val campaigns = CampaignRepository(db.campaignDao(), db.cvDao())
@@ -194,7 +194,8 @@ class CompanySearchEngineTest {
                 criteria = c.criteria.copy(
                     contracts = setOf(ContractType.ALTERNANCE),
                     romeJobs = listOf(RomeRef("M1805", "Développeur")),
-                    sectors = listOf(NafRef("62", "Programmation", NafLevel.DIVISION)),
+                    sectors = if (allSectors) emptyList() else listOf(NafRef("62", "Programmation", NafLevel.DIVISION)),
+                    allSectors = allSectors,
                     zones = listOf(Zone.Radius("Aix-en-Provence", "13001", "13100", 43.5283, 5.4474, 20)),
                 ),
             ),
@@ -247,6 +248,19 @@ class CompanySearchEngineTest {
         val search = server.takeRequest().url
         assertThat(search.queryParameter("activite_principale")).contains("62.01Z")
         assertThat(search.queryParameter("radius")).isEqualTo("20.0")
+    }
+
+    @Test
+    fun allSectorsSearchesWithoutSectorFilter() = runTest {
+        val (engine, id) = engineWithReadyCampaign(allSectors = true)
+        engine.prepare(id)
+        engine.run(id) {}
+
+        val search = server.takeRequest().url
+        assertThat(search.queryParameter("activite_principale")).isNull()
+        assertThat(search.queryParameter("section_activite_principale")).isNull()
+        assertThat(db.companyDao().observeKept(id).first().map { it.company.legalName })
+            .containsExactly("ALPHA DEV", "GAMMA LOG")
     }
 
     @Test

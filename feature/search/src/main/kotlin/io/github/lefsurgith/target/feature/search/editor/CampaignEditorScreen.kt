@@ -208,25 +208,52 @@ private fun EditorContent(state: EditorUiState, draft: Campaign, actions: Campai
             )
         }
         item {
-            RemovableChips(
-                items = c.sectors,
-                label = { "${it.code} ${it.label}" + if (it.fromAi) " (IA)" else "" },
-                onRemove = { r -> actions.editCriteria { it.copy(sectors = it.sectors - r) } },
-                emptyText = "Aucun secteur choisi.",
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Tous les secteurs", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Pour un métier présent dans toute entreprise (réseau, informatique, RH, comptabilité…) : " +
+                            "le secteur ne compte pas, l'IA juge si l'entreprise a besoin de ce métier en interne.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = c.allSectors,
+                    onCheckedChange = { on -> actions.editCriteria { it.copy(allSectors = on) } },
+                )
+            }
         }
-        item {
-            SearchField(
-                query = state.nafQuery,
-                onQueryChange = actions::searchNaf,
-                label = "Chercher un secteur ou un code NAF",
-                results = state.nafResults,
-                resultTitle = { "${it.code} ${it.label}" },
-                resultSubtitle = { levelLabel(it.level) },
-                onPick = actions::addNaf,
-            )
+        if (c.allSectors) {
+            item {
+                Text(
+                    "Conseil : choisissez plutôt des entreprises de 50 salariés et plus, les petites structures " +
+                        "ont rarement une équipe interne. Les secteurs exclus plus bas restent exclus.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        } else {
+            item {
+                RemovableChips(
+                    items = c.sectors,
+                    label = { "${it.code} ${it.label}" + if (it.fromAi) " (IA)" else "" },
+                    onRemove = { r -> actions.editCriteria { it.copy(sectors = it.sectors - r) } },
+                    emptyText = "Aucun secteur choisi.",
+                )
+            }
+            item {
+                SearchField(
+                    query = state.nafQuery,
+                    onQueryChange = actions::searchNaf,
+                    label = "Chercher un secteur ou un code NAF",
+                    results = state.nafResults,
+                    resultTitle = { "${it.code} ${it.label}" },
+                    resultSubtitle = { levelLabel(it.level) },
+                    onPick = actions::addNaf,
+                )
+            }
+            item { FreeSectorMapping(c.freeSectorText, state.mapping, actions) }
         }
-        item { FreeSectorMapping(c.freeSectorText, state.mapping, actions) }
 
         item { SectionHeader("Zone", hint = "Une entreprise située dans l'une des zones est retenue.") }
         item {

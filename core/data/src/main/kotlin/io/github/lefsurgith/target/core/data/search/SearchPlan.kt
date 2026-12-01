@@ -53,9 +53,13 @@ class SearchPlanner(private val referential: ReferentialRepository) {
                 }
             }
         }.sorted()
-        val nafGroups: List<Pair<List<String>, String?>> =
+        val nafGroups: List<Pair<List<String>, String?>> = if (c.allSectors) {
+            // Every sector: one query per zone, narrowed by size only.
+            listOf(emptyList<String>() to null)
+        } else {
             subclassCodes.chunked(NAF_CODES_PER_QUERY).map { it to null } +
                 c.sectors.filter { it.level == NafLevel.SECTION }.map { emptyList<String>() to it.code }
+        }
         // Bands are only a pre-filter: unknown size ("NN") cannot be asked for and is checked locally.
         val bands = c.sizes.map { it.code }.filter { it != "NN" }.sorted()
         val zones = c.zones.ifEmpty { listOf(Zone.France) }

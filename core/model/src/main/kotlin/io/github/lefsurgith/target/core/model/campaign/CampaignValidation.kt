@@ -20,7 +20,9 @@ object CampaignValidation {
             ) {
                 add("Indiquez au moins un poste visé.")
             }
-            if (c.sectors.isEmpty()) add("Choisissez au moins un secteur d'activité.")
+            if (!c.allSectors && c.sectors.isEmpty()) {
+                add("Choisissez au moins un secteur d'activité, ou « Tous les secteurs ».")
+            }
             if (c.zones.isEmpty()) add("Choisissez au moins une zone géographique.")
             if (c.sizes.isEmpty()) add("Choisissez au moins une taille d'entreprise.")
             if (c.orgKinds.isEmpty()) add("Choisissez au moins un type de structure (privé, public, associatif).")

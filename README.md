@@ -18,6 +18,8 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 ### Trouver les bonnes entreprises
 - Campagnes de recherche : contrat (alternance, stage, CDI…), métiers, secteurs, zone
   géographique, taille d'entreprise, exclusions.
+- Option « Tous les secteurs » pour les métiers présents partout (réseau, informatique, RH…) :
+  l'IA juge si l'entreprise a besoin de ce métier en interne, quel que soit son secteur.
 - Données publiques officielles : API Recherche d'entreprises, répertoire Sirene, BODACC (les
   entreprises en procédure collective sont écartées), géolocalisation des établissements.
 - Site officiel de chaque entreprise vérifié par ses mentions légales (SIREN), jamais deviné.

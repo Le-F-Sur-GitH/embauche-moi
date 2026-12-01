@@ -144,6 +144,12 @@ data class CampaignCriteria(
     /** Job titles typed by the user, outside the ROME list. */
     val freeJobTitles: List<String> = emptyList(),
     val sectors: List<NafRef> = emptyList(),
+    /**
+     * The job exists in any kind of organisation (IT, network, HR, accounting...): no sector
+     * filter, the scorer judges whether the organisation needs the job in house. Sector
+     * exclusions still apply.
+     */
+    val allSectors: Boolean = false,
     /** Sector descriptions typed by the user, kept even after AI mapping. */
     val freeSectorText: String = "",
     val zones: List<Zone> = emptyList(),

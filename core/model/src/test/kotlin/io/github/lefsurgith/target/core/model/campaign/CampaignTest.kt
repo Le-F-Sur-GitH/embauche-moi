@@ -44,6 +44,14 @@ class CampaignTest {
     }
 
     @Test
+    fun `all sectors replaces the sector list`() {
+        val c = complete.copy(criteria = complete.criteria.copy(sectors = emptyList(), allSectors = true))
+        assertThat(CampaignValidation.problems(c, true, today)).isEmpty()
+        val none = complete.copy(criteria = complete.criteria.copy(sectors = emptyList()))
+        assertThat(CampaignValidation.problems(none, true, today).single()).contains("Tous les secteurs")
+    }
+
+    @Test
     fun `free job titles count as jobs`() {
         val c = complete.copy(
             criteria = complete.criteria.copy(romeJobs = emptyList(), freeJobTitles = listOf("Dev Kotlin")),

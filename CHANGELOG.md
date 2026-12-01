@@ -4,6 +4,15 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-01
+
+### Ajouté
+- Option « Tous les secteurs » dans une campagne, pour les métiers présents dans toute entreprise
+  (réseau, informatique, support, RH, comptabilité…). La recherche ne filtre plus par secteur
+  d'activité et l'IA juge si l'entreprise a besoin de ce métier en interne (effectif, sites,
+  systèmes, offres), au lieu de ne proposer que des entreprises du secteur informatique. Les
+  secteurs exclus restent exclus.
+
 ## [1.0.0] - 2026-12-01
 
 Première version publique.
