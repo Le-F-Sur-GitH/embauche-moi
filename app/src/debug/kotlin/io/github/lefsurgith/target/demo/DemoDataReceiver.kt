@@ -9,8 +9,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -102,6 +102,7 @@ class DemoDataReceiver : BroadcastReceiver() {
             listOf(
                 "Plateforme de 4 entrepôts reliés par un réseau privé, équipe informatique interne de 6 personnes.",
                 "Offre en cours pour un technicien réseau en alternance sur France Travail.",
+                "Projet de déploiement du Wi-Fi industriel annoncé dans les actualités du site.",
             ),
         ),
         Demo(
@@ -114,42 +115,55 @@ class DemoDataReceiver : BroadcastReceiver() {
             listOf(
                 "Établissement de santé de 650 salariés : réseau critique, service informatique cité sur le site.",
                 "Page carrières mentionnant l'accueil d'alternants dans les fonctions support.",
+                "Dossier patient informatisé et télémédecine mis en avant.",
             ),
         ),
         Demo(
-            "900300013", "AXIAL TRANSPORTS", "49.41A", "22", "Rousset", 18.5, 88, null,
+            "900300013", "AXIAL TRANSPORTS", "49.41A", "22", "Rousset", 18.5, 88, Color.rgb(198, 40, 40),
             listOf(
                 "Flotte connectée et 3 agences : infrastructure réseau multi-sites décrite sur le site.",
+                "Recrutements réguliers d'alternants signalés par La Bonne Boîte.",
+                "Centre d'exploitation ouvert 24 h sur 24.",
             ),
         ),
         Demo(
             "900400012", "ORBITE INGÉNIERIE", "71.12B", "21", "Meyreuil", 9.8, 86, Color.rgb(63, 81, 181),
             listOf(
                 "Bureau d'études de 80 salariés, postes de calcul et serveurs gérés en interne.",
+                "Migration de la messagerie et des serveurs annoncée sur la page actualités.",
+                "Équipe informatique de 3 personnes citée sur la page « Qui sommes-nous ».",
             ),
         ),
         Demo(
             "900500011", "MÉDITERRANÉE AGRO", "10.89Z", "31", "Gardanne", 12.1, 83, null,
             listOf(
                 "Usine de production avec supervision industrielle en réseau (actualité de mars 2026).",
+                "Deux sites reliés, 230 salariés.",
+                "Page carrières ouverte aux alternants techniques.",
             ),
         ),
         Demo(
             "900600010", "PHARMASUD DISTRIBUTION", "46.46Z", "32", "Les Milles", 6.4, 81, Color.rgb(229, 57, 53),
             listOf(
                 "Grossiste-répartiteur de 300 salariés, systèmes de préparation automatisés.",
+                "Offre en cours pour un administrateur systèmes et réseaux.",
+                "Agrément pharmaceutique imposant une informatique sécurisée.",
             ),
         ),
         Demo(
             "900700019", "NAVAL SYSTÈMES SUD", "30.11Z", "41", "La Ciotat", 29.0, 78, Color.rgb(21, 101, 192),
             listOf(
                 "Chantier naval avec réseau industriel et cybersécurité mis en avant sur le site.",
+                "Plus de 500 salariés sur le site de La Ciotat.",
+                "Programme d'apprentissage cité dans le rapport annuel.",
             ),
         ),
         Demo(
-            "900800018", "CAP ÉNERGIE", "35.14Z", "22", "Venelles", 7.7, 74, null,
+            "900800018", "CAP ÉNERGIE", "35.14Z", "22", "Venelles", 7.7, 74, Color.rgb(46, 125, 50),
             listOf(
                 "Fournisseur d'énergie local, 120 salariés, services en ligne pour les clients.",
+                "Centre d'appel et espace client hébergés en interne.",
+                "Actualité sur l'ouverture d'un second bâtiment.",
             ),
         ),
     )
@@ -230,7 +244,9 @@ class DemoDataReceiver : BroadcastReceiver() {
                 d.siren, d.name, d.name, d.naf, d.band, "5710", false, false, true, "2004-03-12",
                 "${10 + i} AVENUE DE LA DÉMONSTRATION ${d.city.uppercase()}", false, "", now,
             )
-            val site = "https://${d.name.lowercase().filter { it.isLetter() }.take(14)}.example/"
+            val ascii = java.text.Normalizer.normalize(d.name.lowercase(), java.text.Normalizer.Form.NFD)
+                .replace(Regex("\\p{Mn}+"), "").filter { it in 'a'..'z' }
+            val site = "https://${ascii.take(16)}.example/"
             companies.setSite(d.siren, site, "VALIDATED_SIREN", site + "mentions-legales", now)
             val status = when (i) {
                 in 0..2 -> CandidateStatus.SELECTED
@@ -247,7 +263,14 @@ class DemoDataReceiver : BroadcastReceiver() {
                 CompanyScoreEntity(
                     id, d.siren, d.score, "KEEP",
                     d.reasons.joinToString(",", "[", "]") { """{"text":"$it","sourceUrl":"$site"}""" },
-                    "[]", "Direction des systèmes d'information", true, "[]", "GEMINI/gemini-flash", "GEMINI/gemini-flash", now,
+                    if (d.siren ==
+                        "900500011"
+                    ) {
+                        "[\"Annonce de réorganisation des sites en 2026 : à vérifier avant d'écrire.\"]"
+                    } else {
+                        "[]"
+                    },
+                    "Direction des systèmes d'information", true, "[]", "GEMINI/gemini-flash", "GEMINI/gemini-flash", now,
                 ),
             )
             companies.replaceContacts(
@@ -259,7 +282,7 @@ class DemoDataReceiver : BroadcastReceiver() {
                     ),
                 ),
             )
-            d.color?.let { saveLogo(context, d.siren, d.name, it) }
+            d.color?.let { saveLogo(context, d.siren, it) }
         }
         // Three companies already have their letter; one is sent and answered, one is planned.
         demo.take(3).forEachIndexed { i, d ->
@@ -310,28 +333,53 @@ class DemoDataReceiver : BroadcastReceiver() {
         )
     }
 
-    /** A simple fictional logo: rounded square, brand color, initials. */
-    private fun saveLogo(context: Context, siren: String, name: String, color: Int) {
+    /** A fictional logo: a white tile with a geometric emblem, so the demo shows logos, not initials. */
+    private fun saveLogo(context: Context, siren: String, color: Int) {
         val size = 192
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawRoundRect(
-            RectF(0f, 0f, size.toFloat(), size.toFloat()),
-            40f,
-            40f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                this.color =
-                    color
-            },
-        )
-        val initials = name.split(' ', '-').filter { it.length > 2 }.take(2).joinToString("") { it.take(1) }
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = Color.WHITE
-            textSize = 84f
-            typeface = Typeface.DEFAULT_BOLD
-            textAlign = Paint.Align.CENTER
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        val c = size / 2f
+        when (Math.floorMod(siren.hashCode(), 4)) {
+            0 -> {
+                canvas.drawCircle(c, c, 38f, paint)
+                paint.strokeWidth = 12f
+                for (i in 0 until 8) {
+                    val a = Math.toRadians(i * 45.0)
+                    val cos = Math.cos(a).toFloat()
+                    val sin = Math.sin(a).toFloat()
+                    canvas.drawLine(c + 55 * cos, c + 55 * sin, c + 80 * cos, c + 80 * sin, paint)
+                }
+            }
+
+            1 -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 14f
+                canvas.drawOval(RectF(24f, 62f, 168f, 130f), paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(c, c, 30f, paint)
+            }
+
+            2 -> {
+                val path = Path().apply {
+                    moveTo(16f, 160f)
+                    lineTo(76f, 50f)
+                    lineTo(112f, 110f)
+                    lineTo(134f, 80f)
+                    lineTo(176f, 160f)
+                    close()
+                }
+                canvas.drawPath(path, paint)
+            }
+
+            else -> {
+                canvas.drawRoundRect(RectF(30f, 30f, 162f, 162f), 30f, 30f, paint)
+                paint.color = Color.WHITE
+                canvas.drawRect(RectF(c - 10f, 56f, c + 10f, 136f), paint)
+                canvas.drawRect(RectF(c - 40f, 86f, c + 40f, 106f), paint)
+            }
         }
-        canvas.drawText(initials, size / 2f, size / 2f - (paint.descent() + paint.ascent()) / 2, paint)
         val dir = File(context.filesDir, CompanyLogos.DIR).apply { mkdirs() }
         File(dir, CompanyLogos.fileName(siren)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

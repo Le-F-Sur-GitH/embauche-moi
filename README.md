@@ -1,6 +1,34 @@
-# Target
+<p align="center">
+  <img src="docs/images/icone.png" width="96" alt="Icône de Target">
+</p>
 
-**Des candidatures spontanées ciblées, préparées par l'IA, envoyées seulement quand vous le décidez.**
+<h1 align="center">Target</h1>
+
+<p align="center">
+  <strong>Des candidatures spontanées ciblées, préparées par l'IA, envoyées seulement quand vous le décidez.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><img src="https://img.shields.io/github/v/release/Le-F-Sur-GitH/target?label=version&color=4F46E5" alt="Version"></a>
+  <a href="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml"><img src="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml/badge.svg" alt="Vérifications automatiques"></a>
+  <img src="https://img.shields.io/badge/Android-10%2B-0F766E" alt="Android 10 ou plus">
+  <img src="https://img.shields.io/badge/donn%C3%A9es-100%25%20sur%20le%20t%C3%A9l%C3%A9phone-E0571F" alt="Données 100 % sur le téléphone">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><strong>Télécharger l'application</strong></a>
+  ·
+  <a href="#installer">Installer</a>
+  ·
+  <a href="#configurer-sa-boîte-mail">Configurer sa boîte mail</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/accueil.png" width="200" alt="Écran d'accueil">
+  <img src="docs/images/tri.png" width="200" alt="Tri des entreprises">
+  <img src="docs/images/tri-geste.png" width="200" alt="Geste de tri">
+  <img src="docs/images/suivi.png" width="200" alt="Suivi des réponses">
+</p>
 
 Target est une application Android qui trouve les entreprises qui correspondent à votre profil, vous
 les présente à trier d'un geste, rédige pour chacune une lettre de motivation fondée sur des
@@ -8,8 +36,6 @@ informations vérifiées, trouve le bon contact, puis suit les réponses.
 
 Principe : **mieux vaut zéro candidature qu'une candidature fausse.** Aucune information n'est
 inventée, aucun mail ne part sans votre accord, lettre par lettre.
-
-[**Télécharger la dernière version (APK)**](https://github.com/Le-F-Sur-GitH/target/releases/latest)
 
 ---
 
@@ -60,6 +86,25 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 - Reconnaissance des appels d'une entreprise contactée (option), sans jamais bloquer un appel.
 - Tableau de bord, statistiques par ton de lettre et par secteur, export XLSX / CSV, widget.
 
+## En images
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/accueil.png" width="220" alt="Accueil"><br><sub>Accueil : liste « Pour bien démarrer » et campagnes</sub></td>
+    <td align="center"><img src="docs/images/tri.png" width="220" alt="Tri"><br><sub>Tri : logo, note et raisons sourcées</sub></td>
+    <td align="center"><img src="docs/images/tri-geste.png" width="220" alt="Geste"><br><sub>Un geste vers la droite pour garder</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/lettres.png" width="220" alt="Lettres"><br><sub>Lettres et dossiers de candidature</sub></td>
+    <td align="center"><img src="docs/images/envoi.png" width="220" alt="Envoi"><br><sub>Validation lettre par lettre avant l'envoi</sub></td>
+    <td align="center"><img src="docs/images/suivi.png" width="220" alt="Suivi"><br><sub>Réponses, entretiens et tableau de bord</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/tri-sombre.png" width="220" alt="Mode sombre"><br><sub>Mode sombre</sub></td>
+    <td colspan="2"><sub>Les entreprises, personnes et adresses visibles sur ces images sont inventées.</sub></td>
+  </tr>
+</table>
+
 ---
 
 ## Installer
@@ -82,6 +127,36 @@ Android 10 ou plus récent.
 5. **Lettres** : générez les lettres et les dossiers de candidature.
 6. **Envoi** : ajoutez votre boîte mail, validez les lettres une par une.
 7. **Suivi** : réponses, relances, entretiens, tableau de bord.
+
+## Configurer sa boîte mail
+
+Pour envoyer vos candidatures, Target se connecte à votre boîte mail avec un **mot de passe
+d'application** : un mot de passe spécial, créé par votre messagerie pour Target seulement. Votre
+vrai mot de passe n'est jamais demandé, et vous pouvez supprimer ce mot de passe d'application à tout
+moment depuis votre compte.
+
+### Yahoo
+
+1. Activez la **vérification en deux étapes** : compte Yahoo, « Sécurité du compte ».
+2. Toujours dans « Sécurité du compte », rubrique **« Connexions externes »**, choisissez
+   **« Créer un mot de passe d'application »**, nommez-le Target et copiez les 16 lettres affichées.
+3. Dans Target : onglet **Envoi**, « Ajouter une boîte », Yahoo, collez les 16 lettres, puis
+   **« Tester et ajouter »**.
+
+> Si la rubrique « Connexions externes » n'apparaît pas : Yahoo la cache quelques jours après un
+> changement de mot de passe ou l'activation de la vérification en deux étapes. Utilisez votre
+> navigateur habituel (pas en navigation privée) et réessayez deux ou trois jours plus tard.
+
+### Gmail
+
+1. Activez la **validation en deux étapes** sur votre compte Google.
+2. Allez dans « Sécurité », puis **« Mots de passe des applications »**, créez-en un pour Target et
+   copiez le code de 16 lettres.
+3. Dans Target : onglet **Envoi**, « Ajouter une boîte », Gmail, collez le code, puis « Tester et
+   ajouter ».
+
+Orange, Free, SFR, La Poste, iCloud et les serveurs personnalisés sont aussi pris en charge.
+Outlook et Hotmail ne le sont pas encore.
 
 ## Vie privée
 
