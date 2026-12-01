@@ -54,3 +54,69 @@ JDK 17 (poste local et CI). Le SDK 34 reste au-dessus du minSdk 29. A remonter l
 Les tests DAO utilisent une base Room en mémoire non chiffrée (SQLCipher exige un appareil) ;
 le chiffrement est couvert par les tests de `DatabasePassphraseStore` et le sera par des tests
 instrumentés.
+
+## L1
+
+### D-011 Module `core:datastore`
+Clés API (et plus tard mots de passe mail) chiffrées avec Tink AEAD (AES-256-GCM), le jeu de clés
+Tink étant lui-même protégé par une clé de l'Android Keystore. Le nom du secret sert de donnée
+associée : un chiffré recopié dans un autre emplacement ne se déchiffre pas. Préférences IA
+(modèle par tâche, adresse Ollama) en DataStore. Module distinct pour être réutilisé par `core:mail`.
+
+### D-012 Module `core:data`
+Les dépôts (profil, CV, configuration IA, journal des appels) relient base, fichiers et IA. Les
+features ne dépendent que de `core:data`, jamais directement de la base.
+
+### D-013 Anthropic via le SDK Java officiel
+Choix validé par l'utilisateur, malgré le poids du SDK (Jackson). Les tentatives automatiques du
+SDK sont désactivées : c'est le runner de tâches qui gère tentatives, délais et secours. Le repli
+côté serveur en cas de refus (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) est
+activé pour les modèles qui l'acceptent (Fable 5.x, Opus 5 / 5.5, Sonnet 5.5). Pas de température
+envoyée : les modèles Anthropic récents la refusent ; la profondeur passe par `effort`.
+
+### D-014 Sortie structurée selon le fournisseur
+- Anthropic : `output_config.format` (schéma JSON imposé).
+- OpenAI : `response_format` `json_schema` strict.
+- Gemini : `responseMimeType` JSON + `responseJsonSchema`.
+- Mistral, Groq, OpenRouter, Ollama : `json_object` seulement ; le schéma est donné dans le prompt.
+Dans tous les cas la réponse est revalidée côté app. Réponse invalide : une seule relance
+corrective, puis rejet (section 3.3). Jamais de "réparation" silencieuse d'une réponse.
+Température basse (0,1) uniquement pour les tâches de contrôle et chez les fournisseurs qui
+l'acceptent (Mistral, Groq, Ollama, Gemini).
+
+### D-015 Prix des modèles
+Seuls les tarifs publics Anthropic (novembre 2026) sont intégrés. Pour les autres fournisseurs,
+le coût est affiché "inconnu" plutôt que deviné (noms de modèles et prix changent trop souvent).
+Ollama est compté à 0. Le journal enregistre quand même les jetons consommés.
+
+### D-016 Clés API
+Une clé n'est enregistrée qu'après un test réussi (liste des modèles du fournisseur). Une clé
+enregistrée n'est jamais réaffichée. Les identifiants de modèles ne sont pas codés en dur :
+l'utilisateur choisit dans la liste renvoyée par le fournisseur, ou saisit l'identifiant.
+
+### D-017 Politique du runner IA
+3 tentatives maximum sur erreur passagère (429, 5xx, réseau), délai 2 s puis 4 s, ou la valeur
+`Retry-After` (60 s au plus). Bascule sur le modèle de secours : erreur passagère persistante,
+refus du modèle, ou clé manquante. Pas de bascule sur clé refusée, requête invalide ou réponse
+invalide : ce sont des problèmes de configuration ou de qualité que l'utilisateur doit voir.
+
+### D-018 Import et analyse du CV
+- Copie privée du PDF dans `filesDir/cv` (jamais modifiée), contrôle de l'en-tête `%PDF-`, 10 Mo max.
+- PDF sans couche texte (scan) : refusé avec explication. Pas d'OCR (hors cahier des charges).
+- Texte de plus de 60 000 caractères : refusé, jamais tronqué en silence.
+- L'analyse IA est lancée automatiquement après l'import ; le résultat arrive en brouillon.
+
+### D-019 Vérification du CV
+- Contrôle textuel sans IA : chaque compétence, outil, entreprise, intitulé, école absent du texte
+  du CV (accents et casse ignorés) est signalé en tête de l'écran de vérification. C'est un
+  avertissement, pas un blocage : l'utilisateur tranche.
+- Toute modification après validation annule la validation. Seul l'état `VALIDATED` pourra
+  alimenter les lettres (L6).
+
+### D-020 Journal des appels IA
+Tâche, fournisseur, modèle, jetons, coût, durée, catégorie d'erreur. Jamais le prompt ni la
+réponse (données personnelles).
+
+### D-021 Onboarding reporté
+L'onboarding guidé (9.4 : profil, CV, clé IA, boîte mail, test) sera fait au lot L8, quand les
+boîtes mail existeront. En L1, Profil et Paramètres sont accessibles depuis la barre du haut.

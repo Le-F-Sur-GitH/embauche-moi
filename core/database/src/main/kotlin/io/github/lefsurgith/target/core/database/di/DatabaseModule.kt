@@ -11,7 +11,10 @@ import io.github.lefsurgith.target.core.database.LazyOpenHelperFactory
 import io.github.lefsurgith.target.core.database.TargetDatabase
 import io.github.lefsurgith.target.core.database.crypto.DatabasePassphraseStore
 import io.github.lefsurgith.target.core.database.crypto.KeystorePassphraseCipher
+import io.github.lefsurgith.target.core.database.dao.AiCallLogDao
+import io.github.lefsurgith.target.core.database.dao.CvDao
 import io.github.lefsurgith.target.core.database.dao.ExclusionDao
+import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import java.io.File
 import javax.inject.Singleton
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -43,4 +46,13 @@ object DatabaseModule {
 
     @Provides
     fun provideExclusionDao(database: TargetDatabase): ExclusionDao = database.exclusionDao()
+
+    @Provides
+    fun provideProfileDao(database: TargetDatabase): ProfileDao = database.profileDao()
+
+    @Provides
+    fun provideCvDao(database: TargetDatabase): CvDao = database.cvDao()
+
+    @Provides
+    fun provideAiCallLogDao(database: TargetDatabase): AiCallLogDao = database.aiCallLogDao()
 }

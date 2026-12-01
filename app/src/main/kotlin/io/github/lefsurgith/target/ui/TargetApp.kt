@@ -21,6 +21,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -29,7 +30,10 @@ import androidx.navigation.navOptions
 import io.github.lefsurgith.target.R
 import io.github.lefsurgith.target.feature.letters.navigation.lettersScreen
 import io.github.lefsurgith.target.feature.outbox.navigation.outboxScreen
+import io.github.lefsurgith.target.feature.profile.navigation.CvReviewRoute
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
+import io.github.lefsurgith.target.feature.profile.navigation.cvReviewScreen
+import io.github.lefsurgith.target.feature.profile.navigation.navigateToCvReview
 import io.github.lefsurgith.target.feature.profile.navigation.navigateToProfile
 import io.github.lefsurgith.target.feature.profile.navigation.profileScreen
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
@@ -42,7 +46,11 @@ import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TargetApp(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
+fun TargetApp(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    navGraph: NavGraphBuilder.(NavHostController) -> Unit = { targetNavGraph(it) },
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTopLevel = TopLevelDestination.entries.firstOrNull { currentDestination.isOn(it.routeClass) }
@@ -90,15 +98,21 @@ fun TargetApp(modifier: Modifier = Modifier, navController: NavHostController = 
             startDestination = SearchRoute,
             modifier = Modifier.padding(padding),
         ) {
-            searchScreen()
-            swipeScreen()
-            lettersScreen()
-            outboxScreen()
-            trackingScreen()
-            profileScreen()
-            settingsScreen()
+            navGraph(this, navController)
         }
     }
+}
+
+/** Every destination of the app. Separate from the shell so the shell can be tested alone. */
+fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
+    searchScreen()
+    swipeScreen()
+    lettersScreen()
+    outboxScreen()
+    trackingScreen()
+    profileScreen(onOpenCvReview = navController::navigateToCvReview)
+    cvReviewScreen(onBack = navController::navigateUp)
+    settingsScreen()
 }
 
 private val singleTopOptions = navOptions { launchSingleTop = true }
@@ -110,6 +124,7 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     topLevel != null -> topLevel.labelRes
     isOn(ProfileRoute::class) -> R.string.title_profile
     isOn(SettingsRoute::class) -> R.string.title_settings
+    isOn(CvReviewRoute::class) -> R.string.title_cv_review
     else -> R.string.app_name
 }
 

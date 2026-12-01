@@ -4,7 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
-import io.github.lefsurgith.target.feature.settings.SettingsScreen
+import io.github.lefsurgith.target.feature.settings.SettingsEntry
 import kotlinx.serialization.Serializable
 
 /** Typed navigation route of the settings feature. */
@@ -15,6 +15,6 @@ fun NavController.navigateToSettings(navOptions: NavOptions? = null) = navigate(
 
 fun NavGraphBuilder.settingsScreen() {
     composable<SettingsRoute> {
-        SettingsScreen()
+        SettingsEntry()
     }
 }

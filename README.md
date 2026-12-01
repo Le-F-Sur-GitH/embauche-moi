@@ -12,8 +12,8 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 
 | Lot | Contenu | État |
 |---|---|---|
-| L0 | Squelette multi-module, Hilt, Room + SQLCipher, thème, navigation, CI | En cours de revue |
-| L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | A faire |
+| L0 | Squelette multi-module, Hilt, Room + SQLCipher, thème, navigation, CI | Fait |
+| L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | En cours de revue |
 | L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | A faire |
 | L3 | Sources API, filtres durs, WorkManager | A faire |
 | L4 | Identification du site officiel, crawl, extraits | A faire |
@@ -29,7 +29,8 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 ## Stack
 
 Kotlin 2.4, Jetpack Compose + Material 3 (Material You), Hilt, Room + SQLCipher (clé protégée par
-l'Android Keystore), Navigation Compose typée, WorkManager, kotlinx.serialization.
+l'Android Keystore), DataStore + Tink, OkHttp, SDK Java Anthropic, PDFBox-Android, Navigation
+Compose typée, kotlinx.serialization.
 Android 10+ (minSdk 29), targetSdk 37. 100 % local, aucun serveur, aucune télémétrie.
 
 ## Modules
@@ -39,10 +40,12 @@ app                     Application, MainActivity, navigation globale
 core/model              Modèle métier pur Kotlin (Siren, Exclusion...)
 core/designsystem       Thème Target, états vide / chargement / erreur
 core/database           Room + SQLCipher, DAO, passphrase Keystore
-core/network            (L3) Sources API, crawler
-core/ai                 (L1) Fournisseurs IA, prompts versionnés
+core/datastore          Secrets chiffrés (Tink + Keystore), préférences IA
+core/data               Dépôts : profil, CV, configuration IA, journal des appels
+core/network            Client HTTP partagé ; (L3) sources API, crawler
+core/ai                 Fournisseurs IA, runner de tâches, prompts versionnés (assets/prompts)
 core/mail               (L8) SMTP / IMAP
-core/documents          (L6) PDF, DOCX, dossiers SAF
+core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF
 feature/profile         Profil et CV
 feature/search          Campagnes et recherche
 feature/swipe           Tri des entreprises
@@ -71,9 +74,18 @@ Prérequis : JDK 17, Android SDK (platform 37). Créer `local.properties` avec `
 
 La signature release se configure en local uniquement, aucun keystore n'est versionné.
 
+## Utiliser l'IA
+
+1. Paramètres > Fournisseurs d'IA : saisir une clé (elle est testée avant d'être enregistrée).
+   Ollama : saisir l'adresse du serveur sur le réseau local.
+2. Paramètres > Modèle par tâche : choisir le modèle de chaque tâche (et un secours si besoin).
+3. Profil > Importer un CV : l'analyse se lance, puis vérifier et valider les informations.
+
 ## Sécurité et données personnelles
 
 - Aucune clé API, mot de passe, CV ou donnée personnelle dans le dépôt (`.gitignore` strict).
+- Clés API chiffrées (Tink, clé maîtresse dans le Keystore), jamais réaffichées ni journalisées.
+- Le journal des appels IA ne contient ni prompt ni réponse.
 - Base chiffrée (SQLCipher), passphrase aléatoire de 32 octets chiffrée par une clé AES-GCM non
   exportable de l'Android Keystore, stockée hors sauvegarde.
 - Sauvegarde Android et transfert d'appareil désactivés (`dataExtractionRules`).

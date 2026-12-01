@@ -1,5 +1,9 @@
 plugins {
     alias(libs.plugins.target.android.library)
+    alias(libs.plugins.target.hilt)
 }
 
-// Lot L3: OkHttp / Retrofit clients, SourceProvider modules, crawler (spec 3.1, 9.1).
+dependencies {
+    api(libs.okhttp)
+    api(libs.kotlinx.serialization.json)
+}

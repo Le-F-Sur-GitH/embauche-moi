@@ -1,0 +1,47 @@
+package io.github.lefsurgith.target.core.database
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Every schema version must migrate without data loss (spec 11.1, no destructive migration). */
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        TargetDatabase::class.java,
+    )
+
+    @Test
+    fun migrate1To2KeepsExclusions() {
+        helper.createDatabase(DB, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO exclusion (type, value, reason, permanent, note, created_at) " +
+                    "VALUES ('COMPANY', '552100554', 'OPT_OUT', 1, NULL, 1000)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB, 2, true).use { db ->
+            db.query("SELECT value, reason, permanent FROM exclusion").use { cursor ->
+                assertThat(cursor.moveToFirst()).isTrue()
+                assertThat(cursor.getString(0)).isEqualTo("552100554")
+                assertThat(cursor.getString(1)).isEqualTo("OPT_OUT")
+                assertThat(cursor.getInt(2)).isEqualTo(1)
+            }
+            db.query("SELECT COUNT(*) FROM cv_document").use { cursor ->
+                assertThat(cursor.moveToFirst()).isTrue()
+                assertThat(cursor.getInt(0)).isEqualTo(0)
+            }
+        }
+    }
+
+    private companion object {
+        const val DB = "migration-test.db"
+    }
+}

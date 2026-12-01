@@ -4,6 +4,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L1 - Profil, CV, couche IA
+
+#### Ajouté
+- Profil candidat (identité, permis, liens, points forts, sujets à éviter, signature), brouillon
+  conservé après arrêt de l'app.
+- Import de CV PDF (copie privée, plusieurs CV, un par défaut), extraction du texte (PDFBox).
+- Analyse du CV par l'IA en JSON strict (prompt versionné `cv_parse` v1), écran de vérification
+  éditable, signalement des éléments introuvables dans le CV, validation explicite.
+- Couche IA multi-fournisseurs : Anthropic (SDK officiel), OpenAI, Gemini, Mistral, Groq,
+  OpenRouter, Ollama. Modèle et secours choisis par tâche, tentatives avec délai, une relance
+  corrective sur JSON invalide, journal des coûts.
+- Paramètres : clés API testées avant enregistrement et chiffrées (Tink + Keystore), choix du
+  modèle par tâche parmi ceux du fournisseur, alerte si la contre-vérification utilise le même
+  modèle que la notation.
+- Base v2 (profil, CV, CV structuré, journal IA) avec migration automatique testée.
+
+
 ### L0 - Squelette
 
 #### Ajouté

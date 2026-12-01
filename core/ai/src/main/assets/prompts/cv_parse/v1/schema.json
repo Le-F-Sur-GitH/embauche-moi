@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skills", "experiences", "education", "certifications", "tools", "softSkills", "languages"],
+  "properties": {
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "experiences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "company", "location", "start", "end", "description"],
+        "properties": {
+          "title": { "type": "string" },
+          "company": { "type": "string" },
+          "location": { "type": "string" },
+          "start": { "type": "string" },
+          "end": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["degree", "school", "year"],
+        "properties": {
+          "degree": { "type": "string" },
+          "school": { "type": "string" },
+          "year": { "type": "string" }
+        }
+      }
+    },
+    "certifications": { "type": "array", "items": { "type": "string" } },
+    "tools": { "type": "array", "items": { "type": "string" } },
+    "softSkills": { "type": "array", "items": { "type": "string" } },
+    "languages": { "type": "array", "items": { "type": "string" } }
+  }
+}

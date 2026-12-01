@@ -39,6 +39,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.designsystem)
     implementation(projects.core.database)
+    implementation(projects.core.data)
 
     implementation(projects.feature.profile)
     implementation(projects.feature.search)
