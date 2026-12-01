@@ -9,14 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><img src="https://img.shields.io/github/v/release/Le-F-Sur-GitH/target?label=version&color=2F6BFF" alt="Version"></a>
-  <a href="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml"><img src="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml/badge.svg" alt="Vérifications automatiques"></a>
+  <a href="https://github.com/Le-F-Sur-GitH/embauche-moi/releases/latest"><img src="https://img.shields.io/github/v/release/Le-F-Sur-GitH/embauche-moi?label=version&color=2F6BFF" alt="Version"></a>
+  <a href="https://github.com/Le-F-Sur-GitH/embauche-moi/actions/workflows/ci.yml"><img src="https://github.com/Le-F-Sur-GitH/embauche-moi/actions/workflows/ci.yml/badge.svg" alt="Vérifications automatiques"></a>
   <img src="https://img.shields.io/badge/Android-10%2B-0F766E" alt="Android 10 ou plus">
   <img src="https://img.shields.io/badge/donn%C3%A9es-100%25%20sur%20le%20t%C3%A9l%C3%A9phone-E0571F" alt="Données 100 % sur le téléphone">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><strong>Télécharger l'application</strong></a>
+  <a href="https://github.com/Le-F-Sur-GitH/embauche-moi/releases/latest"><strong>Télécharger l'application</strong></a>
   ·
   <a href="#installer">Installer</a>
   ·
@@ -85,7 +85,7 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 ## Installer
 
 1. Téléchargez `EmbaucheMoi-x.y.z.apk` depuis la page
-   [Releases](https://github.com/Le-F-Sur-GitH/target/releases/latest).
+   [Releases](https://github.com/Le-F-Sur-GitH/embauche-moi/releases/latest).
 2. Ouvrez le fichier sur votre téléphone et autorisez l'installation si Android le demande.
 3. Au premier lancement, l'accueil liste ce qui manque encore : profil et CV, clé IA, boîte
    mail.
