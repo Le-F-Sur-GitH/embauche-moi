@@ -13,6 +13,7 @@ import io.github.lefsurgith.target.core.database.crypto.DatabasePassphraseStore
 import io.github.lefsurgith.target.core.database.crypto.KeystorePassphraseCipher
 import io.github.lefsurgith.target.core.database.dao.AiCallLogDao
 import io.github.lefsurgith.target.core.database.dao.CampaignDao
+import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import io.github.lefsurgith.target.core.database.dao.CvDao
 import io.github.lefsurgith.target.core.database.dao.ExclusionDao
 import io.github.lefsurgith.target.core.database.dao.ProfileDao
@@ -59,4 +60,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCampaignDao(database: TargetDatabase): CampaignDao = database.campaignDao()
+
+    @Provides
+    fun provideCompanyDao(database: TargetDatabase): CompanyDao = database.companyDao()
 }

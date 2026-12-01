@@ -69,6 +69,8 @@ data class Campaign(
         const val DEFAULT_THRESHOLD = 70
         const val MIN_THRESHOLD = 50
         const val DEFAULT_REAPPLY_MONTHS = 6
-        const val MAX_RADIUS_KM = 300
+
+        /** The official radius search (`near_point`) is capped at 50 km (DECISIONS.md D-031). */
+        const val MAX_RADIUS_KM = 50
     }
 }

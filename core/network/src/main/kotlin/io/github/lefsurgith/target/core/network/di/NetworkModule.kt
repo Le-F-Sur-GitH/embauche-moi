@@ -5,6 +5,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.lefsurgith.target.core.network.geo.GeoApiClient
+import io.github.lefsurgith.target.core.network.source.BodaccClient
+import io.github.lefsurgith.target.core.network.source.GeocodingClient
+import io.github.lefsurgith.target.core.network.source.RechercheEntreprisesClient
+import io.github.lefsurgith.target.core.network.source.SireneClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
@@ -45,4 +49,20 @@ object NetworkModule {
     @Provides
     @Named(GeoApiClient.BASE_URL_NAME)
     fun provideGeoApiBaseUrl(): String = GeoApiClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(RechercheEntreprisesClient.BASE_URL_NAME)
+    fun provideRechercheEntreprisesBaseUrl(): String = RechercheEntreprisesClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(BodaccClient.BASE_URL_NAME)
+    fun provideBodaccBaseUrl(): String = BodaccClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(GeocodingClient.BASE_URL_NAME)
+    fun provideGeocodingBaseUrl(): String = GeocodingClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(SireneClient.BASE_URL_NAME)
+    fun provideSireneBaseUrl(): String = SireneClient.DEFAULT_BASE_URL
 }

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.lefsurgith.target.core.data.repository.CampaignRepository
+import io.github.lefsurgith.target.core.data.repository.SearchRepository
+import io.github.lefsurgith.target.core.data.repository.SearchRunInfo
 import io.github.lefsurgith.target.core.model.campaign.Campaign
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,17 +19,23 @@ import kotlinx.coroutines.launch
 data class CampaignListUiState(
     val loading: Boolean = true,
     val campaigns: List<Campaign> = emptyList(),
+    val runs: Map<Long, SearchRunInfo> = emptyMap(),
     /** One-shot navigation to a freshly created campaign. */
     val openCampaign: Long? = null,
 )
 
 @HiltViewModel
-class CampaignListViewModel @Inject constructor(private val repository: CampaignRepository) : ViewModel() {
+class CampaignListViewModel @Inject constructor(private val repository: CampaignRepository, search: SearchRepository) :
+    ViewModel() {
 
     private val navigation = MutableStateFlow<Long?>(null)
 
-    val state: StateFlow<CampaignListUiState> = combine(repository.campaigns, navigation) { campaigns, open ->
-        CampaignListUiState(loading = false, campaigns = campaigns, openCampaign = open)
+    val state: StateFlow<CampaignListUiState> = combine(repository.campaigns, search.runs, navigation) {
+            campaigns,
+            runs,
+            open,
+        ->
+        CampaignListUiState(loading = false, campaigns = campaigns, runs = runs, openCampaign = open)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CampaignListUiState())
 
     fun create(name: String) {

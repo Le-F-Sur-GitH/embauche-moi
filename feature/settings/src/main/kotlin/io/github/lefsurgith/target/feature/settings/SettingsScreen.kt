@@ -91,6 +91,28 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
                 )
             }
 
+            item { Heading("Sources de données") }
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("INSEE Sirene (facultatif)", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (state.inseeConfigured) {
+                                "Clé enregistrée : l'état de chaque entreprise est revérifié au répertoire Sirene."
+                            } else {
+                                "Clé gratuite sur portail-api.insee.fr. Sans clé, l'API Recherche d'entreprises suffit."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (state.inseeConfigured) TextButton(onClick = actions::removeInsee) { Text("Retirer") }
+                    TextButton(onClick = actions::openInseeDialog) {
+                        Text(if (state.inseeConfigured) "Modifier" else "Configurer")
+                    }
+                }
+            }
+
             item { Heading("Modèle par tâche") }
             if (state.configuredProviders.isEmpty()) {
                 item {
@@ -134,6 +156,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
     }
 
     state.keyDialog?.let { KeyDialog(it, actions) }
+    state.inseeDialog?.let { InseeDialog(it, actions) }
     state.assignmentDialog?.let { AssignmentDialog(it, state.configuredProviders, actions) }
 }
 
@@ -378,3 +401,34 @@ private fun Heading(text: String, modifier: Modifier = Modifier) {
 /** Changing the backup provider clears its model, which belongs to the previous provider. */
 private fun AssignmentDialogState.withFallbackProvider(provider: AiProviderId?) =
     copy(fallbackProvider = provider, fallbackModel = if (provider == fallbackProvider) fallbackModel else "")
+
+@Composable
+private fun InseeDialog(dialog: InseeDialogState, actions: SettingsActions) {
+    AlertDialog(
+        onDismissRequest = { if (!dialog.testing) actions.dismissInseeDialog() },
+        title = { Text("Clé API Sirene (INSEE)") },
+        text = {
+            OutlinedTextField(
+                value = dialog.input,
+                onValueChange = actions::changeInseeInput,
+                label = { Text("Clé d'intégration") },
+                singleLine = true,
+                enabled = !dialog.testing,
+                visualTransformation = PasswordVisualTransformation(),
+                isError = dialog.error != null,
+                supportingText = {
+                    Text(dialog.error ?: if (dialog.testing) "Test en cours…" else "Testée avant d'être enregistrée.")
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = actions::testAndSaveInsee, enabled = dialog.input.isNotBlank() && !dialog.testing) {
+                Text("Tester et enregistrer")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = actions::dismissInseeDialog, enabled = !dialog.testing) { Text("Annuler") }
+        },
+    )
+}

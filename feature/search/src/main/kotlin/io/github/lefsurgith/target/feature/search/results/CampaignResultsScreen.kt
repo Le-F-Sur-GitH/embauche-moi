@@ -1,0 +1,206 @@
+package io.github.lefsurgith.target.feature.search.results
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.data.repository.KeptCompany
+import io.github.lefsurgith.target.core.data.search.RunState
+import io.github.lefsurgith.target.core.designsystem.component.EmptyState
+import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.model.campaign.EmployeeBand
+import kotlin.math.roundToInt
+
+@Composable
+internal fun CampaignResultsEntry(
+    modifier: Modifier = Modifier,
+    viewModel: CampaignResultsViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    CampaignResultsScreen(
+        state = state,
+        onStart = viewModel::start,
+        onCancel = viewModel::cancel,
+        onMessageConsume = viewModel::consumeMessage,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun CampaignResultsScreen(
+    state: ResultsUiState,
+    onStart: () -> Unit,
+    onCancel: () -> Unit,
+    onMessageConsume: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val consume by rememberUpdatedState(onMessageConsume)
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showSnackbar(it)
+            consume()
+        }
+    }
+    // Notifications report progress and the result (spec 3.4); the search runs even if refused.
+    val notificationPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onStart() }
+    val launch = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onStart()
+        }
+    }
+    when {
+        state.loading -> LoadingState("Chargement des résultats", modifier)
+
+        state.campaign == null -> EmptyState(
+            icon = Icons.Filled.Warning,
+            title = "Campagne introuvable",
+            message = "Elle a peut-être été supprimée.",
+            modifier = modifier,
+        )
+
+        else -> Box(modifier.fillMaxSize()) {
+            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { RunCard(state, onStart = launch, onCancel = onCancel) }
+                if (state.rejections.isNotEmpty()) {
+                    item { RejectionsCard(state.rejections) }
+                }
+                if (state.kept.isNotEmpty()) {
+                    item {
+                        Text(
+                            "${state.kept.size} entreprises retenues",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .semantics { heading() },
+                        )
+                    }
+                    items(state.kept, key = { it.company.siren }) { KeptRow(it) }
+                }
+            }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+@Composable
+private fun RunCard(state: ResultsUiState, onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    val run = state.run
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when {
+                run == null -> Text(
+                    if (state.canSearch) {
+                        "Lancez la recherche : les entreprises correspondant aux critères seront collectées dans les " +
+                            "registres officiels puis filtrées."
+                    } else {
+                        "Marquez d'abord la campagne comme prête."
+                    },
+                )
+
+                run.state == RunState.RUNNING -> {
+                    Text(run.phase.label, style = MaterialTheme.typography.titleMedium)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text("${run.collected} entreprises collectées")
+                }
+
+                run.state == RunState.DONE -> Text(
+                    "${run.collected} entreprises analysées, ${run.kept} retenues, ${run.rejected} écartées.",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+
+                run.state == RunState.FAILED -> Text(
+                    run.error ?: "La recherche a échoué.",
+                    color = MaterialTheme.colorScheme.error,
+                )
+
+                run.state == RunState.CANCELLED -> Text("Recherche arrêtée.")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (run?.state == RunState.RUNNING) {
+                    OutlinedButton(onClick = onCancel) { Text("Arrêter") }
+                } else {
+                    Button(onClick = onStart, enabled = state.canSearch) {
+                        Text(if (run == null) "Lancer la recherche" else "Relancer la recherche")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RejectionsCard(
+    rejections: Map<io.github.lefsurgith.target.core.model.company.RejectionReason, Int>,
+    modifier: Modifier = Modifier,
+) {
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Écartées par les filtres", style = MaterialTheme.typography.titleMedium)
+            rejections.forEach { (reason, count) ->
+                Row {
+                    Text(reason.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("$count", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeptRow(item: KeptCompany, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(item.company.legalName, style = MaterialTheme.typography.titleMedium)
+            val place = listOfNotNull(item.establishment.city, item.distanceKm?.let { "${it.roundToInt()} km" })
+                .joinToString(" · ")
+            Text(place, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                listOfNotNull(
+                    item.company.naf,
+                    EmployeeBand.fromCode(item.company.sizeBand)?.label,
+                    "SIREN ${item.company.siren}",
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        HorizontalDivider()
+    }
+}

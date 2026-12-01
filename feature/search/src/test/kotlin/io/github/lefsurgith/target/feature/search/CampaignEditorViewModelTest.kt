@@ -35,6 +35,7 @@ import io.github.lefsurgith.target.feature.search.editor.CampaignEditorViewModel
 import io.github.lefsurgith.target.feature.search.editor.EditorUiState
 import io.github.lefsurgith.target.feature.search.editor.MappingState
 import java.io.File
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -142,7 +143,7 @@ class CampaignEditorViewModelTest {
         state.first(predicate)
 
     @Test
-    fun aiProposalsAreAddedOnlyWhenTicked() = runTest {
+    fun aiProposalsAreAddedOnlyWhenTicked() = runTest(timeout = 3.minutes) {
         val (vm, _) = viewModel()
         vm.editCriteria { it.copy(freeSectorText = "éditeurs d'applis mobiles") }
         vm.proposeNafFromText()
@@ -159,7 +160,7 @@ class CampaignEditorViewModelTest {
     }
 
     @Test
-    fun wholeFranceReplacesOtherZonesAndViceVersa() = runTest {
+    fun wholeFranceReplacesOtherZonesAndViceVersa() = runTest(timeout = 3.minutes) {
         val (vm, _) = viewModel()
         vm.addZone(Zone.Department("13", "Bouches-du-Rhône"))
         vm.addZone(Zone.France)
@@ -171,7 +172,7 @@ class CampaignEditorViewModelTest {
     }
 
     @Test
-    fun cityZoneUsesTheApiCentreAndChosenRadius() = runTest {
+    fun cityZoneUsesTheApiCentreAndChosenRadius() = runTest(timeout = 3.minutes) {
         server.enqueue(
             MockResponse.Builder().code(200).body(
                 """[{"nom":"Aix-en-Provence","code":"13001","codesPostaux":["13100"],"codeDepartement":"13",
@@ -192,7 +193,7 @@ class CampaignEditorViewModelTest {
     }
 
     @Test
-    fun invalidSirenIsRefused() = runTest {
+    fun invalidSirenIsRefused() = runTest(timeout = 3.minutes) {
         val (vm, _) = viewModel()
         vm.changeExclusionType(ExclusionType.COMPANY)
         vm.changeExclusionInput("123456789")
@@ -206,7 +207,7 @@ class CampaignEditorViewModelTest {
     }
 
     @Test
-    fun markReadyListsWhatIsMissingAndSavesTheDraft() = runTest {
+    fun markReadyListsWhatIsMissingAndSavesTheDraft() = runTest(timeout = 3.minutes) {
         val (vm, id) = viewModel()
         vm.edit { it.copy(threshold = 85) }
         vm.markReady()

@@ -5,15 +5,20 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import io.github.lefsurgith.target.core.database.dao.AiCallLogDao
 import io.github.lefsurgith.target.core.database.dao.CampaignDao
+import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import io.github.lefsurgith.target.core.database.dao.CvDao
 import io.github.lefsurgith.target.core.database.dao.ExclusionDao
 import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import io.github.lefsurgith.target.core.database.entity.AiCallLogEntity
+import io.github.lefsurgith.target.core.database.entity.ApplicationHistoryEntity
+import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CampaignEntity
+import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
 import io.github.lefsurgith.target.core.database.entity.CvParsedEntity
 import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
 import io.github.lefsurgith.target.core.database.entity.ProfileEntity
+import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 
 /**
  * Single encrypted database of the app (Room + SQLCipher).
@@ -29,14 +34,20 @@ import io.github.lefsurgith.target.core.database.entity.ProfileEntity
         CvParsedEntity::class,
         AiCallLogEntity::class,
         CampaignEntity::class,
+        CompanyEntity::class,
+        CampaignCompanyEntity::class,
+        SearchRunEntity::class,
+        ApplicationHistoryEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
         AutoMigration(from = 1, to = 2),
         // v3 (L2): campaigns. New table only.
         AutoMigration(from = 2, to = 3),
+        // v4 (L3): companies, campaign results, search runs, application history. New tables only.
+        AutoMigration(from = 3, to = 4),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {
@@ -49,6 +60,8 @@ abstract class TargetDatabase : RoomDatabase() {
     abstract fun aiCallLogDao(): AiCallLogDao
 
     abstract fun campaignDao(): CampaignDao
+
+    abstract fun companyDao(): CompanyDao
 
     companion object {
         const val NAME = "target.db"

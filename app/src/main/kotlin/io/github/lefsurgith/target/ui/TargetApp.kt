@@ -37,9 +37,12 @@ import io.github.lefsurgith.target.feature.profile.navigation.navigateToCvReview
 import io.github.lefsurgith.target.feature.profile.navigation.navigateToProfile
 import io.github.lefsurgith.target.feature.profile.navigation.profileScreen
 import io.github.lefsurgith.target.feature.search.navigation.CampaignEditorRoute
+import io.github.lefsurgith.target.feature.search.navigation.CampaignResultsRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.search.navigation.campaignEditorScreen
+import io.github.lefsurgith.target.feature.search.navigation.campaignResultsScreen
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignEditor
+import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignResults
 import io.github.lefsurgith.target.feature.search.navigation.searchScreen
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.settings.navigation.navigateToSettings
@@ -108,7 +111,11 @@ fun TargetApp(
 
 /** Every destination of the app. Separate from the shell so the shell can be tested alone. */
 fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
-    searchScreen(onOpenCampaign = navController::navigateToCampaignEditor)
+    searchScreen(
+        onOpenCampaign = navController::navigateToCampaignEditor,
+        onOpenResults = navController::navigateToCampaignResults,
+    )
+    campaignResultsScreen()
     campaignEditorScreen(onClose = navController::navigateUp)
     swipeScreen()
     lettersScreen()
@@ -130,6 +137,7 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     isOn(SettingsRoute::class) -> R.string.title_settings
     isOn(CvReviewRoute::class) -> R.string.title_cv_review
     isOn(CampaignEditorRoute::class) -> R.string.title_campaign
+    isOn(CampaignResultsRoute::class) -> R.string.title_results
     else -> R.string.app_name
 }
 

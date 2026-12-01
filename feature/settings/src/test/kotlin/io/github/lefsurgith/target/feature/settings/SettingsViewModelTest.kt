@@ -8,12 +8,14 @@ import io.github.lefsurgith.target.core.ai.LlmProviderFactory
 import io.github.lefsurgith.target.core.ai.LlmRequest
 import io.github.lefsurgith.target.core.ai.LlmResult
 import io.github.lefsurgith.target.core.data.repository.AiConfigRepository
+import io.github.lefsurgith.target.core.data.repository.SourceSettingsRepository
 import io.github.lefsurgith.target.core.datastore.AiSettingsRepository
 import io.github.lefsurgith.target.core.datastore.SecretKey
 import io.github.lefsurgith.target.core.datastore.SecretStore
 import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import io.github.lefsurgith.target.core.model.ai.LlmTask
 import io.github.lefsurgith.target.core.model.ai.TaskAssignment
+import io.github.lefsurgith.target.core.network.source.SireneClient
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +29,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -87,7 +91,8 @@ class SettingsViewModelTest {
         val settings = AiSettingsRepository(
             PreferenceDataStoreFactory.create(scope = backgroundScope) { File(tmp.root, "ai.preferences_pb") },
         )
-        val vm = SettingsViewModel(AiConfigRepository(secrets, settings, KeyCheckingFactory()))
+        val sources = SourceSettingsRepository(secrets, SireneClient(OkHttpClient(), Json, "http://127.0.0.1:9"))
+        val vm = SettingsViewModel(AiConfigRepository(secrets, settings, KeyCheckingFactory()), sources)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm to settings
     }

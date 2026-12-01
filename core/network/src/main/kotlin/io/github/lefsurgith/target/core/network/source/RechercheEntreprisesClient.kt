@@ -1,0 +1,183 @@
+package io.github.lefsurgith.target.core.network.source
+
+import io.github.lefsurgith.target.core.model.company.Company
+import io.github.lefsurgith.target.core.model.company.Establishment
+import io.github.lefsurgith.target.core.network.geo.get
+import javax.inject.Inject
+import javax.inject.Named
+import javax.inject.Singleton
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+
+/**
+ * One query to the "API Recherche d'entreprises" (recherche-entreprises.api.gouv.fr, no key).
+ * Only active legal units are asked for; every other criterion is re-checked locally.
+ */
+data class CompanyQuery(
+    /** NAF subclasses ("62.01Z"); empty when [nafSection] is used. */
+    val nafCodes: List<String> = emptyList(),
+    val nafSection: String? = null,
+    val department: String? = null,
+    val region: String? = null,
+    /** Radius search (`near_point`), at most [MAX_RADIUS_KM]. */
+    val near: Near? = null,
+    val sizeBands: List<String> = emptyList(),
+) {
+    data class Near(val latitude: Double, val longitude: Double, val radiusKm: Double)
+
+    companion object {
+        const val MAX_RADIUS_KM = 50.0
+    }
+}
+
+data class CompanyHit(val company: Company, val establishment: Establishment)
+
+data class CompanyPage(val hits: List<CompanyHit>, val page: Int, val totalPages: Int, val totalResults: Int)
+
+@Singleton
+class RechercheEntreprisesClient @Inject constructor(
+    private val http: OkHttpClient,
+    private val json: Json,
+    @Named(BASE_URL_NAME) private val baseUrl: String,
+) {
+    /** The API allows 7 requests per second; stay well below. */
+    private val limiter = RateLimiter(minIntervalMs = 250)
+
+    suspend fun search(query: CompanyQuery, page: Int): CompanyPage {
+        val url = buildUrl(query, page)
+        val body = limiter.run { http.get(url) }
+        val dto = json.decodeFromString(SearchDto.serializer(), body)
+        return CompanyPage(
+            hits = dto.results.mapNotNull { it.toHit(query) },
+            page = dto.page,
+            totalPages = dto.total_pages,
+            totalResults = dto.total_results,
+        )
+    }
+
+    internal fun buildUrl(query: CompanyQuery, page: Int): HttpUrl {
+        val near = query.near
+        val builder = "$baseUrl/${if (near != null) "near_point" else "search"}".toHttpUrl().newBuilder()
+        if (near != null) {
+            builder.addQueryParameter("lat", near.latitude.toString())
+            builder.addQueryParameter("long", near.longitude.toString())
+            builder.addQueryParameter("radius", near.radiusKm.coerceIn(0.1, CompanyQuery.MAX_RADIUS_KM).toString())
+        }
+        if (query.nafCodes.isNotEmpty()) {
+            builder.addQueryParameter(
+                "activite_principale",
+                query.nafCodes.joinToString(","),
+            )
+        }
+        query.nafSection?.let { builder.addQueryParameter("section_activite_principale", it) }
+        query.department?.let { builder.addQueryParameter("departement", it) }
+        query.region?.let { builder.addQueryParameter("region", it) }
+        if (query.sizeBands.isNotEmpty()) {
+            builder.addQueryParameter("tranche_effectif_salarie", query.sizeBands.joinToString(","))
+        }
+        return builder
+            .addQueryParameter("etat_administratif", "A")
+            .addQueryParameter("per_page", PER_PAGE.toString())
+            .addQueryParameter("page", page.toString())
+            .build()
+    }
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class SearchDto(
+        val results: List<ResultDto> = emptyList(),
+        val page: Int = 1,
+        val total_pages: Int = 0,
+        val total_results: Int = 0,
+    )
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class ResultDto(
+        val siren: String,
+        val nom_complet: String? = null,
+        val nom_raison_sociale: String? = null,
+        val activite_principale: String? = null,
+        val tranche_effectif_salarie: String? = null,
+        val nature_juridique: String? = null,
+        val etat_administratif: String? = null,
+        val date_creation: String? = null,
+        val opposition_diffusion_commerciale: Boolean? = null,
+        val siege: EtabDto? = null,
+        val matching_etablissements: List<EtabDto> = emptyList(),
+        val complements: ComplementsDto? = null,
+    ) {
+        fun toHit(query: CompanyQuery): CompanyHit? {
+            val legalName = (nom_raison_sociale ?: nom_complet)?.trim()?.takeIf(String::isNotEmpty) ?: return null
+            val company = Company(
+                siren = siren,
+                legalName = legalName,
+                displayName = nom_complet?.trim() ?: legalName,
+                naf = activite_principale,
+                sizeBand = tranche_effectif_salarie,
+                legalForm = nature_juridique,
+                isAssociation = complements?.est_association == true,
+                isPublic = complements?.est_service_public == true || complements?.est_administration == true ||
+                    nature_juridique?.startsWith("7") == true,
+                active = etat_administratif == "A",
+                creationDate = date_creation,
+                headOfficeAddress = siege?.adresse,
+                commercialOptOut = opposition_diffusion_commerciale == true,
+                collectiveProcedureDate = null,
+                bodaccCheckedAtEpochMillis = null,
+            )
+            // The establishment that matched the zone: never the head office by default (homonym trap).
+            val matching = matching_etablissements.firstOrNull { it.etat_administratif != "F" }
+                ?: matching_etablissements.firstOrNull()
+                ?: siege.takeIf { query.department == null && query.region == null && query.near == null }
+                ?: return null
+            return CompanyHit(company, matching.toEstablishment())
+        }
+    }
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class EtabDto(
+        val siret: String? = null,
+        val adresse: String? = null,
+        val code_postal: String? = null,
+        val libelle_commune: String? = null,
+        val departement: String? = null,
+        val latitude: String? = null,
+        val longitude: String? = null,
+        val est_siege: Boolean? = null,
+        val etat_administratif: String? = null,
+    ) {
+        fun toEstablishment() = Establishment(
+            siret = siret,
+            address = adresse,
+            postalCode = code_postal,
+            city = libelle_commune,
+            departmentCode = departement,
+            latitude = latitude?.toDoubleOrNull(),
+            longitude = longitude?.toDoubleOrNull(),
+            isHeadOffice = est_siege == true,
+            active = etat_administratif != "F",
+        )
+    }
+
+    @Suppress("PropertyName", "ConstructorParameterNaming")
+    @Serializable
+    private data class ComplementsDto(
+        val est_association: Boolean? = null,
+        val est_service_public: Boolean? = null,
+        val est_administration: Boolean? = null,
+    )
+
+    companion object {
+        const val BASE_URL_NAME = "rechercheEntreprisesBaseUrl"
+        const val DEFAULT_BASE_URL = "https://recherche-entreprises.api.gouv.fr"
+        const val PER_PAGE = 25
+
+        /** The API serves at most 10,000 results per query (400 pages of 25). */
+        const val MAX_PAGE = 400
+    }
+}

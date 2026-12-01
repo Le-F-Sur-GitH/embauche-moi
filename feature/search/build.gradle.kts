@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.core.data)
+    implementation(libs.androidx.activity.compose)
 
     testImplementation(projects.core.database)
     testImplementation(projects.core.documents)

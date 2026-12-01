@@ -12,6 +12,7 @@
     <string name="title_settings">Paramètres</string>
     <string name="title_cv_review">Vérification du CV</string>
     <string name="title_campaign">Campagne</string>
+    <string name="title_results">Entreprises trouvées</string>
 
     <string name="action_open_profile">Ouvrir le profil</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>

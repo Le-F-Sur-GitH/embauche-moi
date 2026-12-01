@@ -41,6 +41,13 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
             .map { it.first.ref }
     }
 
+    /** Subclass codes covered by a division ("62" -> 62.01Z, 62.02A, ...). */
+    suspend fun subclassesOfDivision(division: String): List<String> =
+        naf().subclasses.filter { it.division == division }.map { it.ref.code }
+
+    /** Region code of a department code, for region zones. */
+    suspend fun regionOfDepartment(): Map<String, String> = geo().departements.associate { it.code to it.region }
+
     suspend fun nafByCode(code: String): NafRef? = naf().byCode[code.trim().uppercase()]?.ref
 
     /** Every subclass, code to label: the closed list the AI must choose from. */

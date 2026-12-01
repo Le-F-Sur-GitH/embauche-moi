@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.lefsurgith.target.core.data.repository.AiConfigRepository
 import io.github.lefsurgith.target.core.data.repository.ProviderStatus
+import io.github.lefsurgith.target.core.data.repository.SourceSettingsRepository
 import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import io.github.lefsurgith.target.core.model.ai.LlmTask
 import io.github.lefsurgith.target.core.model.ai.ModelRef
@@ -39,8 +40,13 @@ data class AssignmentDialogState(
         get() = provider != null && model.isNotBlank() && (fallbackProvider == null || fallbackModel.isNotBlank())
 }
 
+/** Dialog for the optional INSEE Sirene key. */
+data class InseeDialogState(val input: String = "", val testing: Boolean = false, val error: String? = null)
+
 data class SettingsUiState(
     val loading: Boolean = true,
+    val inseeConfigured: Boolean = false,
+    val inseeDialog: InseeDialogState? = null,
     val providers: List<ProviderStatus> = emptyList(),
     val assignments: Map<LlmTask, TaskAssignment> = emptyMap(),
     val keyDialog: KeyDialogState? = null,
@@ -81,18 +87,35 @@ interface SettingsActions {
     fun dismissAssignment()
 
     fun consumeMessage()
+
+    fun openInseeDialog()
+
+    fun changeInseeInput(value: String)
+
+    fun dismissInseeDialog()
+
+    fun testAndSaveInsee()
+
+    fun removeInsee()
 }
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val repository: AiConfigRepository) :
-    ViewModel(),
+class SettingsViewModel @Inject constructor(
+    private val repository: AiConfigRepository,
+    private val sources: SourceSettingsRepository,
+) : ViewModel(),
     SettingsActions {
 
     private val local = MutableStateFlow(SettingsUiState())
 
     val state: StateFlow<SettingsUiState> =
-        combine(local, repository.providerStatuses, repository.assignments) { l, providers, assignments ->
-            l.copy(loading = false, providers = providers, assignments = assignments)
+        combine(local, repository.providerStatuses, repository.assignments, sources.inseeConfigured) {
+                l,
+                providers,
+                assignments,
+                insee,
+            ->
+            l.copy(loading = false, providers = providers, assignments = assignments, inseeConfigured = insee)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     override fun openKeyDialog(provider: AiProviderId) {
@@ -221,4 +244,38 @@ class SettingsViewModel @Inject constructor(private val repository: AiConfigRepo
     override fun dismissAssignment() = local.update { it.copy(assignmentDialog = null) }
 
     override fun consumeMessage() = local.update { it.copy(message = null) }
+
+    override fun openInseeDialog() = local.update { it.copy(inseeDialog = InseeDialogState()) }
+
+    override fun changeInseeInput(value: String) =
+        local.update { s -> s.copy(inseeDialog = s.inseeDialog?.copy(input = value, error = null)) }
+
+    override fun dismissInseeDialog() = local.update { it.copy(inseeDialog = null) }
+
+    override fun testAndSaveInsee() {
+        val dialog = local.value.inseeDialog ?: return
+        if (dialog.input.isBlank()) return
+        local.update { it.copy(inseeDialog = dialog.copy(testing = true)) }
+        viewModelScope.launch {
+            if (sources.testAndSaveInseeKey(dialog.input)) {
+                local.update { it.copy(inseeDialog = null, message = "Clé INSEE enregistrée.") }
+            } else {
+                local.update { s ->
+                    s.copy(
+                        inseeDialog = s.inseeDialog?.copy(
+                            testing = false,
+                            error = "Clé refusée par l'INSEE ou réseau indisponible.",
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    override fun removeInsee() {
+        viewModelScope.launch {
+            sources.removeInseeKey()
+            local.update { it.copy(message = "Clé INSEE retirée.") }
+        }
+    }
 }

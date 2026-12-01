@@ -1,0 +1,67 @@
+package io.github.lefsurgith.target.core.model.company
+
+/** Legal unit (SIREN level), as published by the official registers. */
+data class Company(
+    val siren: String,
+    /** Exact legal name ("raison sociale"): the name letters must use (spec O2). */
+    val legalName: String,
+    /** Name with trade names, for display only. */
+    val displayName: String,
+    /** NAF rev. 2 subclass of the legal unit, e.g. "62.01Z". */
+    val naf: String?,
+    /** INSEE workforce band code ("12"), or null when unknown. */
+    val sizeBand: String?,
+    val legalForm: String?,
+    val isAssociation: Boolean,
+    val isPublic: Boolean,
+    val active: Boolean,
+    val creationDate: String?,
+    val headOfficeAddress: String?,
+    /** The company asked not to be used for commercial prospecting (INSEE register). */
+    val commercialOptOut: Boolean,
+    /** Date of the latest collective-procedure notice found in BODACC, if any. */
+    val collectiveProcedureDate: String?,
+    val bodaccCheckedAtEpochMillis: Long?,
+)
+
+/** The establishment that made a company match a campaign (spec 3.2: distance on the establishment). */
+data class Establishment(
+    val siret: String?,
+    val address: String?,
+    val postalCode: String?,
+    val city: String?,
+    val departmentCode: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val isHeadOffice: Boolean,
+    val active: Boolean,
+)
+
+enum class CandidateStatus {
+    /** Collected, filters not applied yet. */
+    FOUND,
+
+    /** Passed every hard filter: goes to scoring (L5). */
+    KEPT,
+
+    /** Failed at least one hard filter: never proposed. */
+    REJECTED,
+}
+
+/** Why a company was eliminated (spec 3.2, filtres durs). */
+enum class RejectionReason(val label: String) {
+    INACTIVE("Entreprise ou établissement fermé"),
+    COLLECTIVE_PROCEDURE("Procédure collective publiée au BODACC"),
+    NAF_NOT_ALLOWED("Activité hors des secteurs choisis"),
+    NAF_EXCLUDED("Activité exclue"),
+    SIZE_NOT_ALLOWED("Taille hors des tranches choisies"),
+    ORG_KIND_NOT_ALLOWED("Type de structure non choisi"),
+    NO_LOCATION("Établissement impossible à localiser"),
+    OUT_OF_ZONE("Hors de la zone"),
+    ALREADY_APPLIED("Déjà candidaté sur la période"),
+    EXCLUDED_COMPANY("Entreprise exclue"),
+    EXCLUDED_GROUP("Groupe exclu"),
+    EXCLUDED_KEYWORD("Mot-clé exclu"),
+    EXCLUDED_CITY("Ville exclue"),
+    BODACC_UNCHECKED("Vérification BODACC impossible"),
+}

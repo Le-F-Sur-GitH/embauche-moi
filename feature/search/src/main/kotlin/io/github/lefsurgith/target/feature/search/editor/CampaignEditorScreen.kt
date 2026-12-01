@@ -531,7 +531,7 @@ private fun ZonePickers(state: EditorUiState, actions: CampaignEditorActions, mo
                     LabeledSlider(
                         label = "Autour de ${city.name}",
                         value = state.radiusKm,
-                        range = 5..200,
+                        range = 5..Campaign.MAX_RADIUS_KM,
                         onChange = actions::changeRadius,
                         unit = " km",
                     )

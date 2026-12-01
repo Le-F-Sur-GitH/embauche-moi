@@ -57,6 +57,16 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate3To4AddsCompanyTables() {
+        helper.createDatabase(DB, 3).close()
+        helper.runMigrationsAndValidate(DB, 4, true).use { db ->
+            db.query("SELECT COUNT(*) FROM application_history").use {
+                assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue()
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

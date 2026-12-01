@@ -165,3 +165,49 @@ Rayon de 5 à 200 km dans l'écran.
 ### D-029 Premier onglet
 L'onglet "Recherche" devient "Campagnes" : c'est ce qu'il contient. La recherche d'entreprises
 (L3) se lancera depuis une campagne prête.
+
+## L3
+
+### D-030 Sources et accès
+- Collecte : API Recherche d'entreprises (sans clé), 4 requêtes par seconde au plus (limite publiée : 7).
+- Procédures collectives : BODACC (API OpenDataSoft de la DILA, sans clé), par lots de 50 SIREN.
+- Géocodage de secours : BAN via la Géoplateforme de l'IGN (`data.geopf.fr/geocodage`), qui remplace
+  `api-adresse.data.gouv.fr`. Un résultat de score inférieur à 0,6 est ignoré : pas de position
+  plutôt qu'une position fausse.
+- INSEE Sirene : facultatif, clé testée avant enregistrement ; sert à revérifier l'état
+  administratif (30 requêtes par minute sur l'offre gratuite).
+- Aucune donnée réelle d'entreprise ou de personne dans les tests : réponses synthétiques.
+
+### D-031 Rayon limité à 50 km
+La recherche par rayon de l'API officielle (`near_point`) est plafonnée à 50 km. Le rayon des
+campagnes est donc limité à 50 km ; au-delà, utiliser des départements ou une région.
+
+### D-032 Procédure collective
+Toute annonce de procédure collective au BODACC publiée dans les 36 derniers mois exclut
+l'entreprise, quelle que soit l'issue (sauvegarde, redressement, liquidation). Une entreprise dont
+la vérification BODACC n'a pas pu être faite est aussi écartée. Mieux vaut zéro candidature
+qu'une candidature à une entreprise en difficulté. Vérification refaite au plus tous les 7 jours.
+
+### D-033 Établissement, pas siège
+La zone et la distance se calculent sur l'établissement qui a répondu à la recherche, jamais sur
+le siège par défaut (piège "homonymes dans deux villes", 11.1). Une entreprise sans établissement
+dans la zone est ignorée dès la collecte.
+
+### D-034 Information manquante = rejet
+Taille inconnue, NAF inconnu, établissement impossible à localiser, BODACC non vérifié : rejet,
+jamais "on garde dans le doute". Chaque rejet garde ses motifs, affichés par catégorie.
+
+### D-035 Opposition à la prospection commerciale
+L'indicateur INSEE `opposition_diffusion_commerciale` est enregistré mais n'exclut pas : une
+candidature spontanée n'est pas une prospection commerciale. Il pourra servir de signal (L5).
+
+### D-036 Volume et reprise
+Jusqu'à 3 000 entreprises par recherche (objectif O4 : au moins 500). La progression (page suivante
+de chaque requête, étape en cours) est enregistrée après chaque page : une recherche interrompue
+reprend où elle s'est arrêtée. Tâche WorkManager en service de premier plan (`dataSync`), réseau
+requis, 6 tentatives avec délai croissant. Relancer une recherche réapplique les filtres à toutes les
+entreprises déjà trouvées.
+
+### D-037 Permission Internet
+Le manifeste ne déclarait pas `INTERNET` jusqu'ici : les appels IA de L1 n'auraient pas fonctionné
+sur un téléphone. Corrigé en L3 (avec l'état réseau, les notifications et le service de premier plan).

@@ -1,0 +1,146 @@
+package io.github.lefsurgith.target.core.database.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import io.github.lefsurgith.target.core.model.company.CandidateStatus
+import io.github.lefsurgith.target.core.model.company.Company
+import io.github.lefsurgith.target.core.model.company.Establishment
+
+/** Legal unit, shared by every campaign (spec 9.3: `Company`, SIREN as key). */
+@Entity(tableName = "company")
+data class CompanyEntity(
+    @PrimaryKey val siren: String,
+    @ColumnInfo(name = "legal_name") val legalName: String,
+    @ColumnInfo(name = "display_name") val displayName: String,
+    val naf: String?,
+    @ColumnInfo(name = "size_band") val sizeBand: String?,
+    @ColumnInfo(name = "legal_form") val legalForm: String?,
+    @ColumnInfo(name = "is_association") val isAssociation: Boolean,
+    @ColumnInfo(name = "is_public") val isPublic: Boolean,
+    val active: Boolean,
+    @ColumnInfo(name = "creation_date") val creationDate: String?,
+    @ColumnInfo(name = "head_office_address") val headOfficeAddress: String?,
+    @ColumnInfo(name = "commercial_opt_out") val commercialOptOut: Boolean,
+    @ColumnInfo(name = "collective_procedure_date") val collectiveProcedureDate: String?,
+    @ColumnInfo(name = "bodacc_checked_at") val bodaccCheckedAt: Long?,
+    /** Website validated in L4; null means none (never guessed). */
+    @ColumnInfo(name = "validated_site") val validatedSite: String? = null,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+/** A company found for a campaign, with the establishment that matched and the filter verdict. */
+@Entity(
+    tableName = "campaign_company",
+    primaryKeys = ["campaign_id", "siren"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CampaignEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["campaign_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren"), Index(value = ["campaign_id", "status"])],
+)
+data class CampaignCompanyEntity(
+    @ColumnInfo(name = "campaign_id") val campaignId: Long,
+    val siren: String,
+    val siret: String?,
+    val address: String?,
+    @ColumnInfo(name = "postal_code") val postalCode: String?,
+    val city: String?,
+    @ColumnInfo(name = "department_code") val departmentCode: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    @ColumnInfo(name = "is_head_office") val isHeadOffice: Boolean,
+    @ColumnInfo(name = "establishment_active") val establishmentActive: Boolean,
+    @ColumnInfo(name = "distance_km") val distanceKm: Double?,
+    val status: CandidateStatus,
+    /** Comma-separated `RejectionReason` names; empty when kept. */
+    @ColumnInfo(name = "rejection_reasons") val rejectionReasons: String,
+    @ColumnInfo(name = "found_at") val foundAt: Long,
+)
+
+/** Persisted progress of a search (spec 3.4: resume after the app is killed). */
+@Entity(tableName = "search_run")
+data class SearchRunEntity(
+    @PrimaryKey @ColumnInfo(name = "campaign_id") val campaignId: Long,
+    val state: String,
+    /** JSON list of planned queries with their next page. */
+    @ColumnInfo(name = "plan_json") val planJson: String,
+    val phase: String,
+    val collected: Int,
+    val kept: Int,
+    val rejected: Int,
+    val error: String?,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)
+
+/**
+ * Minimal, permanent history for the anti-duplicate rule (spec O5, 9.3 "index unique (siren)").
+ * Kept even after data purges (spec 10).
+ */
+@Entity(tableName = "application_history")
+data class ApplicationHistoryEntity(
+    @PrimaryKey val siren: String,
+    @ColumnInfo(name = "last_applied_at") val lastAppliedAt: Long,
+    @ColumnInfo(name = "campaign_id") val campaignId: Long?,
+)
+
+fun CompanyEntity.asModel() = Company(
+    siren = siren,
+    legalName = legalName,
+    displayName = displayName,
+    naf = naf,
+    sizeBand = sizeBand,
+    legalForm = legalForm,
+    isAssociation = isAssociation,
+    isPublic = isPublic,
+    active = active,
+    creationDate = creationDate,
+    headOfficeAddress = headOfficeAddress,
+    commercialOptOut = commercialOptOut,
+    collectiveProcedureDate = collectiveProcedureDate,
+    bodaccCheckedAtEpochMillis = bodaccCheckedAt,
+)
+
+fun Company.asEntity(now: Long, validatedSite: String? = null) = CompanyEntity(
+    siren = siren,
+    legalName = legalName,
+    displayName = displayName,
+    naf = naf,
+    sizeBand = sizeBand,
+    legalForm = legalForm,
+    isAssociation = isAssociation,
+    isPublic = isPublic,
+    active = active,
+    creationDate = creationDate,
+    headOfficeAddress = headOfficeAddress,
+    commercialOptOut = commercialOptOut,
+    collectiveProcedureDate = collectiveProcedureDate,
+    bodaccCheckedAt = bodaccCheckedAtEpochMillis,
+    validatedSite = validatedSite,
+    updatedAt = now,
+)
+
+fun CampaignCompanyEntity.establishment() = Establishment(
+    siret = siret,
+    address = address,
+    postalCode = postalCode,
+    city = city,
+    departmentCode = departmentCode,
+    latitude = latitude,
+    longitude = longitude,
+    isHeadOffice = isHeadOffice,
+    active = establishmentActive,
+)

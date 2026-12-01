@@ -4,6 +4,24 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L3 - Sources, filtres durs, recherche en tâche de fond
+
+#### Ajouté
+- Recherche d'entreprises depuis une campagne prête : API Recherche d'entreprises (par NAF, zone,
+  taille), puis géocodage BAN si nécessaire, vérification BODACC, vérification Sirene facultative.
+- Filtres durs (section 3.2) : entreprise et établissement actifs, pas de procédure collective,
+  NAF autorisé et non exclu, taille, type de structure, zone sur l'établissement, historique de
+  candidature, exclusions (entreprise, groupe, mot-clé, ville, opt-out).
+- Recherche en tâche de fond reprenable après arrêt de l'app, notification de progression puis de
+  résultat.
+- Écran des résultats : avancement, entreprises retenues triées par distance, motifs de rejet.
+- Paramètres : clé INSEE Sirene facultative.
+- Base v4 : entreprises, résultats par campagne, état des recherches, historique anti-doublon.
+
+#### Corrigé
+- Permission Internet manquante dans le manifeste.
+
+
 ### L2 - Campagnes et critères
 
 #### Ajouté

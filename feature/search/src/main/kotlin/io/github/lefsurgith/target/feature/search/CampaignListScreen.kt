@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.data.repository.SearchRunInfo
+import io.github.lefsurgith.target.core.data.search.RunState
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.campaign.Campaign
@@ -42,6 +44,7 @@ import io.github.lefsurgith.target.core.model.campaign.CampaignStatus
 @Composable
 internal fun CampaignListEntry(
     onOpenCampaign: (Long) -> Unit,
+    onOpenResults: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CampaignListViewModel = hiltViewModel(),
 ) {
@@ -53,7 +56,13 @@ internal fun CampaignListEntry(
             open(it)
         }
     }
-    CampaignListScreen(state = state, onCreate = viewModel::create, onOpen = onOpenCampaign, modifier = modifier)
+    CampaignListScreen(
+        state = state,
+        onCreate = viewModel::create,
+        onOpen = onOpenCampaign,
+        onOpenResults = onOpenResults,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -61,6 +70,7 @@ internal fun CampaignListScreen(
     state: CampaignListUiState,
     onCreate: (String) -> Unit,
     onOpen: (Long) -> Unit,
+    onOpenResults: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -81,7 +91,12 @@ internal fun CampaignListScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(state.campaigns, key = { it.id }) { campaign ->
-                    CampaignCard(campaign = campaign, onClick = { onOpen(campaign.id) })
+                    CampaignCard(
+                        campaign = campaign,
+                        run = state.runs[campaign.id],
+                        onClick = { onOpen(campaign.id) },
+                        onResults = { onOpenResults(campaign.id) },
+                    )
                 }
             }
         }
@@ -108,7 +123,13 @@ internal fun CampaignListScreen(
 }
 
 @Composable
-private fun CampaignCard(campaign: Campaign, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun CampaignCard(
+    campaign: Campaign,
+    run: SearchRunInfo?,
+    onClick: () -> Unit,
+    onResults: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val c = campaign.criteria
     Card(
         modifier
@@ -140,8 +161,22 @@ private fun CampaignCard(campaign: Campaign, onClick: () -> Unit, modifier: Modi
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (campaign.status == CampaignStatus.READY || run != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(runLabel(run), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = onResults) { Text(if (run == null) "Rechercher" else "Résultats") }
+                }
+            }
         }
     }
+}
+
+private fun runLabel(run: SearchRunInfo?): String = when (run?.state) {
+    null -> "Aucune recherche lancée"
+    RunState.RUNNING -> "Recherche en cours : ${run.collected} entreprises"
+    RunState.DONE -> "${run.kept} entreprises retenues sur ${run.collected}"
+    RunState.FAILED -> "Recherche échouée"
+    RunState.CANCELLED -> "Recherche arrêtée"
 }
 
 private fun summary(campaign: Campaign): String {
