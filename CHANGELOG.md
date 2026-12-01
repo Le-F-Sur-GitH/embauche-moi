@@ -4,6 +4,27 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.2.0] - 2026-12-01
+
+### Ajouté
+- Pré-classement gratuit, sans IA, des entreprises retenues : les plus grandes, celles qui
+  recrutent en ce moment et les plus proches passent devant.
+- Notation par paquets de 100, les plus prometteuses d'abord. Le paquet suivant se lance à la
+  demande : on ne paie plus pour noter des centaines d'entreprises sans chance.
+- Avertissement quand la limite de 3 000 entreprises par recherche est atteinte.
+
+### Modifié
+- Quand la limite est atteinte, ce sont les plus petites entreprises qui sont laissées de côté,
+  et non une partie de la liste au hasard.
+- Les sites officiels sont lus pour le premier paquet pendant la recherche, puis au moment de
+  noter chaque paquet suivant : la recherche se termine beaucoup plus vite.
+- Liste des résultats triée par pré-classement.
+- Avec un modèle dont le prix n'est pas connu, l'appli indique clairement que le budget ne peut
+  pas être contrôlé.
+
+### Corrigé
+- Le bouton de notation disparaissait après une première notation.
+
 ## [1.1.0] - 2026-12-01
 
 ### Ajouté

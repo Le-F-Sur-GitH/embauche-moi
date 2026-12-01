@@ -53,6 +53,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 - Une seule candidature par entreprise (SIREN) sur la période choisie, toutes campagnes
   confondues, avec un historique minimal conservé même après suppression d'une campagne.
 
+- **Pré-classement puis paquets** : avant toute IA, chaque entreprise retenue reçoit un rang
+  gratuit (taille 50 %, signaux de recrutement 30 %, proximité 20 %). La notation par l'IA porte
+  sur les 100 premières, puis sur les suivantes à la demande. Les sites sont lus pendant la
+  recherche pour le premier paquet seulement, puis juste avant la notation de chaque paquet.
+- **Limite de 3 000 entreprises** par recherche, avec une requête par tranche d'effectif, de la
+  plus grande à la plus petite : si la limite est atteinte, ce sont les plus petites qui manquent,
+  et l'utilisateur est prévenu.
+
 ## Site officiel et notation
 
 - Un site n'est retenu que si ses mentions légales donnent le SIREN de l'entreprise (ou, à

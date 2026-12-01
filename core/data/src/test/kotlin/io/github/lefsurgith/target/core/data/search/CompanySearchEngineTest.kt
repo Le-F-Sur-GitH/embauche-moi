@@ -251,6 +251,19 @@ class CompanySearchEngineTest {
     }
 
     @Test
+    fun largestCompaniesAreAskedForFirst() = runTest {
+        val (engine, id) = engineWithReadyCampaign()
+        engine.prepare(id)
+        engine.run(id) {}
+        val bands = generateSequence { server.takeRequest(0, java.util.concurrent.TimeUnit.SECONDS) }
+            .mapNotNull { it.url.queryParameter("tranche_effectif_salarie") }
+            .distinct()
+            .toList()
+        assertThat(bands).isNotEmpty()
+        assertThat(bands).isInOrder(Comparator.reverseOrder<String>())
+    }
+
+    @Test
     fun allSectorsSearchesWithoutSectorFilter() = runTest {
         val (engine, id) = engineWithReadyCampaign(allSectors = true)
         engine.prepare(id)
@@ -275,8 +288,9 @@ class CompanySearchEngineTest {
         searchPages.clear()
         engine.run(id) {}
 
-        // Page 1 is not fetched again.
-        assertThat(searchPages).containsExactly("2")
+        // The interrupted query resumes at page 2: its page 1 is not fetched again. The following
+        // queries (one per size band) start normally.
+        assertThat(searchPages.first()).isEqualTo("2")
         assertThat(db.companyDao().getRun(id)!!.state).isEqualTo(RunState.DONE.name)
         assertThat(db.companyDao().countByStatus(id, CandidateStatus.KEPT)).isEqualTo(2)
     }

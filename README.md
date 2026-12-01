@@ -26,6 +26,9 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 - Note de pertinence par l'IA, chaque argument cité avec sa source, puis contre-vérifiée par un
   second modèle. Signaux de recrutement France Travail, La Bonne Boîte et La bonne alternance.
 
+- Pré-classement gratuit des entreprises (taille, recrutement en cours, distance) puis notation
+  par paquets de 100, les plus prometteuses d'abord : vous ne payez que ce qui vous sert.
+
 ### Trier d'un geste
 - Les entreprises retenues s'affichent en cartes : à droite pour garder, à gauche pour écarter,
   vers le haut pour le détail.

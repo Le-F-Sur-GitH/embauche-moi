@@ -59,7 +59,7 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         CompanyPhoneEntity::class,
         io.github.lefsurgith.target.core.database.entity.HiringSignalEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
     autoMigrations = [
         // v2: profile, CV documents, parsed CV, AI call log. New tables only.
@@ -82,6 +82,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 9, to = 10),
         // v11: hiring signals from France Travail and La bonne alternance.
         AutoMigration(from = 10, to = 11),
+        // v12: pre-ranking of companies.
+        AutoMigration(from = 11, to = 12),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {

@@ -78,6 +78,8 @@ data class CampaignCompanyEntity(
     /** `DismissReason` name when swiped left with a reason. */
     @ColumnInfo(name = "swipe_reason") val swipeReason: String? = null,
     @ColumnInfo(name = "swiped_at") val swipedAt: Long? = null,
+    /** Free pre-ranking (0-100) used to score the most promising companies first. */
+    @ColumnInfo(defaultValue = "0") val priority: Int = 0,
 )
 
 /** Persisted progress of a search. */

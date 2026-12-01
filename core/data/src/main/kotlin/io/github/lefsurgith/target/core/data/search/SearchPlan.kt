@@ -61,26 +61,33 @@ class SearchPlanner(private val referential: ReferentialRepository) {
                 c.sectors.filter { it.level == NafLevel.SECTION }.map { emptyList<String>() to it.code }
         }
         // Bands are only a pre-filter: unknown size ("NN") cannot be asked for and is checked locally.
-        val bands = c.sizes.map { it.code }.filter { it != "NN" }.sorted()
+        // One query per size band, largest first: if the collection cap is reached, the companies
+        // left out are the smallest ones, never a random part of the list.
+        val bands = c.sizes.map { it.code }.filter { it != "NN" }.sortedDescending()
+        val bandGroups: List<List<String>> = if (bands.isEmpty()) listOf(emptyList()) else bands.map { listOf(it) }
         val zones = c.zones.ifEmpty { listOf(Zone.France) }
-        return nafGroups.flatMap { (codes, section) ->
-            zones.map { zone ->
-                val base = PlannedQuery(nafCodes = codes, nafSection = section, sizeBands = bands)
-                when (zone) {
-                    Zone.France -> base
+        val queries = mutableListOf<PlannedQuery>()
+        for (band in bandGroups) {
+            for ((codes, section) in nafGroups) {
+                for (zone in zones) {
+                    val base = PlannedQuery(nafCodes = codes, nafSection = section, sizeBands = band)
+                    queries += when (zone) {
+                        Zone.France -> base
 
-                    is Zone.Department -> base.copy(department = zone.code)
+                        is Zone.Department -> base.copy(department = zone.code)
 
-                    is Zone.Region -> base.copy(region = zone.code)
+                        is Zone.Region -> base.copy(region = zone.code)
 
-                    is Zone.Radius -> base.copy(
-                        latitude = zone.latitude,
-                        longitude = zone.longitude,
-                        radiusKm = zone.radiusKm.toDouble().coerceAtMost(CompanyQuery.MAX_RADIUS_KM),
-                    )
+                        is Zone.Radius -> base.copy(
+                            latitude = zone.latitude,
+                            longitude = zone.longitude,
+                            radiusKm = zone.radiusKm.toDouble().coerceAtMost(CompanyQuery.MAX_RADIUS_KM),
+                        )
+                    }
                 }
             }
-        }.distinct()
+        }
+        return queries.distinct()
     }
 
     companion object {

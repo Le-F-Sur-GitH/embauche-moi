@@ -132,6 +132,7 @@ class ScoringEngineTest {
             calls = db.aiCallLogDao(),
             referential = ReferentialRepository({ File("src/main/assets/$it").readText() }, Dispatchers.Unconfined),
             scoring = ScoringService(runner, prompts, settings, factory),
+            sites = { error("sites are already read in this test") },
         )
         return engine to id
     }

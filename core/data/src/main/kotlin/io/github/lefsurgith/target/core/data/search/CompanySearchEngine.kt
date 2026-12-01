@@ -128,16 +128,18 @@ class CompanySearchEngine @Inject constructor(
             if (phase == SearchPhase.FILTER) {
                 report(campaignId, SearchPhase.FILTER, onProgress)
                 applyFilters(campaignId)
-                phase = advance(campaignId, SearchPhase.ENRICH)
-            }
-            if (phase == SearchPhase.ENRICH) {
-                report(campaignId, SearchPhase.ENRICH, onProgress)
-                enrichSites(campaignId, onProgress)
                 phase = advance(campaignId, SearchPhase.SIGNALS)
             }
             if (phase == SearchPhase.SIGNALS) {
                 report(campaignId, SearchPhase.SIGNALS, onProgress)
                 signals.collect(campaignId)
+                rankKept(campaignId)
+                phase = advance(campaignId, SearchPhase.ENRICH)
+            }
+            if (phase == SearchPhase.ENRICH) {
+                // Only the best-ranked companies now; the others are read when their scoring batch comes.
+                report(campaignId, SearchPhase.ENRICH, onProgress)
+                enrichSites(campaignId, onProgress, limit = ScoringEngine.BATCH_SIZE)
                 advance(campaignId, SearchPhase.DONE, RunState.DONE)
                 report(campaignId, SearchPhase.DONE, onProgress)
             }
@@ -272,12 +274,29 @@ class CompanySearchEngine @Inject constructor(
         }
     }
 
+    /** Free pre-ranking of the kept companies: size, hiring signals, distance. */
+    private suspend fun rankKept(campaignId: Long) {
+        val kept = companies.keptWithCompany(campaignId)
+        val maxDistance = kept.mapNotNull { it.candidate.distanceKm }.maxOrNull()
+        val since = clock() - SignalCollector.SIGNAL_TTL_MS
+        kept.forEach { row ->
+            val priority = io.github.lefsurgith.target.core.model.company.Priority.of(
+                sizeBand = row.company.sizeBand,
+                distanceKm = row.candidate.distanceKm,
+                maxDistanceKm = maxDistance,
+                hiringSignals = companies.signalCount(row.candidate.siren, since),
+            )
+            companies.setPriority(campaignId, row.candidate.siren, priority)
+        }
+    }
+
     /**
-     * Official sites of kept companies, a few domains at a time (each host keeps its 1 request per
-     * second). A company is checked again only after [SITE_TTL_MS]; an interrupted run resumes.
+     * Official sites of the best-ranked kept companies, a few domains at a time (each host keeps its
+     * 1 request per second). A company is checked again only after [SITE_TTL_MS]; an interrupted run
+     * resumes.
      */
-    private suspend fun enrichSites(campaignId: Long, onProgress: suspend (SearchProgress) -> Unit) {
-        val todo = companies.keptNeedingSite(campaignId, olderThan = clock() - SITE_TTL_MS)
+    private suspend fun enrichSites(campaignId: Long, onProgress: suspend (SearchProgress) -> Unit, limit: Int) {
+        val todo = companies.keptNeedingSite(campaignId, olderThan = clock() - SITE_TTL_MS, limit = limit)
         val semaphore = kotlinx.coroutines.sync.Semaphore(SITE_PARALLELISM)
         kotlinx.coroutines.coroutineScope {
             todo.forEach { company ->

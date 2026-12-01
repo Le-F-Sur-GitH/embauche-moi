@@ -147,6 +147,12 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate11To12AddsPriority() {
+        helper.createDatabase(DB, 11).close()
+        helper.runMigrationsAndValidate(DB, 12, true).close()
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

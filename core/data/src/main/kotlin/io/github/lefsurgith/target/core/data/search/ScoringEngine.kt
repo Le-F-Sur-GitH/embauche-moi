@@ -34,10 +34,13 @@ import kotlinx.serialization.json.Json
 
 /** Cost forecast shown before scoring starts. */
 data class ScoringEstimate(
+    /** Companies in the next batch. */
     val companies: Int,
     val perCompany: CostEstimate?,
     val budgetUsd: Double,
     val spentUsd: Double,
+    /** Companies still to score, this batch included. */
+    val remaining: Int = companies,
 ) {
     val maxTotalUsd: Double? get() = perCompany?.maxUsd?.let { it * companies }
 }
@@ -55,6 +58,8 @@ class ScoringEngine @Inject constructor(
     private val calls: AiCallLogDao,
     private val referential: ReferentialRepository,
     private val scoring: ScoringService,
+    /** Sites of companies outside the first batch are read just before their scoring. */
+    private val sites: javax.inject.Provider<SiteEnricher>,
 ) {
     private val json = Json { encodeDefaults = true }
     var clock: () -> Long = System::currentTimeMillis
@@ -64,7 +69,8 @@ class ScoringEngine @Inject constructor(
         val kept = companies.keptWithCompany(campaignId)
         val sample = kept.firstOrNull()?.let { input(campaign, it, candidateText(campaign)) }
         return ScoringEstimate(
-            companies = kept.size,
+            companies = minOf(kept.size, BATCH_SIZE),
+            remaining = kept.size,
             perCompany = sample?.let { scoring.estimateCostPerCompany(it) },
             budgetUsd = campaign.aiBudgetUsd,
             spentUsd = calls.costForCampaign(campaignId),
@@ -77,7 +83,8 @@ class ScoringEngine @Inject constructor(
         scoring.missingConfiguration()?.let { throw ScoringStopped(it) }
         val candidate = candidateText(campaign)
         setRun(campaignId, RunState.RUNNING, null)
-        val todo = companies.keptWithCompany(campaignId)
+        // Best pre-ranked companies first, one batch at a time: the user sorts them before paying for more.
+        val todo = companies.keptWithCompany(campaignId).take(BATCH_SIZE)
         var scored = 0
         var proposed = 0
         for (row in todo) {
@@ -87,7 +94,19 @@ class ScoringEngine @Inject constructor(
                 setRun(campaignId, RunState.FAILED, message)
                 throw ScoringStopped(message)
             }
-            val input = input(campaign, row, candidate)
+            val fresh = if (row.company.siteCheckedAt == null) {
+                try {
+                    sites.get().enrich(row.company, row.candidate, campaignId)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // No site: the company is scored on the register data alone, and rejected if that is too thin.
+                }
+                companies.get(row.candidate.siren)?.let { row.copy(company = it) } ?: row
+            } else {
+                row
+            }
+            val input = input(campaign, fresh, candidate)
             val status = scoreOne(campaign, input)
             scored++
             if (status == CandidateStatus.PROPOSED) proposed++
@@ -291,5 +310,10 @@ class ScoringEngine @Inject constructor(
                 updatedAt = clock(),
             ),
         )
+    }
+
+    companion object {
+        /** Companies scored per batch, best pre-ranked first. */
+        const val BATCH_SIZE = 100
     }
 }

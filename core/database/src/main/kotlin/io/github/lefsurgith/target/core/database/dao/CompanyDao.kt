@@ -137,7 +137,7 @@ interface CompanyDao {
     @Query(
         """
         SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND status = 'KEPT'
-        ORDER BY CASE WHEN distance_km IS NULL THEN 1 ELSE 0 END, distance_km
+        ORDER BY priority DESC, CASE WHEN distance_km IS NULL THEN 1 ELSE 0 END, distance_km
         """,
     )
     fun observeKept(campaignId: Long): Flow<List<CandidateWithCompany>>
@@ -168,9 +168,10 @@ interface CompanyDao {
         """
         SELECT c.* FROM campaign_company cc JOIN company c ON c.siren = cc.siren
         WHERE cc.campaign_id = :campaignId AND cc.status = 'KEPT' AND (c.site_checked_at IS NULL OR c.site_checked_at < :olderThan)
+        ORDER BY cc.priority DESC LIMIT :limit
         """,
     )
-    suspend fun keptNeedingSite(campaignId: Long, olderThan: Long): List<CompanyEntity>
+    suspend fun keptNeedingSite(campaignId: Long, olderThan: Long, limit: Int = Int.MAX_VALUE): List<CompanyEntity>
 
     @Query(
         """
@@ -205,8 +206,16 @@ interface CompanyDao {
     // --- Scoring and swipe ---
 
     @Transaction
-    @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND status = 'KEPT'")
+    @Query(
+        "SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND status = 'KEPT' ORDER BY priority DESC, siren",
+    )
     suspend fun keptWithCompany(campaignId: Long): List<CandidateWithCompany>
+
+    @Query("UPDATE campaign_company SET priority = :priority WHERE campaign_id = :campaignId AND siren = :siren")
+    suspend fun setPriority(campaignId: Long, siren: String, priority: Int)
+
+    @Query("SELECT COUNT(*) FROM hiring_signal WHERE siren = :siren AND observed_at >= :since")
+    suspend fun signalCount(siren: String, since: Long): Int
 
     @Upsert
     suspend fun upsertScore(score: CompanyScoreEntity)

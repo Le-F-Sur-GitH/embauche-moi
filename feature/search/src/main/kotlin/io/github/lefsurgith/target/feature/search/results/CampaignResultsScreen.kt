@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.repository.KeptCompany
+import io.github.lefsurgith.target.core.data.search.CompanySearchEngine
 import io.github.lefsurgith.target.core.data.search.RunState
 import io.github.lefsurgith.target.core.data.search.SearchPhase
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
@@ -107,8 +108,9 @@ internal fun CampaignResultsScreen(
         else -> Box(modifier.fillMaxSize()) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { RunCard(state, onStart = launch, onCancel = onCancel) }
-                if (state.run?.state == RunState.DONE && state.run.phase != SearchPhase.SCORE &&
-                    state.kept.isNotEmpty()
+                // Shown after the search and between scoring batches (not while a job runs).
+                if (state.run != null && state.run.state != RunState.RUNNING && state.kept.isNotEmpty() &&
+                    (state.run.phase == SearchPhase.DONE || state.run.phase == SearchPhase.SCORE)
                 ) {
                     item { ScoringCard(state, onLoadEstimate = onLoadEstimate, onScore = onScore) }
                 }
@@ -168,6 +170,14 @@ private fun RunCard(state: ResultsUiState, onStart: () -> Unit, onCancel: () -> 
 
                 run.state == RunState.CANCELLED -> Text("Recherche arrêtée.")
             }
+            if (run != null && run.collected >= CompanySearchEngine.MAX_CANDIDATES) {
+                Text(
+                    "Limite de ${CompanySearchEngine.MAX_CANDIDATES} entreprises atteinte : les plus grandes ont été " +
+                        "gardées. Pour une liste complète, réduisez la zone ou augmentez la taille minimale.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (run?.state == RunState.RUNNING) {
                     OutlinedButton(onClick = onCancel) { Text("Arrêter") }
@@ -194,9 +204,11 @@ private fun ScoringCard(
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Noter avec l'IA", style = MaterialTheme.typography.titleMedium)
+            val batch = estimate?.companies ?: minOf(state.kept.size, 100)
             Text(
-                "${state.kept.size} entreprises à noter, chaque note étant contre-vérifiée par un second modèle. " +
-                    "Seules celles au-dessus du seuil seront proposées au tri.",
+                "${state.kept.size} entreprises restent à noter. L'IA note d'abord les $batch plus prometteuses " +
+                    "(taille, recrutement en cours, distance), chaque note étant contre-vérifiée. Triez-les, puis " +
+                    "lancez le paquet suivant seulement si vous le souhaitez.",
             )
             if (estimate != null) {
                 Text(
@@ -206,13 +218,22 @@ private fun ScoringCard(
                         )} \$ (budget ${"%.2f".format(estimate.budgetUsd)} \$, " +
                             "déjà dépensé ${"%.2f".format(estimate.spentUsd)} \$)."
                     }
-                        ?: "Coût inconnu pour ce modèle. La notation s'arrête au budget de la campagne (${"%.2f".format(
-                            estimate.budgetUsd,
-                        )} \$).",
+                        ?: "Coût inconnu pour ce modèle : le budget de la campagne ne peut pas être contrôlé. " +
+                        "Surveillez votre consommation chez votre fournisseur d'IA.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Button(onClick = onScore) { Text("Lancer la notation") }
+            Button(onClick = onScore) {
+                Text(
+                    if (state.run?.phase ==
+                        SearchPhase.SCORE
+                    ) {
+                        "Noter les $batch suivantes"
+                    } else {
+                        "Noter les $batch meilleures"
+                    },
+                )
+            }
         }
     }
 }
