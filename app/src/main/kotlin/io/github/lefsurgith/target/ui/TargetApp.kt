@@ -43,13 +43,18 @@ import io.github.lefsurgith.target.feature.profile.navigation.profileScreen
 import io.github.lefsurgith.target.feature.search.navigation.CampaignEditorRoute
 import io.github.lefsurgith.target.feature.search.navigation.CampaignResultsRoute
 import io.github.lefsurgith.target.feature.search.navigation.CompanyDetailRoute
+import io.github.lefsurgith.target.feature.search.navigation.HomeRoute
+import io.github.lefsurgith.target.feature.search.navigation.SearchProgressRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.search.navigation.campaignEditorScreen
 import io.github.lefsurgith.target.feature.search.navigation.campaignResultsScreen
 import io.github.lefsurgith.target.feature.search.navigation.companyDetailScreen
+import io.github.lefsurgith.target.feature.search.navigation.homeScreen
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignEditor
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignResults
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCompanyDetail
+import io.github.lefsurgith.target.feature.search.navigation.navigateToSearchProgress
+import io.github.lefsurgith.target.feature.search.navigation.searchProgressScreen
 import io.github.lefsurgith.target.feature.search.navigation.searchScreen
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.settings.navigation.navigateToSettings
@@ -88,35 +93,42 @@ fun TargetApp(
     val selectedTab = currentTopLevel
         ?: TopLevelDestination.entries.firstOrNull { tab -> tab.children.any { currentDestination.isOn(it) } }
 
+    // Home and the running machine draw their own header.
+    val ownHeader = currentDestination.isOn(HomeRoute::class) || currentDestination.isOn(SearchProgressRoute::class)
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(currentDestination.titleRes(currentTopLevel)),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                },
-                navigationIcon = {
-                    if (currentTopLevel == null && navController.previousBackStackEntry != null) {
-                        IconButton(onClick = navController::navigateUp) {
+            if (!ownHeader) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            stringResource(currentDestination.titleRes(currentTopLevel)),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                    },
+                    navigationIcon = {
+                        if (currentTopLevel == null && navController.previousBackStackEntry != null) {
+                            IconButton(onClick = navController::navigateUp) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.action_back),
+                                )
+                            }
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { navController.navigateToProfile(singleTopOptions) }) {
+                            Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.action_open_profile))
+                        }
+                        IconButton(onClick = { navController.navigateToSettings(singleTopOptions) }) {
                             Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
+                                Icons.Filled.Settings,
+                                contentDescription = stringResource(R.string.action_open_settings),
                             )
                         }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { navController.navigateToProfile(singleTopOptions) }) {
-                        Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.action_open_profile))
-                    }
-                    IconButton(onClick = { navController.navigateToSettings(singleTopOptions) }) {
-                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.action_open_settings))
-                    }
-                },
-            )
+                    },
+                )
+            }
         },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
@@ -138,7 +150,7 @@ fun TargetApp(
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = SearchRoute,
+            startDestination = HomeRoute,
             modifier = Modifier.padding(padding),
         ) {
             navGraph(this, navController)
@@ -148,24 +160,24 @@ fun TargetApp(
 
 /** Every destination of the app. Separate from the shell so the shell can be tested alone. */
 fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
+    homeScreen(
+        onOpenProgress = navController::navigateToSearchProgress,
+        onOpenEditor = navController::navigateToCampaignEditor,
+        onOpenSort = { navController.navigateToTopLevel(TopLevelDestination.SWIPE) },
+        onOpenApplications = { navController.navigateToTopLevel(TopLevelDestination.OUTBOX) },
+        onOpenSearches = { navController.navigate(SearchRoute) },
+        onOpenSetup = { target -> navController.openSetup(target) },
+        onOpenProfile = { navController.navigateToProfile(singleTopOptions) },
+        onOpenSettings = { navController.navigateToSettings(singleTopOptions) },
+    )
+    searchProgressScreen(
+        onBack = navController::navigateUp,
+        onOpenSort = { navController.navigateToTopLevel(TopLevelDestination.SWIPE) },
+    )
     searchScreen(
         onOpenCampaign = navController::navigateToCampaignEditor,
         onOpenResults = navController::navigateToCampaignResults,
-        onOpenSetup = { target ->
-            when (target) {
-                io.github.lefsurgith.target.feature.search.SetupTarget.PROFILE -> navController.navigateToProfile(
-                    singleTopOptions,
-                )
-
-                io.github.lefsurgith.target.feature.search.SetupTarget.SETTINGS -> navController.navigateToSettings(
-                    singleTopOptions,
-                )
-
-                io.github.lefsurgith.target.feature.search.SetupTarget.OUTBOX -> navController.navigateToTopLevel(
-                    TopLevelDestination.OUTBOX,
-                )
-            }
-        },
+        onOpenSetup = { target -> navController.openSetup(target) },
     )
     campaignResultsScreen(onOpenCompany = navController::navigateToCompanyDetail)
     companyDetailScreen()
@@ -184,6 +196,13 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
 
 private val singleTopOptions = navOptions { launchSingleTop = true }
 
+private fun NavHostController.openSetup(target: io.github.lefsurgith.target.feature.search.SetupTarget) =
+    when (target) {
+        io.github.lefsurgith.target.feature.search.SetupTarget.PROFILE -> navigateToProfile(singleTopOptions)
+        io.github.lefsurgith.target.feature.search.SetupTarget.SETTINGS -> navigateToSettings(singleTopOptions)
+        io.github.lefsurgith.target.feature.search.SetupTarget.OUTBOX -> navigateToTopLevel(TopLevelDestination.OUTBOX)
+    }
+
 private fun NavDestination?.isOn(routeClass: kotlin.reflect.KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
 
@@ -194,6 +213,7 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     isOn(CvReviewRoute::class) -> R.string.title_cv_review
     isOn(CampaignEditorRoute::class) -> R.string.title_campaign
     isOn(CampaignResultsRoute::class) -> R.string.title_results
+    isOn(SearchRoute::class) -> R.string.title_searches
     isOn(CompanyDetailRoute::class) -> R.string.title_company
     isOn(SwipeDeckRoute::class) -> R.string.nav_swipe
     else -> R.string.app_name

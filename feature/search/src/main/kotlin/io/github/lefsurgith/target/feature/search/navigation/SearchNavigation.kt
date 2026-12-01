@@ -10,7 +10,15 @@ import io.github.lefsurgith.target.feature.search.editor.CampaignEditorEntry
 import io.github.lefsurgith.target.feature.search.results.CampaignResultsEntry
 import kotlinx.serialization.Serializable
 
-/** Campaign list (first tab). */
+/** Home: the search, the one big button, the counters (first tab). */
+@Serializable
+data object HomeRoute
+
+/** The machine at work: one search from the first company found to the last one scored. */
+@Serializable
+data class SearchProgressRoute(val campaignId: Long)
+
+/** List of every search (opened from the home screen). */
 @Serializable
 data object SearchRoute
 
@@ -34,6 +42,43 @@ fun NavController.navigateToCampaignResults(campaignId: Long) = navigate(Campaig
 fun NavController.navigateToSearch(navOptions: NavOptions? = null) = navigate(SearchRoute, navOptions)
 
 fun NavController.navigateToCampaignEditor(campaignId: Long) = navigate(CampaignEditorRoute(campaignId))
+
+fun NavController.navigateToSearchProgress(campaignId: Long) = navigate(SearchProgressRoute(campaignId)) {
+    launchSingleTop = true
+}
+
+fun NavGraphBuilder.homeScreen(
+    onOpenProgress: (Long) -> Unit,
+    onOpenEditor: (Long) -> Unit,
+    onOpenSort: () -> Unit,
+    onOpenApplications: () -> Unit,
+    onOpenSearches: () -> Unit,
+    onOpenSetup: (io.github.lefsurgith.target.feature.search.SetupTarget) -> Unit,
+    onOpenProfile: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    composable<HomeRoute> {
+        io.github.lefsurgith.target.feature.search.home.HomeEntry(
+            onOpenProgress = onOpenProgress,
+            onOpenEditor = onOpenEditor,
+            onOpenSort = onOpenSort,
+            onOpenApplications = onOpenApplications,
+            onOpenSearches = onOpenSearches,
+            onOpenSetup = onOpenSetup,
+            onOpenProfile = onOpenProfile,
+            onOpenSettings = onOpenSettings,
+        )
+    }
+}
+
+fun NavGraphBuilder.searchProgressScreen(onBack: () -> Unit, onOpenSort: () -> Unit) {
+    composable<SearchProgressRoute> {
+        io.github.lefsurgith.target.feature.search.progress.SearchProgressEntry(
+            onBack = onBack,
+            onOpenSort = onOpenSort,
+        )
+    }
+}
 
 fun NavGraphBuilder.searchScreen(
     onOpenCampaign: (Long) -> Unit,

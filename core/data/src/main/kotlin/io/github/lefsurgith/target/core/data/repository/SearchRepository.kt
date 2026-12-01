@@ -57,6 +57,54 @@ enum class ScoredOutCause(val label: String) {
     REVIEW("Refusée par la contre-vérification"),
 }
 
+/** The search seen as one single step, from the first company found to the last one scored. */
+data class PipelineProgress(
+    val running: Boolean,
+    val done: Boolean,
+    /** 0 to 1. */
+    val fraction: Float,
+    /** Companies found by the search. */
+    val found: Int,
+    /** Companies already scored. */
+    val scored: Int,
+    /** Companies waiting in the sort. */
+    val proposed: Int,
+    val error: String?,
+) {
+    companion object {
+        /** Share of the bar given to the search itself; scoring fills the rest. */
+        private const val SEARCH_SHARE = 0.3f
+
+        fun of(run: SearchRunInfo?, counts: Map<String, Int>, workRunning: Boolean): PipelineProgress {
+            val scored = SCORED_STATES.sumOf { counts[it] ?: 0 }
+            val waiting = counts["KEPT"] ?: 0
+            val searchPhases = SearchPhase.entries.filter { it != SearchPhase.DONE && it != SearchPhase.SCORE }
+            val fraction = when {
+                run == null -> 0f
+
+                run.phase == SearchPhase.SCORE || run.phase == SearchPhase.DONE -> {
+                    val total = scored + waiting
+                    SEARCH_SHARE + (1 - SEARCH_SHARE) * (if (total == 0) 1f else scored.toFloat() / total)
+                }
+
+                else -> SEARCH_SHARE * searchPhases.indexOf(run.phase).coerceAtLeast(0) / searchPhases.size
+            }
+            val done = !workRunning && run?.state == RunState.DONE && run.phase == SearchPhase.SCORE
+            return PipelineProgress(
+                running = workRunning,
+                done = done,
+                fraction = if (done) 1f else fraction.coerceIn(0f, 0.99f),
+                found = run?.collected ?: 0,
+                scored = scored,
+                proposed = counts["PROPOSED"] ?: 0,
+                error = run?.error?.takeIf { run.state == RunState.FAILED },
+            )
+        }
+
+        private val SCORED_STATES = listOf("SCORED", "PROPOSED", "SELECTED", "DISMISSED")
+    }
+}
+
 /** Search launch and results for the UI. */
 @Singleton
 class SearchRepository @Inject constructor(
@@ -122,16 +170,37 @@ class SearchRepository @Inject constructor(
             counts.toList().sortedByDescending { it.second }.toMap()
         }
 
-    /** Starts a new search for a ready campaign (a running one is replaced). */
+    /**
+     * One single step for the user: searches the companies of a ready campaign, then scores every
+     * kept one, in the background. A running search of the same campaign is replaced.
+     */
     suspend fun start(campaignId: Long) {
         engine.prepare(campaignId)
-        val request = OneTimeWorkRequestBuilder<CompanySearchWorker>()
-            .setInputData(workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId))
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val input = workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId)
+        val search = OneTimeWorkRequestBuilder<CompanySearchWorker>()
+            .setInputData(input)
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        val scoring = OneTimeWorkRequestBuilder<io.github.lefsurgith.target.core.data.work.ScoringWorker>()
+            .setInputData(input)
+            .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniqueWork(CompanySearchWorker.uniqueName(campaignId), ExistingWorkPolicy.REPLACE, request)
+            .beginUniqueWork(CompanySearchWorker.uniqueName(campaignId), ExistingWorkPolicy.REPLACE, search)
+            .then(scoring)
+            .enqueue()
+    }
+
+    /** Progress of the whole search (collect, filter, sites, scoring) as one bar. */
+    fun pipeline(campaignId: Long): Flow<PipelineProgress> = kotlinx.coroutines.flow.combine(
+        run(campaignId),
+        companies.observeStatusCounts(campaignId),
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(CompanySearchWorker.uniqueName(campaignId)),
+    ) { run, counts, works ->
+        PipelineProgress.of(run, counts.associate { it.status to it.count }, works.any { !it.state.isFinished })
     }
 
     suspend fun cancel(campaignId: Long) {

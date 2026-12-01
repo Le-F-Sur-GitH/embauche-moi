@@ -41,8 +41,7 @@ class CompanySearchWorker @AssistedInject constructor(
                 setProgress(progress.toData())
                 runCatching { setForeground(foregroundInfo(campaign.name, progress)) }
             }
-            val run = companies.getRun(campaignId)
-            if (run?.state == RunState.DONE.name) notifier.finished(campaignId, campaign.name, run.kept, run.collected)
+            // No notification here: scoring follows right away and announces the end of the whole search.
             Result.success()
         } catch (e: RetryableSearchException) {
             if (runAttemptCount < MAX_ATTEMPTS) {

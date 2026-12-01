@@ -30,6 +30,8 @@ data class ReasonCount(val reasons: String, val count: Int)
 
 data class CampaignCount(val campaignId: Long, val count: Int)
 
+data class StatusCount(val status: String, val count: Int)
+
 data class GroupRow(val siren: String, val legalName: String, val groupSirens: String)
 
 data class DismissRow(val naf: String?, val reason: String)
@@ -292,6 +294,9 @@ interface CompanyDao {
         "SELECT campaign_id AS campaignId, COUNT(*) AS count FROM campaign_company WHERE status = 'PROPOSED' GROUP BY campaign_id",
     )
     fun observeProposedCounts(): Flow<List<CampaignCount>>
+
+    @Query("SELECT status, COUNT(*) AS count FROM campaign_company WHERE campaign_id = :campaignId GROUP BY status")
+    fun observeStatusCounts(campaignId: Long): Flow<List<StatusCount>>
 
     @Query(
         """

@@ -77,8 +77,8 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
             campaignId,
             NotificationCompat.Builder(context, CHANNEL_RESULT)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("$count entreprises prêtes à swiper")
-                .setContentText("$campaignName : notation terminée.")
+                .setContentTitle("C'est prêt, grand fou !")
+                .setContentText("$count entreprises t'attendent dans le tri.")
                 .setAutoCancel(true)
                 .build(),
         )

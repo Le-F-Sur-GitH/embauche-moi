@@ -89,7 +89,7 @@ class ScoringEngine @Inject constructor(
         val candidate = candidateText(campaign)
         companies.requeueFailedScores(campaignId)
         setRun(campaignId, RunState.RUNNING, null)
-        // Best pre-ranked companies first, one batch at a time: the user sorts them before paying for more.
+        // Best pre-ranked companies first, so the sort fills up with the most promising ones early.
         val todo = companies.keptWithCompany(campaignId).take(BATCH_SIZE)
         val lock = kotlinx.coroutines.sync.Mutex()
         val spentAtStart = calls.costForCampaign(campaignId)
@@ -369,8 +369,8 @@ class ScoringEngine @Inject constructor(
     }
 
     companion object {
-        /** Companies scored per batch, best pre-ranked first. */
-        const val BATCH_SIZE = 300
+        /** Companies scored per run, best pre-ranked first: all of them, the search is one single step. */
+        const val BATCH_SIZE = Int.MAX_VALUE
 
         /** Companies scored at the same time. The budget is checked before each one starts. */
         const val PARALLEL_COMPANIES = 8

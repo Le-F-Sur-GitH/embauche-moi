@@ -2,21 +2,58 @@ package io.github.lefsurgith.target.core.designsystem.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import io.github.lefsurgith.target.core.designsystem.R
 
-// System font (Roboto / One UI) keeps the APK small and respects user font scaling.
-private val Default = Typography()
+/** Display face: expressive grotesque for titles and big numbers. */
+val Bricolage = FontFamily(
+    Font(R.font.bricolage_semibold, FontWeight.SemiBold),
+    Font(R.font.bricolage_bold, FontWeight.Bold),
+    Font(R.font.bricolage_extrabold, FontWeight.ExtraBold),
+)
+
+/** Text face: Inter for everything people read. */
+val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+)
+
+private fun display(size: Int, line: Int, weight: FontWeight = FontWeight.ExtraBold, tracking: Double = -0.03) =
+    TextStyle(
+        fontFamily = Bricolage,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+        letterSpacing = (size * tracking).sp,
+    )
+
+private fun text(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, tracking: Double = 0.0) = TextStyle(
+    fontFamily = Inter,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.sp,
+)
 
 internal val TargetTypography = Typography(
-    displaySmall = Default.displaySmall.copy(fontWeight = FontWeight.Bold),
-    headlineLarge = Default.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-    headlineMedium = Default.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.25).sp),
-    headlineSmall = Default.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-    titleLarge = Default.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-    titleMedium = Default.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-    titleSmall = Default.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.15.sp),
-    bodyMedium = Default.bodyMedium.copy(lineHeight = 21.sp),
-    labelLarge = Default.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    displayLarge = display(52, 54),
+    displayMedium = display(44, 46),
+    displaySmall = display(36, 40),
+    headlineLarge = display(32, 36),
+    headlineMedium = display(28, 32, FontWeight.Bold),
+    headlineSmall = display(24, 28, FontWeight.Bold),
+    titleLarge = display(20, 26, FontWeight.Bold, -0.02),
+    titleMedium = text(16, 22, FontWeight.SemiBold),
+    titleSmall = text(14, 20, FontWeight.SemiBold),
+    bodyLarge = text(16, 24),
+    bodyMedium = text(14, 21),
+    bodySmall = text(12, 17),
+    labelLarge = text(14, 20, FontWeight.SemiBold),
+    labelMedium = text(12, 16, FontWeight.SemiBold),
+    labelSmall = text(11, 14, FontWeight.Medium, 0.2),
 )

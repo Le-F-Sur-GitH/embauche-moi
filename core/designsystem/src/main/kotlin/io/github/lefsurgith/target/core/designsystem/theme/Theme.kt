@@ -1,134 +1,98 @@
 package io.github.lefsurgith.target.core.designsystem.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-internal val LightColors = lightColorScheme(
-    primary = Indigo40,
-    onPrimary = White,
-    primaryContainer = Indigo90,
-    onPrimaryContainer = Indigo10,
-    inversePrimary = Indigo80,
-    secondary = Teal40,
-    onSecondary = White,
-    secondaryContainer = Teal90,
-    onSecondaryContainer = Teal10,
-    tertiary = Orange40,
-    onTertiary = White,
-    tertiaryContainer = Orange90,
-    onTertiaryContainer = Orange10,
-    error = Red40,
-    onError = White,
-    errorContainer = Red90,
-    onErrorContainer = Red10,
-    background = Bg,
+internal val BrandColors = darkColorScheme(
+    primary = Blue,
+    onPrimary = Color.White,
+    primaryContainer = NavySelected,
+    onPrimaryContainer = Color(0xFFD6E4FF),
+    inversePrimary = BlueDeep,
+    secondary = Mint,
+    onSecondary = MintDeep,
+    secondaryContainer = MintDeep,
+    onSecondaryContainer = MintInk,
+    tertiary = Sun,
+    onTertiary = OnSun,
+    tertiaryContainer = Color(0xFF3A3108),
+    onTertiaryContainer = Color(0xFFFFE9A3),
+    error = Coral,
+    onError = Color(0xFF2A0A06),
+    errorContainer = CoralDeep,
+    onErrorContainer = Color(0xFFFFD9D3),
+    background = Navy,
     onBackground = Ink,
-    surface = Bg,
+    surface = Navy,
     onSurface = Ink,
-    surfaceVariant = VariantLight,
-    onSurfaceVariant = InkVariant,
-    surfaceTint = Indigo40,
-    // Cards (surfaceContainerHighest) are white on the tinted background.
-    surfaceContainerLowest = White,
-    surfaceContainerLow = Low,
-    surfaceContainer = Container,
-    surfaceContainerHigh = High,
-    surfaceContainerHighest = White,
-    surfaceBright = White,
-    outline = Line,
-    outlineVariant = LineSoft,
+    surfaceVariant = NavyRaised,
+    onSurfaceVariant = InkMuted,
+    surfaceTint = Blue,
+    surfaceContainerLowest = Night,
+    surfaceContainerLow = Color(0xFF0B1227),
+    surfaceContainer = NavyCard,
+    surfaceContainerHigh = NavyRaised,
+    surfaceContainerHighest = NavyCard,
+    surfaceBright = NavyRaised,
+    outline = Color(0xFF45527A),
+    outlineVariant = NavyLine,
+    scrim = Color.Black,
 )
 
-internal val DarkColors = darkColorScheme(
-    primary = Indigo80,
-    onPrimary = Indigo10,
-    primaryContainer = Indigo30,
-    onPrimaryContainer = Indigo90,
-    inversePrimary = Indigo40,
-    secondary = Teal80,
-    onSecondary = Teal10,
-    secondaryContainer = Teal30,
-    onSecondaryContainer = Teal90,
-    tertiary = Orange80,
-    onTertiary = Orange10,
-    tertiaryContainer = Orange30,
-    onTertiaryContainer = Orange90,
-    error = Red80,
-    onError = Red10,
-    errorContainer = Red30,
-    onErrorContainer = Red90,
-    background = DarkBg,
-    onBackground = DarkInk,
-    surface = DarkBg,
-    onSurface = DarkInk,
-    surfaceVariant = DarkHigh,
-    onSurfaceVariant = DarkInkVariant,
-    surfaceTint = Indigo80,
-    surfaceContainerLowest = DarkLowest,
-    surfaceContainerLow = DarkLow,
-    surfaceContainer = DarkContainer,
-    surfaceContainerHigh = DarkHigh,
-    surfaceContainerHighest = DarkCard,
-    surfaceBright = DarkHigh,
-    outline = DarkLine,
-    outlineVariant = DarkLineSoft,
-)
-
-/** Colors Material does not name: the two swipe decisions. */
+/** Colors Material does not name: the two sort decisions and the brand gradients. */
 @Immutable
-data class TargetExtraColors(val keep: Color, val onKeep: Color, val keepContainer: Color, val discard: Color)
+data class TargetExtraColors(
+    val keep: Color,
+    val onKeep: Color,
+    val keepContainer: Color,
+    val discard: Color,
+    val sun: Color,
+    val onSun: Color,
+    val action: Brush,
+    val glow: Brush,
+)
 
-private val LightExtra = TargetExtraColors(keep = Green40, onKeep = White, keepContainer = Green90, discard = Red40)
-private val DarkExtra = TargetExtraColors(keep = Green80, onKeep = Green20, keepContainer = Green20, discard = Red80)
+private val BrandExtra = TargetExtraColors(
+    keep = Mint,
+    onKeep = MintDeep,
+    keepContainer = MintDeep,
+    discard = Coral,
+    sun = Sun,
+    onSun = OnSun,
+    action = Brush.linearGradient(listOf(Color(0xFF2557E8), Blue, Color(0xFF3A86FF))),
+    glow = Brush.radialGradient(listOf(Color(0xFF16306E), Navy)),
+)
 
-val LocalTargetColors = staticCompositionLocalOf { LightExtra }
+val LocalTargetColors = staticCompositionLocalOf { BrandExtra }
 
 internal val TargetShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
 )
 
 /**
- * Target theme: its own palette in light and dark. Material You wallpaper colors stay available
- * ([dynamicColor]) but are off by default so the app keeps a consistent identity.
+ * Embauche-moi theme: one dark navy look with electric blue and sun yellow, whatever the system
+ * setting, so the brand stays recognisable. [darkTheme] and [dynamicColor] are kept for callers
+ * and tests but no longer change the palette.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun TargetTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    val colorScheme: ColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColors
-
-        else -> LightColors
-    }
-    CompositionLocalProvider(LocalTargetColors provides if (darkTheme) DarkExtra else LightExtra) {
+fun TargetTheme(darkTheme: Boolean = true, dynamicColor: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTargetColors provides BrandExtra) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = BrandColors,
             typography = TargetTypography,
             shapes = TargetShapes,
             content = content,

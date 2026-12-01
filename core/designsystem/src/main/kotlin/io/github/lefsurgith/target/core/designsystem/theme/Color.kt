@@ -2,62 +2,37 @@ package io.github.lefsurgith.target.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Target palette: confident indigo, teal for progress, orange "target" accent.
-// Cards are white on a softly tinted background in light mode, lifted tones in dark mode.
+// Embauche-moi palette: midnight navy grounds, electric blue for actions, sun yellow for character,
+// mint for good news. The app has one look, always dark.
 
-internal val Indigo10 = Color(0xFF1B1660)
-internal val Indigo20 = Color(0xFF2A2290)
-internal val Indigo30 = Color(0xFF3730A3)
-internal val Indigo40 = Color(0xFF4F46E5)
-internal val Indigo80 = Color(0xFFB4BBFF)
-internal val Indigo90 = Color(0xFFE2E5FF)
+/** Electric blue: primary actions. */
+val Blue = Color(0xFF2F6BFF)
+val BlueDeep = Color(0xFF1F5BFF)
+val BlueSky = Color(0xFF4FB4FF)
+val BlueLight = Color(0xFF7FB2FF)
 
-internal val Teal10 = Color(0xFF032E2A)
-internal val Teal20 = Color(0xFF064E47)
-internal val Teal30 = Color(0xFF0F5F58)
-internal val Teal40 = Color(0xFF0F766E)
-internal val Teal80 = Color(0xFF6EE7D7)
-internal val Teal90 = Color(0xFFCCF7EF)
+/** Sun yellow: highlights, stickers, the brand tag. */
+val Sun = Color(0xFFFFD23F)
+val OnSun = Color(0xFF0B1A45)
 
-internal val Orange10 = Color(0xFF431407)
-internal val Orange20 = Color(0xFF6C2109)
-internal val Orange30 = Color(0xFF9A3412)
-internal val Orange40 = Color(0xFFE0571F)
-internal val Orange80 = Color(0xFFFFB78F)
-internal val Orange90 = Color(0xFFFFE6D6)
+/** Mint: replies, success. */
+val Mint = Color(0xFF4FE3B5)
+val MintDeep = Color(0xFF0F3B33)
+val MintInk = Color(0xFFCFFBEA)
 
-internal val Red10 = Color(0xFF450A0A)
-internal val Red20 = Color(0xFF7F1D1D)
-internal val Red30 = Color(0xFF991B1B)
-internal val Red40 = Color(0xFFD92D20)
-internal val Red80 = Color(0xFFFCA5A5)
-internal val Red90 = Color(0xFFFEE4E2)
+/** Coral red: errors and destructive actions. */
+val Coral = Color(0xFFFF7A6B)
+val CoralDeep = Color(0xFF4A1A1A)
 
-internal val Green40 = Color(0xFF15803D)
-internal val Green80 = Color(0xFF6EE79A)
-internal val Green90 = Color(0xFFDCFCE7)
-internal val Green20 = Color(0xFF14532D)
+/** Navy grounds, darkest to lightest. */
+val Night = Color(0xFF050814)
+val Navy = Color(0xFF070C1F)
+val NavyCard = Color(0xFF0F1730)
+val NavyRaised = Color(0xFF16203F)
+val NavyLine = Color(0xFF223060)
+val NavySelected = Color(0xFF16306E)
 
-// Light neutrals (slightly cool).
-internal val Bg = Color(0xFFF4F4F8)
-internal val White = Color(0xFFFFFFFF)
-internal val Low = Color(0xFFF9F9FC)
-internal val Container = Color(0xFFECECF3)
-internal val High = Color(0xFFE6E6EE)
-internal val Ink = Color(0xFF17171C)
-internal val InkVariant = Color(0xFF55555F)
-internal val Line = Color(0xFFA0A0AB)
-internal val LineSoft = Color(0xFFE2E2EA)
-internal val VariantLight = Color(0xFFE6E6EE)
-
-// Dark neutrals.
-internal val DarkBg = Color(0xFF111116)
-internal val DarkLowest = Color(0xFF0B0B0F)
-internal val DarkLow = Color(0xFF17171D)
-internal val DarkContainer = Color(0xFF1C1C23)
-internal val DarkHigh = Color(0xFF24242D)
-internal val DarkCard = Color(0xFF1E1E26)
-internal val DarkInk = Color(0xFFE7E7EC)
-internal val DarkInkVariant = Color(0xFFA6A6B0)
-internal val DarkLine = Color(0xFF6E6E79)
-internal val DarkLineSoft = Color(0xFF2E2E38)
+/** Text. */
+val Ink = Color(0xFFF3F6FF)
+val InkMuted = Color(0xFF9AA6C8)
+val InkSoft = Color(0xFFC9D3EE)

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Target</string>
+    <string name="app_name">Embauche-moi</string>
 
-    <string name="nav_search">Campagnes</string>
+    <string name="nav_home">Accueil</string>
+    <string name="title_searches">Mes recherches</string>
     <string name="nav_swipe">Tri</string>
     <string name="nav_letters">Lettres</string>
     <string name="nav_outbox">Envoi</string>

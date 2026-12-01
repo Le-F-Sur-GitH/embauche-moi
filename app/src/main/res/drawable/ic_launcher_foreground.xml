@@ -1,20 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Concentric target. Adaptive icon safe zone: 66dp circle centered in 108dp. -->
+<!-- "Le M qui monte": one stroke, an M whose last leg is an up-right arrow. Inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M27,54a27,27 0,1 0,54 0a27,27 0,1 0,-54 0z" />
-    <path
-        android:fillColor="#FF4F46E5"
-        android:pathData="M33.5,54a20.5,20.5 0,1 0,41 0a20.5,20.5 0,1 0,-41 0z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M40.5,54a13.5,13.5 0,1 0,27 0a13.5,13.5 0,1 0,-27 0z" />
-    <path
-        android:fillColor="#FFF97316"
-        android:pathData="M46.5,54a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0z" />
+        android:pathData="M32.25,71.4V36.6L54,58.35L75.75,36.6M59.8,36.6H75.75V52.55"
+        android:strokeWidth="9.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

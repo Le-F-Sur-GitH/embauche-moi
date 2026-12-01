@@ -19,7 +19,7 @@ import io.github.lefsurgith.target.core.designsystem.theme.TargetTheme
 import io.github.lefsurgith.target.feature.letters.navigation.LettersRoute
 import io.github.lefsurgith.target.feature.outbox.navigation.OutboxRoute
 import io.github.lefsurgith.target.feature.profile.navigation.ProfileRoute
-import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
+import io.github.lefsurgith.target.feature.search.navigation.HomeRoute
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute
 import io.github.lefsurgith.target.feature.tracking.navigation.TrackingRoute
@@ -49,7 +49,7 @@ class TargetAppTest {
             TargetTheme(dynamicColor = false) {
                 // Profile and settings need Hilt and the encrypted database: stubbed to test the shell.
                 TargetApp(navGraph = {
-                    composable<SearchRoute> { Text(SEARCH_STUB) }
+                    composable<HomeRoute> { Text(SEARCH_STUB) }
                     composable<SwipeRoute> { Text("swipe-destination") }
                     composable<LettersRoute> { Text(LETTERS_STUB) }
                     composable<OutboxRoute> { Text("outbox-destination") }
@@ -62,9 +62,9 @@ class TargetAppTest {
     }
 
     @Test
-    fun startsOnSearch() {
+    fun startsOnHome() {
         compose.onNodeWithText(SEARCH_STUB).assertIsDisplayed()
-        navItem(R.string.nav_search).assertIsSelected()
+        navItem(R.string.nav_home).assertIsSelected()
     }
 
     @Test
@@ -77,16 +77,19 @@ class TargetAppTest {
 
     @Test
     fun settingsActionOpensSettingsWithBackButton() {
+        // Home draws its own header: the shared top bar and its actions show on the other tabs.
+        navItem(R.string.nav_letters).performClick()
         compose.onNodeWithContentDescription(str(R.string.action_open_settings)).performClick()
 
         compose.onNodeWithText(SETTINGS_STUB).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.title_settings)).assertIsDisplayed()
         compose.onNodeWithContentDescription(str(R.string.action_back)).performClick()
-        compose.onNodeWithText(SEARCH_STUB).assertIsDisplayed()
+        compose.onNodeWithText(LETTERS_STUB).assertIsDisplayed()
     }
 
     @Test
     fun profileActionOpensProfile() {
+        navItem(R.string.nav_letters).performClick()
         compose.onNodeWithContentDescription(str(R.string.action_open_profile)).performClick()
         compose.onNodeWithText(PROFILE_STUB).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.title_profile)).assertIsDisplayed()

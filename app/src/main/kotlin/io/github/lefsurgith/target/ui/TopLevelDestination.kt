@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.lefsurgith.target.R
@@ -15,6 +15,8 @@ import io.github.lefsurgith.target.feature.outbox.navigation.OutboxRoute
 import io.github.lefsurgith.target.feature.search.navigation.CampaignEditorRoute
 import io.github.lefsurgith.target.feature.search.navigation.CampaignResultsRoute
 import io.github.lefsurgith.target.feature.search.navigation.CompanyDetailRoute
+import io.github.lefsurgith.target.feature.search.navigation.HomeRoute
+import io.github.lefsurgith.target.feature.search.navigation.SearchProgressRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.SwipeDeckRoute
 import io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute
@@ -31,12 +33,18 @@ enum class TopLevelDestination(
     /** Screens opened from this tab: the tab stays highlighted on them. */
     val children: List<KClass<*>> = emptyList(),
 ) {
-    SEARCH(
-        SearchRoute,
-        SearchRoute::class,
-        Icons.Filled.Search,
-        R.string.nav_search,
-        listOf(CampaignEditorRoute::class, CampaignResultsRoute::class, CompanyDetailRoute::class),
+    HOME(
+        HomeRoute,
+        HomeRoute::class,
+        Icons.Filled.Home,
+        R.string.nav_home,
+        listOf(
+            SearchRoute::class,
+            SearchProgressRoute::class,
+            CampaignEditorRoute::class,
+            CampaignResultsRoute::class,
+            CompanyDetailRoute::class,
+        ),
     ),
     SWIPE(SwipeRoute, SwipeRoute::class, Icons.Filled.ThumbUp, R.string.nav_swipe, listOf(SwipeDeckRoute::class)),
     LETTERS(LettersRoute, LettersRoute::class, Icons.Filled.Edit, R.string.nav_letters),
