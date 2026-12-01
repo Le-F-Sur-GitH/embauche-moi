@@ -104,7 +104,7 @@ class ScoringEngine @Inject constructor(
             val perCompany = if (scored == 0) 0.0 else (spent - spentAtStart) / scored
             if (spent + inFlight * perCompany >= campaign.aiBudgetUsd) {
                 val message = "Budget IA de la campagne atteint (${"%.2f".format(campaign.aiBudgetUsd)} \$). " +
-                    "Augmentez-le dans la campagne pour noter les ${todo.size - scored} entreprises restantes."
+                    "Augmente-le dans ta recherche pour noter les ${todo.size - scored} entreprises restantes."
                 setRun(campaignId, RunState.FAILED, message)
                 throw ScoringStopped(message)
             }
@@ -298,12 +298,16 @@ class ScoringEngine @Inject constructor(
     private suspend fun candidateText(campaign: Campaign): String {
         val doc =
             campaign.cvId?.let { cvs.getDocument(it) } ?: cvs.observeDocuments().first().firstOrNull { it.isDefault }
-        if (doc?.parseState != CvParseState.VALIDATED) throw ScoringStopped("Validez un CV dans Profil avant de noter.")
+        if (doc?.parseState !=
+            CvParseState.VALIDATED
+        ) {
+            throw ScoringStopped("Valide un CV dans ton profil avant de lancer la machine.")
+        }
         val parsed =
             cvs.getParsed(doc.id)?.json?.let {
                 Json { ignoreUnknownKeys = true }.decodeFromString(CvParsed.serializer(), it)
             }
-                ?: throw ScoringStopped("Validez un CV dans Profil avant de noter.")
+                ?: throw ScoringStopped("Valide un CV dans ton profil avant de lancer la machine.")
         val criteria = campaign.criteria
         val strengths = profiles.get()?.strengths.orEmpty()
         return buildString {

@@ -98,7 +98,7 @@ internal fun CvReviewScreen(
         state.draft == null -> EmptyState(
             icon = Icons.Filled.Warning,
             title = "Pas encore analysé",
-            message = "Lancez l'analyse par l'IA pour extraire vos compétences et expériences.",
+            message = "Lance l'analyse par l'IA pour extraire tes compétences et expériences.",
             actionLabel = if (state.busy) null else "Analyser",
             onAction = onReanalyze,
             modifier = modifier,
@@ -131,7 +131,7 @@ private fun ReviewContent(
                 if (validated) {
                     "Validé. Les lettres n'utiliseront que ces informations."
                 } else {
-                    "Vérifiez chaque ligne, corrigez ou supprimez ce qui est faux. Seules les informations validées " +
+                    "Vérifie chaque ligne, corrige ou supprime ce qui est faux. Seules les informations validées " +
                         "serviront aux lettres."
                 },
                 style = MaterialTheme.typography.bodyLarge,
@@ -143,7 +143,7 @@ private fun ReviewContent(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            "À vérifier en priorité : introuvable tel quel dans votre CV",
+                            "À vérifier en priorité : introuvable tel quel dans ton CV",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                         )

@@ -47,7 +47,7 @@ internal fun CompanyDetailScreen(state: CompanyDetailUiState, modifier: Modifier
         detail == null -> EmptyState(
             icon = Icons.Filled.Warning,
             title = "Entreprise introuvable",
-            message = "Relancez la recherche de la campagne.",
+            message = "Relance la recherche.",
             modifier = modifier,
         )
 

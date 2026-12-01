@@ -185,7 +185,7 @@ internal fun SwipeDeckEntry(
             title = { Text("Même groupe") },
             text = {
                 Text(
-                    "Vous avez déjà retenu ${conflict.otherLegalName}, du même groupe. " +
+                    "Tu as déjà retenu ${conflict.otherLegalName}, du même groupe. " +
                         "Deux candidatures dans un même " +
                         "groupe peuvent arriver au même service RH.",
                 )

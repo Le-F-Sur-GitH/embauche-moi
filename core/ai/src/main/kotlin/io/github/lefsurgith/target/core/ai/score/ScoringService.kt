@@ -96,9 +96,9 @@ class ScoringService @Inject constructor(
     /** Both tasks must have a model: the cross-check is not optional. */
     suspend fun missingConfiguration(): String? {
         val scoring =
-            settings.assignment(LlmTask.SCORING) ?: return "Choisissez un modèle pour « ${LlmTask.SCORING.label} »."
+            settings.assignment(LlmTask.SCORING) ?: return "Choisis un modèle pour « ${LlmTask.SCORING.label} »."
         settings.assignment(LlmTask.SCORING_REVIEW)
-            ?: return "Choisissez un modèle pour « ${LlmTask.SCORING_REVIEW.label} »."
+            ?: return "Choisis un modèle pour « ${LlmTask.SCORING_REVIEW.label} »."
         return try {
             providers.create(scoring.provider)
             null

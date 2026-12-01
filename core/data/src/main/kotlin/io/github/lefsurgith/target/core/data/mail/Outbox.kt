@@ -105,7 +105,7 @@ class Outbox @Inject constructor(
             bestSendable(siren) ?: return "Aucune adresse utilisable : créez le dossier et postulez par le site."
         val account =
             pickAccount()
-                ?: return "Aucune boîte mail active avec du quota disponible. Ajoutez une boîte dans Paramètres."
+                ?: return "Aucune boîte mail active avec du quota disponible. Ajoute une boîte dans Candidatures."
         val now = Instant.ofEpochMilli(clock())
         val slot = slotFor(account.first, now)
         val inserted = mail.insertApplication(

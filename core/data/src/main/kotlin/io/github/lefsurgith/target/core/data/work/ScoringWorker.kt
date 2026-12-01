@@ -54,7 +54,7 @@ class ScoringWorker @AssistedInject constructor(
                 notifier.failed(
                     campaignId,
                     campaign.name,
-                    e.message ?: "Service d'IA indisponible. Relancez plus tard.",
+                    e.message ?: "Service d'IA indisponible. Relance plus tard.",
                 )
                 Result.failure()
             }

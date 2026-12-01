@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/images/icone.png" width="96" alt="Icône de Target">
+  <img src="docs/images/icone.png" width="96" alt="Icône d'Embauche-moi">
 </p>
 
-<h1 align="center">Target</h1>
+<h1 align="center">Embauche-moi</h1>
 
 <p align="center">
-  <strong>Des candidatures spontanées ciblées, préparées par l'IA, envoyées seulement quand vous le décidez.</strong>
+  <strong>Grand fou.</strong><br>Des candidatures spontanées en nombre : un bouton pour chercher, un geste pour postuler, l'IA écrit les lettres, tu relis avant l'envoi.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><img src="https://img.shields.io/github/v/release/Le-F-Sur-GitH/target?label=version&color=4F46E5" alt="Version"></a>
+  <a href="https://github.com/Le-F-Sur-GitH/target/releases/latest"><img src="https://img.shields.io/github/v/release/Le-F-Sur-GitH/target?label=version&color=2F6BFF" alt="Version"></a>
   <a href="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml"><img src="https://github.com/Le-F-Sur-GitH/target/actions/workflows/ci.yml/badge.svg" alt="Vérifications automatiques"></a>
   <img src="https://img.shields.io/badge/Android-10%2B-0F766E" alt="Android 10 ou plus">
   <img src="https://img.shields.io/badge/donn%C3%A9es-100%25%20sur%20le%20t%C3%A9l%C3%A9phone-E0571F" alt="Données 100 % sur le téléphone">
@@ -23,12 +23,6 @@
   <a href="#configurer-sa-boîte-mail">Configurer sa boîte mail</a>
 </p>
 
-<p align="center">
-  <img src="docs/images/accueil.png" width="200" alt="Écran d'accueil">
-  <img src="docs/images/tri.png" width="200" alt="Tri des entreprises">
-  <img src="docs/images/tri-geste.png" width="200" alt="Geste de tri">
-  <img src="docs/images/suivi.png" width="200" alt="Suivi des réponses">
-</p>
 
 Target est une application Android qui trouve les entreprises qui correspondent à votre profil, vous
 les présente à trier d'un geste, rédige pour chacune une lettre de motivation fondée sur des
@@ -52,12 +46,13 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 - Note de pertinence par l'IA, chaque argument cité avec sa source, puis contre-vérifiée par un
   second modèle. Signaux de recrutement France Travail, La Bonne Boîte et La bonne alternance.
 
-- Pré-classement gratuit des entreprises (taille, recrutement en cours, distance) puis notation
-  par paquets de 100, les plus prometteuses d'abord : vous ne payez que ce qui vous sert.
+- Un seul bouton « C'est parti » : recherche, lecture des sites, logos et notation de toutes les
+  entreprises s'enchaînent en arrière-plan, pendant qu'une usine à gaz animée tourne à l'écran.
 
-### Trier d'un geste
-- Les entreprises retenues s'affichent en cartes : à droite pour garder, à gauche pour écarter,
-  vers le haut pour le détail.
+### Trier en un geste
+- Les entreprises notées arrivent dans une liste déjà cochée, de la meilleure note à la moins
+  bonne. Tu décoches celles qui ne te plaisent pas, puis « Postuler aux N » : toutes les lettres
+  sont rédigées en arrière-plan. Le tri carte par carte reste disponible.
 
 ### Des lettres sans invention
 - Lettre et mail d'accompagnement rédigés à partir de votre CV et du site de l'entreprise, en
@@ -86,33 +81,13 @@ inventée, aucun mail ne part sans votre accord, lettre par lettre.
 - Reconnaissance des appels d'une entreprise contactée (option), sans jamais bloquer un appel.
 - Tableau de bord, statistiques par ton de lettre et par secteur, export XLSX / CSV, widget.
 
-## En images
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/accueil.png" width="220" alt="Accueil"><br><sub>Accueil : liste « Pour bien démarrer » et campagnes</sub></td>
-    <td align="center"><img src="docs/images/tri.png" width="220" alt="Tri"><br><sub>Tri : logo, note et raisons sourcées</sub></td>
-    <td align="center"><img src="docs/images/tri-geste.png" width="220" alt="Geste"><br><sub>Un geste vers la droite pour garder</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/lettres.png" width="220" alt="Lettres"><br><sub>Lettres et dossiers de candidature</sub></td>
-    <td align="center"><img src="docs/images/envoi.png" width="220" alt="Envoi"><br><sub>Validation lettre par lettre avant l'envoi</sub></td>
-    <td align="center"><img src="docs/images/suivi.png" width="220" alt="Suivi"><br><sub>Réponses, entretiens et tableau de bord</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/tri-sombre.png" width="220" alt="Mode sombre"><br><sub>Mode sombre</sub></td>
-    <td colspan="2"><sub>Les entreprises, personnes et adresses visibles sur ces images sont inventées.</sub></td>
-  </tr>
-</table>
-
----
 
 ## Installer
 
-1. Téléchargez `Target-x.y.z.apk` depuis la page
+1. Téléchargez `EmbaucheMoi-x.y.z.apk` depuis la page
    [Releases](https://github.com/Le-F-Sur-GitH/target/releases/latest).
 2. Ouvrez le fichier sur votre téléphone et autorisez l'installation si Android le demande.
-3. Au premier lancement, la carte « Pour bien démarrer » vous guide : profil et CV, clé IA, boîte
+3. Au premier lancement, l'accueil liste ce qui manque encore : profil et CV, clé IA, boîte
    mail.
 
 Android 10 ou plus récent.

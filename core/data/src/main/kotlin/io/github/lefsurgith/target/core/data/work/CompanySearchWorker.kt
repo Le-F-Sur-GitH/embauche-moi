@@ -47,7 +47,7 @@ class CompanySearchWorker @AssistedInject constructor(
             if (runAttemptCount < MAX_ATTEMPTS) {
                 Result.retry()
             } else {
-                engine.fail(campaignId, "Sources de données injoignables. Relancez la recherche plus tard.")
+                engine.fail(campaignId, "Sources de données injoignables. Relance la recherche plus tard.")
                 notifier.failed(campaignId, campaign.name, "sources de données injoignables")
                 Result.failure()
             }

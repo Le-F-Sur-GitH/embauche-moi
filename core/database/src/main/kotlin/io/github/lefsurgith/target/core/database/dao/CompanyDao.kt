@@ -412,6 +412,10 @@ interface CompanyDao {
     )
     suspend fun companiesNeedingLogo(limit: Int): List<CompanyEntity>
 
+    /** Every company not looked up yet, with or without a validated site: Wikidata needs only the SIREN. */
+    @Query("SELECT * FROM company WHERE logo_checked_at IS NULL LIMIT :limit")
+    suspend fun companiesWithoutLogoCheck(limit: Int): List<CompanyEntity>
+
     @Query("UPDATE company SET logo_checked_at = :at WHERE siren = :siren")
     suspend fun setLogoChecked(siren: String, at: Long)
 }

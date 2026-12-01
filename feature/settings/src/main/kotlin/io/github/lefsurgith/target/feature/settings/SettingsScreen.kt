@@ -78,7 +78,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
             item { Heading("Fournisseurs d'IA") }
             item {
                 Text(
-                    "Vos clés sont chiffrées sur ce téléphone et envoyées uniquement au fournisseur concerné. " +
+                    "Tes clés sont chiffrées sur ce téléphone et envoyées uniquement au fournisseur concerné. " +
                         "Une clé n'est enregistrée qu'après un test de connexion réussi.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -134,7 +134,7 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
             item { Heading("Modèle par tâche") }
             if (state.configuredProviders.isEmpty()) {
                 item {
-                    Text("Configurez d'abord au moins un fournisseur.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Configure d'abord au moins un fournisseur.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (state.reviewerSameAsScorer) {
@@ -380,7 +380,7 @@ private fun ModelPicker(
                 Text(
                     when {
                         loading -> "Chargement des modèles…"
-                        suggestions.isEmpty() -> "Saisissez l'identifiant exact du modèle."
+                        suggestions.isEmpty() -> "Saisis l'identifiant exact du modèle."
                         else -> "${suggestions.size} modèle(s) disponible(s)"
                     },
                 )

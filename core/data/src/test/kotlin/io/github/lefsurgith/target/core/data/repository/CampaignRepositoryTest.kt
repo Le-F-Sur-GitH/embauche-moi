@@ -84,7 +84,7 @@ class CampaignRepositoryTest {
         val result = repo.markReady(id)
 
         assertThat(result).isInstanceOf(ReadyResult.Incomplete::class.java)
-        assertThat((result as ReadyResult.Incomplete).problems.single()).contains("Validez un CV")
+        assertThat((result as ReadyResult.Incomplete).problems.single()).contains("Valide un CV")
         assertThat(repo.get(id)!!.status).isEqualTo(CampaignStatus.DRAFT)
     }
 

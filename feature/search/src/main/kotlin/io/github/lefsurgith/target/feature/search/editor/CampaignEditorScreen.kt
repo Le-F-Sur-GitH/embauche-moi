@@ -507,7 +507,7 @@ private fun FreeSectorMapping(
 
             is MappingState.Proposals -> Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Cochez les codes à ajouter", style = MaterialTheme.typography.titleMedium)
+                    Text("Coche les codes à ajouter", style = MaterialTheme.typography.titleMedium)
                     mapping.items.forEach { p ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = p.code in mapping.checked, onCheckedChange = {

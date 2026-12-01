@@ -86,7 +86,7 @@ class TrackingNotifier @Inject constructor(@ApplicationContext private val conte
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_CALLS, "Appels d'entreprises", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Appel entrant d'une entreprise à laquelle vous avez écrit."
+                description = "Appel entrant d'une entreprise à laquelle tu as écrit."
             },
         )
     }

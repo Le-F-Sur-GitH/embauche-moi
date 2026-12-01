@@ -82,7 +82,7 @@ class LetterBatchWorker @AssistedInject constructor(
 
     /** Problems that concern every letter (profile, CV, AI), not one company. */
     private fun String.isSetupProblem(): Boolean =
-        startsWith("Complétez") || startsWith("Validez") || contains("modèle") || contains("Clé") || contains("crédit")
+        startsWith("Complète") || startsWith("Valide") || contains("modèle") || contains("Clé") || contains("crédit")
 
     override suspend fun getForegroundInfo(): ForegroundInfo = info("Embauche-moi", 0, 0)
 

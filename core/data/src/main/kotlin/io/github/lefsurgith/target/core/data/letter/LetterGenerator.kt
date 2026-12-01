@@ -57,7 +57,7 @@ class LetterGenerator @Inject constructor(
         val company = requireNotNull(companies.get(siren)) { "Unknown company $siren" }
         val profile = profiles.get()?.asModel()?.takeIf { it.isComplete }
             ?: throw ScoringStopped(
-                "Complétez votre profil (nom, téléphone, email, ville) avant de générer une lettre.",
+                "Complète ton profil (nom, téléphone, e-mail, ville) avant de générer une lettre.",
             )
         val cv = validatedCv(campaign)
         val excerpts = companies.observeExcerpts(siren).first().map {
@@ -245,7 +245,7 @@ class LetterGenerator @Inject constructor(
             campaign.cvId?.let { cvs.getDocument(it) } ?: cvs.observeDocuments().first().firstOrNull { it.isDefault }
         val parsed = doc?.takeIf { it.parseState == CvParseState.VALIDATED }?.let { cvs.getParsed(it.id) }
         return parsed?.json?.let { Json { ignoreUnknownKeys = true }.decodeFromString(CvParsed.serializer(), it) }
-            ?: throw ScoringStopped("Validez un CV dans Profil avant de générer une lettre.")
+            ?: throw ScoringStopped("Valide un CV dans ton profil avant de générer une lettre.")
     }
 
     /** The only facts about the candidate a letter may use. */

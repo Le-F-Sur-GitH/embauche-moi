@@ -154,10 +154,10 @@ private fun RunCard(state: ResultsUiState, onStart: () -> Unit, onCancel: () -> 
             when {
                 run == null -> Text(
                     if (state.canSearch) {
-                        "Lancez la recherche : les entreprises correspondant aux critères seront collectées dans les " +
+                        "Lance la recherche : les entreprises correspondant aux critères seront collectées dans les " +
                             "registres officiels puis filtrées."
                     } else {
-                        "Marquez d'abord la campagne comme prête."
+                        "Marque d'abord la recherche comme prête."
                     },
                 )
 
@@ -216,8 +216,8 @@ private fun ScoringCard(
             val batch = estimate?.companies ?: minOf(state.kept.size, ScoringEngine.BATCH_SIZE)
             Text(
                 "${state.kept.size} entreprises restent à noter. L'IA note d'abord les $batch plus prometteuses " +
-                    "(taille, recrutement en cours, distance), chaque note étant contre-vérifiée. Triez-les, puis " +
-                    "lancez le paquet suivant seulement si vous le souhaitez.",
+                    "(taille, recrutement en cours, distance), chaque note étant contre-vérifiée. Trie-les, puis " +
+                    "lance la suite seulement si tu le souhaites.",
             )
             if (estimate != null) {
                 Text(
@@ -228,7 +228,7 @@ private fun ScoringCard(
                             "déjà dépensé ${"%.2f".format(estimate.spentUsd)} \$)."
                     }
                         ?: "Coût inconnu pour ce modèle : le budget de la campagne ne peut pas être contrôlé. " +
-                        "Surveillez votre consommation chez votre fournisseur d'IA.",
+                        "Surveille ta consommation chez ton fournisseur d'IA.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

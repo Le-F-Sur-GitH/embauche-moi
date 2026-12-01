@@ -106,7 +106,7 @@ internal fun CampaignListScreen(
                         EmptyState(
                             icon = Icons.Filled.Search,
                             title = "Aucune campagne",
-                            message = "Une campagne réunit vos critères : contrat, métier, secteurs, zone et taille " +
+                            message = "Une recherche réunit tes critères : contrat, métier, secteurs, zone et taille " +
                                 "d'entreprise. Target cherche ensuite les entreprises qui y répondent.",
                             actionLabel = "Créer une campagne",
                             onAction = { naming = true },

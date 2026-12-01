@@ -92,7 +92,7 @@ class InterviewReminderWorker @AssistedInject constructor(
         val company = companies.get(app.siren)?.legalName ?: app.siren
         val where = listOfNotNull(reply.interviewPlace, reply.interviewLink?.let { "visio" }).joinToString(", ")
         val text = "Le ${FORMAT.format(Instant.ofEpochMilli(at).atZone(SendSchedule.ZONE))}" +
-            (if (where.isNotEmpty()) " ($where)" else "") + ". Relisez le briefing et votre pitch."
+            (if (where.isNotEmpty()) " ($where)" else "") + ". Relis le briefing et ton pitch."
         notifier.interviewTomorrow(reply.id, company, text, app.siren)
         return Result.success()
     }

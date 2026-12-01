@@ -4,6 +4,29 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.4.0] - 2026-12-01
+
+### Modifié
+- L'application s'appelle désormais **Embauche-moi**, slogan « Grand fou. ». Nouvelle icône (un M
+  dont la dernière jambe devient une flèche qui monte), écran de démarrage où le M se trace d'un
+  trait, interface bleu nuit et bleu électrique avec des touches de jaune, polices Bricolage
+  Grotesque et Inter. L'application te tutoie ; les lettres envoyées restent formelles.
+- Trois onglets au lieu de cinq : Accueil, Tri, Candidatures (À envoyer, Lettres, Suivi).
+- La recherche est une seule étape : un bouton « C'est parti » enchaîne la recherche, la lecture
+  des sites et la notation de toutes les entreprises, sans paquets à relancer.
+- Le tri devient une liste déjà cochée : « Postuler aux N » rédige toutes les lettres en
+  arrière-plan. Le tri carte par carte reste possible.
+
+### Ajouté
+- Accueil : ta recherche, le bouton unique, le nombre d'entreprises prêtes au tri, les compteurs
+  (à envoyer, envoyées, réponses) et ce qui manque encore pour postuler.
+- Écran de recherche en cours : une usine à gaz animée, 40 phrases drôles qui défilent et une
+  barre de progression unique sur toute la recherche.
+- « Tout envoyer » dans Candidatures : toutes les lettres relues partent dans la file d'envoi,
+  étalées aux heures de bureau dans la limite de chaque boîte.
+- Logos trouvés aussi pour les entreprises sans site validé : Wikidata (par SIREN, jamais par le
+  nom), puis le service d'icônes public sur le site connu ; les images floues restent refusées.
+
 ## [1.3.3] - 2026-12-01
 
 ### Corrigé

@@ -222,7 +222,7 @@ class CampaignEditorViewModelTest {
 
         val state = vm.awaitState { it.problems.isNotEmpty() }
         assertThat(state.problems.joinToString()).contains("contrat")
-        assertThat(state.problems.joinToString()).contains("Validez un CV")
+        assertThat(state.problems.joinToString()).contains("Valide un CV")
         assertThat(CampaignRepository(db.campaignDao(), db.cvDao()).get(id)!!.threshold).isEqualTo(85)
     }
 }

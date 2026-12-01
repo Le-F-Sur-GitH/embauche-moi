@@ -75,7 +75,7 @@ internal fun OutboxEntry(
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Heading("Boîtes d'envoi") }
             if (state.accounts.isEmpty()) {
-                item { Text("Ajoutez une boîte mail pour pouvoir envoyer. Le test de connexion est obligatoire.") }
+                item { Text("Ajoute une boîte mail pour pouvoir envoyer. On teste la connexion avant.") }
             }
             items(state.accounts, key = { "account-${it.id}" }) { account ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -364,7 +364,7 @@ private fun Heading(text: String, modifier: Modifier = Modifier) {
 private fun appPasswordHelp(provider: MailProvider) = when (provider) {
     MailProvider.YAHOO ->
         "Yahoo : Sécurité du compte (login.yahoo.com), puis « Générer un mot de passe d'application », " +
-            "nommez-le Target et collez ici les 16 lettres obtenues. Votre mot de passe habituel ne fonctionne pas."
+            "nomme-le Embauche-moi et colle ici les 16 lettres obtenues. Ton mot de passe habituel ne marche pas."
 
     MailProvider.GMAIL ->
         "Gmail : activez la validation en deux étapes, puis myaccount.google.com > Sécurité > " +

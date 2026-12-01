@@ -56,7 +56,7 @@ sealed interface SwipeSuggestion {
     val text: String
 
     data class ExcludeNaf(val naf: String, val count: Int) : SwipeSuggestion {
-        override val text get() = "Vous avez écarté $count entreprises du code NAF $naf pour leur secteur : l'exclure ?"
+        override val text get() = "Tu as écarté $count entreprises du code NAF $naf pour leur secteur : l'exclure ?"
     }
 
     data class MoreWeightOnDistance(val count: Int) : SwipeSuggestion {

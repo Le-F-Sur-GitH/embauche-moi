@@ -89,7 +89,7 @@ class LettersRepository @Inject constructor(
     } catch (e: ScoringStopped) {
         e.message
     } catch (e: RetryableSearchException) {
-        "${e.message} Réessayez plus tard."
+        "${e.message} Réessaie plus tard."
     }
 
     /** Generates or refreshes the briefing. @return null when done, else a message. */
@@ -99,7 +99,7 @@ class LettersRepository @Inject constructor(
     } catch (e: ScoringStopped) {
         e.message
     } catch (e: RetryableSearchException) {
-        "${e.message} Réessayez plus tard."
+        "${e.message} Réessaie plus tard."
     }
 
     suspend fun setFolderRoot(uri: Uri) = exporter.setRoot(uri)

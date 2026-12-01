@@ -40,7 +40,7 @@ class CampaignTest {
         val problems = CampaignValidation.problems(empty, hasValidatedCv = false, today = today)
         assertThat(problems).hasSize(8)
         assertThat(problems.joinToString()).contains("secteur")
-        assertThat(problems.joinToString()).contains("Validez un CV")
+        assertThat(problems.joinToString()).contains("Valide un CV")
     }
 
     @Test

@@ -104,7 +104,7 @@ class CvRepository @Inject constructor(
             is PdfText.NoText -> {
                 dao.setExtractedText(cvId, null, CvParseState.NO_TEXT)
                 CvActionResult.Failure(
-                    "Ce PDF ne contient pas de texte (document scanné ?). Exportez votre CV en PDF depuis votre traitement de texte.",
+                    "Ce PDF ne contient pas de texte (document scanné ?). Exporte ton CV en PDF depuis ton traitement de texte.",
                 )
             }
 

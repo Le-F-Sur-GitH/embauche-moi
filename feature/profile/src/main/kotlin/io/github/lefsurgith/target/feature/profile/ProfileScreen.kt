@@ -119,8 +119,8 @@ internal fun ProfileScreen(
             item { SectionTitle("Mes CV") }
             item {
                 Text(
-                    "Le PDF est joint tel quel à vos candidatures. Les lettres n'utilisent que les informations " +
-                        "que vous avez vérifiées et validées.",
+                    "Le PDF est joint tel quel à tes candidatures. Les lettres n'utilisent que les informations " +
+                        "que tu as vérifiées et validées.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

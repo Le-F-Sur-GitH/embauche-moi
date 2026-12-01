@@ -83,7 +83,7 @@ internal fun LettersEntry(modifier: Modifier = Modifier, viewModel: LettersViewM
                         ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    "Choisissez le dossier où ranger les candidatures (lettre PDF et Word, CV, fiche entreprise).",
+                                    "Choisis le dossier où ranger tes candidatures (lettre PDF et Word, CV, fiche entreprise).",
                                 )
                                 OutlinedButton(onClick = { folderPicker.launch(null) }) { Text("Choisir le dossier") }
                             }
@@ -137,7 +137,7 @@ private fun LetterCard(
             }
             val letter = item.letters.firstOrNull()
             if (letter == null) {
-                Text("Pas encore de lettre. Choisissez un ton :")
+                Text("Pas encore de lettre. Choisis un ton :")
             } else {
                 LetterSummary(letter, expanded, onToggle = { expanded = !expanded })
                 if (item.folderUri != null) Text("Dossier exporté.", style = MaterialTheme.typography.bodySmall)

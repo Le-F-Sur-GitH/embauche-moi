@@ -111,6 +111,23 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 - **Signaux de recrutement** (France Travail, La Bonne Boîte, La bonne alternance) rattachés
   uniquement par SIRET, jamais par nom. Ils peuvent augmenter une note, jamais exclure.
 
+## Identité et parcours
+
+- **Identité Embauche-moi** : une seule apparence sombre (bleu nuit, bleu électrique, jaune
+  soleil), quel que soit le réglage du téléphone, pour une marque reconnaissable. Polices
+  Bricolage Grotesque (titres) et Inter (texte), incluses dans l'application (licence OFL).
+- **Trois onglets** : Accueil, Tri, Candidatures. Les vues Lettres, À envoyer et Suivi restent des
+  écrans distincts, réunis sous un même onglet avec un sélecteur en haut.
+- **Recherche en une étape** : la recherche et la notation sont deux tâches de fond enchaînées
+  sous un même nom ; la progression affichée les couvre toutes les deux (30 % pour la recherche,
+  70 % pour la notation).
+- **Postuler en masse** : sélectionner les entreprises cochées puis écrire leurs lettres par une
+  tâche de fond, quatre à la fois. Une lettre impossible (pas d'extrait de site, contrôles
+  bloquants) est sautée ; un réglage manquant arrête tout avec une notification. Rien n'est
+  envoyé sans « Tout envoyer » ou une validation lettre par lettre.
+- **Logos** : site officiel, puis Wikidata par SIREN (propriété P1616, logo P154), puis le
+  service d'icônes public sur le site connu. Les images de moins de 48 px sont refusées.
+
 ## Lettres
 
 - Rédaction à partir du CV validé et des extraits du site ; chaque fait sur l'entreprise renvoie à
@@ -166,8 +183,8 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 
 ## Interface
 
-- Identité propre (indigo, orange, cartes blanches) plutôt que les couleurs du fond d'écran
-  (Material You), pour une appli reconnaissable ; mode sombre complet.
+- Identité propre plutôt que les couleurs du fond d'écran (Material You), pour une appli
+  reconnaissable (voir « Identité et parcours »).
 - Chaque geste de tri a son bouton et son action d'accessibilité ; un geste court ne décide rien.
 - La version de développement contient un jeu de données fictif (entreprises et personnes
   inventées) pour voir tous les écrans sans clé ni compte ; il n'existe pas dans la version publiée.

@@ -57,9 +57,9 @@ internal fun FormEntry(onDone: () -> Unit, modifier: Modifier = Modifier, viewMo
             Text("Page : $host", style = MaterialTheme.typography.bodySmall)
             Text(
                 filled?.let {
-                    "$it champ(s) remplis. Vérifiez, joignez le CV si demandé, puis envoyez avec le bouton du site."
+                    "$it champ(s) remplis. Vérifie, joins le CV si demandé, puis envoie avec le bouton du site."
                 }
-                    ?: "Les champs reconnus seront remplis. Rien n'est envoyé sans vous.",
+                    ?: "Les champs reconnus seront remplis. Rien n'est envoyé sans toi.",
                 style = MaterialTheme.typography.bodySmall,
             )
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }

@@ -61,7 +61,7 @@ class CampaignResultsViewModel @Inject constructor(
     fun start() {
         viewModelScope.launch {
             runCatching { search.start(campaignId) }
-                .onSuccess { message.value = "Recherche lancée. Vous pouvez quitter l'application." }
+                .onSuccess { message.value = "Recherche lancée. Tu peux quitter l'appli." }
                 .onFailure { message.value = "La campagne doit être prête pour lancer une recherche." }
         }
     }

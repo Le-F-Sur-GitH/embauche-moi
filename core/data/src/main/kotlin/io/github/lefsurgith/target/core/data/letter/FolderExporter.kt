@@ -64,7 +64,7 @@ class FolderExporter @Inject constructor(
 
     suspend fun export(campaign: Campaign, letter: LetterEntity): Uri = withContext(Dispatchers.IO) {
         val root = rootUri.first()?.let { DocumentFile.fromTreeUri(context, it) }
-            ?: throw ExportException("Choisissez d'abord le dossier où ranger les candidatures.")
+            ?: throw ExportException("Choisis d'abord le dossier où ranger tes candidatures.")
         if (!root.canWrite()) {
             throw ExportException(
                 "Le dossier choisi n'est plus accessible : choisissez-le à nouveau.",

@@ -166,9 +166,9 @@ class SettingsViewModel @Inject constructor(
                         keyDialog = s.keyDialog?.copy(
                             testing = false,
                             error = if (isOllama) {
-                                "Serveur injoignable. Vérifiez l'adresse (ex. http://192.168.1.20:11434) et le réseau."
+                                "Serveur injoignable. Vérifie l'adresse (ex. http://192.168.1.20:11434) et le réseau."
                             } else {
-                                "Connexion refusée. Vérifiez la clé et votre connexion."
+                                "Connexion refusée. Vérifie la clé et ta connexion."
                             },
                         ),
                     )

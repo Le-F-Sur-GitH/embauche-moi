@@ -347,7 +347,7 @@ private fun SettingsCard(prefs: TrackingPrefs, actions: TrackingActions, modifie
                 Column(Modifier.weight(1f)) {
                     Text("Reconnaître les appels des entreprises")
                     Text(
-                        "Notification si le numéro publié par une entreprise contactée vous appelle. L'appel n'est jamais bloqué, rien n'est conservé.",
+                        "Notification si le numéro publié par une entreprise contactée t'appelle. L'appel n'est jamais bloqué, rien n'est conservé.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
