@@ -4,6 +4,22 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+Tous les lots L0 à L12 du cahier des charges sont livrés. Restent les vérifications sur téléphone
+avec de vrais comptes, listées dans la section Recette du README.
+
+### L12 - Durcissement et recette
+
+#### Modifié
+- Règles R8 : suppression des règles qui gardaient tout le SDK Anthropic, Jackson et la réflexion
+  Kotlin ; fichiers inutiles exclus de l'APK.
+- Geste de swipe isolé, seuil en dp.
+
+#### Ajouté
+- Tests Compose du swipe (droite, gauche, geste court, actions d'accessibilité).
+- Tests des critères de recette 11.2 sur la file d'envoi.
+- Section Recette du README : preuve de chaque critère et liste des vérifications sur téléphone.
+
+
 ### L11 - Signaux de recrutement
 
 #### Ajouté

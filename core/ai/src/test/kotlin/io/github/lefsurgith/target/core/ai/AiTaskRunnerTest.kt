@@ -90,7 +90,9 @@ class AiTaskRunnerTest {
     fun `retries transient errors then succeeds and journals every call`() = runTest {
         val anthropic = ScriptedProvider("anthropic", listOf(fail(LlmError.ServerError(529)), ok("""{"ok":true}""")))
 
-        val outcome = runner(mapOf(AiProviderId.ANTHROPIC to anthropic)).run(LlmTask.CV_PARSE, prompt, decode = decodeOk)
+        val outcome = runner(
+            mapOf(AiProviderId.ANTHROPIC to anthropic),
+        ).run(LlmTask.CV_PARSE, prompt, decode = decodeOk)
 
         assertThat(outcome).isEqualTo(AiOutcome.Success(true, ModelRef(AiProviderId.ANTHROPIC, OPUS)))
         assertThat(records.map { it.errorKind }).containsExactly("SERVER_ERROR", null).inOrder()
@@ -100,9 +102,12 @@ class AiTaskRunnerTest {
 
     @Test
     fun `sends one correction after invalid JSON`() = runTest {
-        val anthropic = ScriptedProvider("anthropic", listOf(ok("Voici le JSON : {ok}"), ok("```json\n{\"ok\":true}\n```")))
+        val anthropic =
+            ScriptedProvider("anthropic", listOf(ok("Voici le JSON : {ok}"), ok("```json\n{\"ok\":true}\n```")))
 
-        val outcome = runner(mapOf(AiProviderId.ANTHROPIC to anthropic)).run(LlmTask.CV_PARSE, prompt, decode = decodeOk)
+        val outcome = runner(
+            mapOf(AiProviderId.ANTHROPIC to anthropic),
+        ).run(LlmTask.CV_PARSE, prompt, decode = decodeOk)
 
         assertThat(outcome).isInstanceOf(AiOutcome.Success::class.java)
         assertThat(anthropic.requests).hasSize(2)
@@ -124,7 +129,8 @@ class AiTaskRunnerTest {
 
     @Test
     fun `switches to the fallback model after repeated outages`() = runTest {
-        val anthropic = ScriptedProvider("anthropic", List(AiTaskRunner.MAX_ATTEMPTS) { fail(LlmError.RateLimited(null)) })
+        val anthropic =
+            ScriptedProvider("anthropic", List(AiTaskRunner.MAX_ATTEMPTS) { fail(LlmError.RateLimited(null)) })
         val mistral = ScriptedProvider("mistral", listOf(ok("""{"ok":true}""")))
 
         val outcome = runner(mapOf(AiProviderId.ANTHROPIC to anthropic, AiProviderId.MISTRAL to mistral))

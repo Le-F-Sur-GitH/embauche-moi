@@ -29,7 +29,14 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     unitTests.isIncludeAndroidResources = true
                 }
                 packaging {
-                    resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE*", "/META-INF/NOTICE*")
+                    resources.excludes += setOf(
+                        "/META-INF/{AL2.0,LGPL2.1}",
+                        "/META-INF/LICENSE*",
+                        "/META-INF/NOTICE*",
+                        // GraalVM native-image configs and BouncyCastle post-quantum tables: unused on Android.
+                        "/META-INF/native-image/**",
+                        "/org/bouncycastle/pqc/**",
+                    )
                 }
                 lint {
                     abortOnError = true

@@ -15,16 +15,16 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L0 | Squelette multi-module, Hilt, Room + SQLCipher, thème, navigation, CI | Fait |
 | L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | Fait |
 | L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | Fait |
-| L3 | Sources API, filtres durs, WorkManager | En cours de revue |
-| L4 | Identification du site officiel, crawl, extraits | En cours de revue |
-| L5 | Scoring, contre-vérification, swipe entreprises | En cours de revue |
-| L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | En cours de revue |
-| L7 | Recherche de contacts et niveaux de confiance | En cours de revue |
-| L8 | Boîtes mail, file d'envoi, swipe lettres | En cours de revue |
-| L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
-| L10 | Formulaires web, export, tableau de bord | En cours de revue |
-| L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | En cours de revue |
-| L12 | Durcissement et recette | A faire |
+| L3 | Sources API, filtres durs, WorkManager | Fait |
+| L4 | Identification du site officiel, crawl, extraits | Fait |
+| L5 | Scoring, contre-vérification, swipe entreprises | Fait |
+| L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | Fait |
+| L7 | Recherche de contacts et niveaux de confiance | Fait |
+| L8 | Boîtes mail, file d'envoi, swipe lettres | Fait |
+| L9 | Suivi IMAP, classification, relances, appels entrants | Fait |
+| L10 | Formulaires web, export, tableau de bord | Fait |
+| L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | Fait |
+| L12 | Durcissement et recette | Fait |
 
 ## Stack
 
@@ -104,3 +104,29 @@ Géoplateforme), Sirene (INSEE, clé facultative). Reconstruction : `tools/refer
   exportable de l'Android Keystore, stockée hors sauvegarde.
 - Sauvegarde Android et transfert d'appareil désactivés (`dataExtractionRules`).
 - Aucun log en release.
+
+## Recette (section 11.2 du cahier des charges)
+
+| Critère | Comment c'est garanti | Preuve |
+|---|---|---|
+| Aucune candidature envoyée sans swipe droit | Seule `Outbox.queue` (bouton Envoyer d'une lettre) crée un envoi | `OutboxTest.acceptanceNothingLeavesWithoutARightSwipe` |
+| 0 doublon SIREN sur la période | Historique vérifié à la mise en file et juste avant l'envoi | `acceptanceNoDuplicateSirenAcrossCampaigns` |
+| 100 % des envois : SIREN et domaine validés | Site validé par SIREN obligatoire ; adresse d'un autre domaine jamais utilisée | `siteValidatedByNameOnlyIsNeverSentTo`, `acceptanceNeverToAnAddressOnAnotherDomain` |
+| 100 % des lettres passent les contrôles 5.3 | Une lettre non READY ne part pas, même modifiée après mise en file | `LetterChecksTest`, `acceptanceABlockedLetterNeverLeaves` |
+| Reprise d'une recherche après arrêt | Phase et page sauvegardées, WorkManager reprend | `CompanySearchEngineTest.searchResumesFromTheSavedPageAfterAnOutage` |
+| Envoi Yahoo de bout en bout | Testé contre un vrai serveur SMTP/IMAP local (GreenMail) | `MailClientTest`, `OutboxTest`, `ReplyTrackerTest` |
+| CI : lint, ktlint, tests, build release | GitHub Actions à chaque PR | `.github/workflows/ci.yml` |
+
+Pièges obligatoires (11.1), tous rejetés ou bloqués : homonymes (`HardFiltersTest`), mentions légales
+avec un autre SIREN (`SiteTest`), liquidation (`HardFiltersTest`), NAF hors liste à activité proche
+(`HardFiltersTest`), lettre citant une autre entreprise (`LetterChecksTest`), adresse sur un autre
+domaine (`ContactFinderTest`, `OutboxTest`).
+
+À vérifier sur un vrai téléphone, avec de vrais comptes (impossible en test automatique) :
+1. Yahoo : mot de passe d'application, test de connexion, envoi réel vers une adresse à soi, copie dans
+   "Envoyés", réponse reçue puis classée.
+2. Clés IA : une notation et une lettre réelles (build release, pour valider les règles R8 du SDK).
+3. France Travail et La bonne alternance avec de vrais identifiants : une recherche affiche des signaux
+   ou un incident lisible dans Paramètres.
+4. Formulaire d'un site réel : champs préremplis, rien n'est soumis sans le bouton du site.
+5. Rôle de filtrage d'appels : appel depuis un numéro publié, notification sans blocage de l'appel.

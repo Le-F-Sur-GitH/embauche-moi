@@ -249,4 +249,59 @@ class OutboxTest {
         assertThat(summary.sentToday).isEqualTo(1)
         assertThat(summary.nextFollowUp).isNotNull()
     }
+
+    // --- Acceptance criteria, spec 11.2 ---
+
+    @Test
+    fun acceptanceNothingLeavesWithoutARightSwipe() = runTest(timeout = 3.minutes) {
+        val (outbox, _) = outbox()
+        // A READY letter with a level A contact, but never queued by the user.
+        outbox.sendDue()
+        assertThat(greenMail.receivedMessages).isEmpty()
+        assertThat(db.companyDao().appliedSince(0)).isEmpty()
+    }
+
+    @Test
+    fun acceptanceNoDuplicateSirenAcrossCampaigns() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        outbox.queue(id, "552100554", "PRO_SOBRE")
+        outbox.sendDue()
+        val other = CampaignRepository(db.campaignDao(), db.cvDao()).create("Autre campagne")
+        db.companyDao().upsertLetter(db.companyDao().getLetter(id, "552100554", "PRO_SOBRE")!!.copy(campaignId = other))
+        assertThat(outbox.queue(other, "552100554", "PRO_SOBRE")).contains("Déjà candidaté")
+        assertThat(
+            greenMail.getReceivedMessagesForDomain("exemple-logiciel.fr").map {
+                it.messageID
+            }.distinct(),
+        ).hasSize(1)
+    }
+
+    @Test
+    fun acceptanceNeverToAnAddressOnAnotherDomain() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        db.companyDao().replaceContacts(
+            "552100554",
+            listOf(
+                ContactEntity(
+                    0, "552100554", "jobs@groupe-exemple.com", null, null, null, "https://exemple-logiciel.fr/",
+                    "D", "HR_EMAIL", "Autre domaine", 1,
+                ),
+            ),
+        )
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).contains("Aucune adresse")
+        outbox.sendDue()
+        assertThat(greenMail.receivedMessages).isEmpty()
+    }
+
+    @Test
+    fun acceptanceABlockedLetterNeverLeaves() = runTest(timeout = 3.minutes) {
+        val (outbox, id) = outbox()
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).isNull()
+        // The letter is edited into a failing one after queueing: the final check stops it.
+        db.companyDao().upsertLetter(db.companyDao().getLetter(id, "552100554", "PRO_SOBRE")!!.copy(status = "BLOCKED"))
+        outbox.sendDue()
+        assertThat(greenMail.receivedMessages).isEmpty()
+        assertThat(db.mailDao().application(id, "552100554")!!.status).isEqualTo(AppStatus.FAILED)
+        assertThat(outbox.queue(id, "552100554", "PRO_SOBRE")).isNotNull()
+    }
 }

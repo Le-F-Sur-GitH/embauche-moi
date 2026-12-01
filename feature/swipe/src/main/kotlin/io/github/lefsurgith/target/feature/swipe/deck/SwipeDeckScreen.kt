@@ -34,7 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -149,12 +151,36 @@ private fun DraggableCard(
     onDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    SwipeableCard(card.company.siren, onKeep, onReject, onDetails, modifier) { CardContent(card, nafLabel) }
+}
+
+/** What a released drag means; a short or diagonal drag means nothing (no accidental choice). */
+internal fun swipeDecision(dx: Float, dy: Float, threshold: Float): SwipeDecision? = when {
+    dx > threshold -> SwipeDecision.KEEP
+    dx < -threshold -> SwipeDecision.REJECT
+    dy < -threshold && abs(dx) < threshold -> SwipeDecision.DETAILS
+    else -> null
+}
+
+internal enum class SwipeDecision { KEEP, REJECT, DETAILS }
+
+@Composable
+internal fun SwipeableCard(
+    key: Any,
+    onKeep: () -> Unit,
+    onReject: () -> Unit,
+    onDetails: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    val offsetX = remember(card.company.siren) { Animatable(0f) }
-    val offsetY = remember(card.company.siren) { Animatable(0f) }
+    val offsetX = remember(key) { Animatable(0f) }
+    val offsetY = remember(key) { Animatable(0f) }
+    val threshold = with(LocalDensity.current) { THRESHOLD_DP.dp.toPx() }
     Card(
         modifier
             .fillMaxWidth()
+            .testTag(SWIPE_CARD_TAG)
             .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
             .rotate(offsetX.value / 40f)
             .semantics {
@@ -173,14 +199,15 @@ private fun DraggableCard(
                     },
                 )
             }
-            .pointerInput(card.company.siren) {
+            .pointerInput(key) {
                 detectDragGestures(
                     onDragEnd = {
                         scope.launch {
-                            when {
-                                offsetX.value > THRESHOLD -> onKeep()
-                                offsetX.value < -THRESHOLD -> onReject()
-                                offsetY.value < -THRESHOLD && abs(offsetX.value) < THRESHOLD -> onDetails()
+                            when (swipeDecision(offsetX.value, offsetY.value, threshold)) {
+                                SwipeDecision.KEEP -> onKeep()
+                                SwipeDecision.REJECT -> onReject()
+                                SwipeDecision.DETAILS -> onDetails()
+                                null -> Unit
                             }
                             launch { offsetX.animateTo(0f) }
                             offsetY.animateTo(0f)
@@ -195,9 +222,12 @@ private fun DraggableCard(
                 }
             },
     ) {
-        CardContent(card, nafLabel)
+        content()
     }
 }
+
+internal const val SWIPE_CARD_TAG = "swipe-card"
+private const val THRESHOLD_DP = 120
 
 @Composable
 private fun CardContent(card: SwipeCard, nafLabel: String?) {
@@ -263,5 +293,3 @@ private fun CardContent(card: SwipeCard, nafLabel: String?) {
         Text("Interlocuteur visé : ${card.score.targetService}", style = MaterialTheme.typography.bodySmall)
     }
 }
-
-private const val THRESHOLD = 300f

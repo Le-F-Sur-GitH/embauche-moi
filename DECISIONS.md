@@ -471,3 +471,29 @@ La bonne alternance : pas de point de test documenté, le jeton est enregistré 
 première recherche. Une source sans clé n'est pas appelée ; une source en panne est ignorée pour la
 recherche en cours et l'incident s'affiche dans Paramètres. Les URL des API sont des constantes
 centralisées, à confirmer avec de vrais identifiants (recette L12).
+
+## L12
+
+### D-072 Règles R8
+Les règles larges `-keep class com.anthropic.** / com.fasterxml.jackson.** / kotlin.reflect.**`
+gardaient tout le SDK, Jackson et la réflexion Kotlin. Le SDK fournit ses propres règles précises
+(`META-INF/proguard/anthropic-java-core.pro`) : seules restent nos `-dontwarn`. Exclus de l'APK :
+configurations GraalVM `META-INF/native-image` et tables post-quantiques de BouncyCastle, inutiles sur
+Android. APK release : 55 Mo et 5 fichiers dex avant, 19 Mo et 1 dex après. À valider en recette sur le
+build release (une notation et une lettre réelles).
+
+### D-073 Geste de swipe
+Le geste est isolé dans `SwipeableCard` et testé en Compose : droite retient, gauche écarte, haut
+ouvre les détails, un geste court ou en diagonale ne décide rien (pas de choix accidentel). Seuil
+exprimé en dp (120 dp) pour être identique quelle que soit la densité de l'écran. Chaque geste a son
+bouton et son action d'accessibilité.
+
+### D-074 Accessibilité
+Revue des icônes : celles sans description sont décoratives, à côté d'un texte lu par TalkBack. Titres
+de section marqués comme titres, actions d'accessibilité sur la carte de swipe, cibles tactiles
+Material. Les contrôles d'accessibilité d'Android Lint passent en CI.
+
+### D-075 Recette
+Critères 11.2 couverts par des tests nommés (README, section Recette). Restent manuels, faute de vrais
+comptes en CI : envoi Yahoo réel, appels IA réels en build release, clés France Travail, formulaire
+d'un vrai site, rôle de filtrage d'appels. Liste dans le README.

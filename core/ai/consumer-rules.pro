@@ -1,11 +1,8 @@
-# Anthropic Java SDK: Jackson binds request/response models by reflection.
--keep class com.anthropic.** { *; }
--keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+# Anthropic Java SDK: it ships its own precise R8 rules (META-INF/proguard/anthropic-java-core.pro)
+# keeping only what Jackson reads by reflection. No blanket -keep here: it would keep the whole SDK,
+# Jackson and kotlin.reflect (about 30 MB of dex).
 -dontwarn com.anthropic.**
--keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.fasterxml.jackson.**
--keep class kotlin.Metadata { *; }
--keep class kotlin.reflect.** { *; }
 -dontwarn kotlin.reflect.**
 # Optional server/annotation dependencies of the SDK that are never used on Android.
 -dontwarn io.swagger.**
