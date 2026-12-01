@@ -309,3 +309,28 @@ actualité doit citer l'URL de son extrait. L'app ajoute ce qu'elle sait de faç
 registre, raisons du score avec sources, points clés de la lettre, sources. Les dirigeants (données
 publiques) sont lus au moment de la génération et écrits seulement dans le briefing, jamais en base.
 Chiffre d'affaires : non publié par les sources gratuites utilisées, indiqué comme tel.
+
+## L7
+
+### D-050 Recherche des contacts
+Ordre de la section 6.1, à partir des seules pages du site officiel validé :
+- e-mail RH publié (partie locale rh, recrutement, jobs, carrières, talent... ou adresse écrite juste
+  après une mention de recrutement ou de candidature) : niveau A ;
+- e-mail générique publié (contact@, info@...) : niveau B ;
+- adresses techniques ignorées (noreply, dpo, rgpd, webmaster...) ;
+- adresses masquées ("[at]", "arobase", "[dot]") lues ;
+- adresses déduites (recrutement@, rh@, jobs@, carrieres@) seulement si l'option est activée
+  (désactivée par défaut) et si le domaine a un enregistrement MX (DNS sur HTTPS, dns.google) : niveau C,
+  jamais envoyé automatiquement. Pas de vérification SMTP (port 25 bloqué en mobile) ;
+- sinon la page contact ou carrières comme formulaire, ou rien : niveau D, dossier seulement.
+Les offres France Travail (étape 2) arriveront avec la clé France Travail (L11).
+
+### D-051 Règle de domaine
+Une adresse publiée sur le site mais d'un autre domaine que le site validé (piège 11.1) est gardée
+pour information au niveau D : elle n'est jamais utilisée pour un envoi automatique.
+
+### D-052 Personnes nommées
+Un nom n'est retenu que s'il apparaît sur le site officiel avec un rôle RH ("Camille Martin, Chargée de
+recrutement"). Aucune adresse n'est jamais construite à partir d'un nom. Le genre n'est déduit que de
+la forme grammaticale du rôle (Chargée, Directrice...) ; sinon la formule reste "Madame, Monsieur,".
+Le destinataire de la lettre devient "À l'attention de <nom>, <rôle>" quand un recruteur est publié.

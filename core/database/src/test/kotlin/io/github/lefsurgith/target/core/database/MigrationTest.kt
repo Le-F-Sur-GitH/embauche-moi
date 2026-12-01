@@ -111,6 +111,14 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate7To8AddsContacts() {
+        helper.createDatabase(DB, 7).close()
+        helper.runMigrationsAndValidate(DB, 8, true).use { db ->
+            db.query("SELECT COUNT(*) FROM contact").use { assertThat(it.moveToFirst() && it.getInt(0) == 0).isTrue() }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -14,6 +14,7 @@ import io.github.lefsurgith.target.core.database.entity.CampaignCompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
+import io.github.lefsurgith.target.core.database.entity.ContactEntity
 import io.github.lefsurgith.target.core.database.entity.LetterEntity
 import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
@@ -297,6 +298,27 @@ interface CompanyDao {
 
     @Query("SELECT * FROM briefing")
     fun observeBriefings(): Flow<List<BriefingEntity>>
+
+    // --- Contacts (L7) ---
+
+    @Query("DELETE FROM contact WHERE siren = :siren")
+    suspend fun deleteContacts(siren: String)
+
+    @Insert
+    suspend fun insertContacts(contacts: List<ContactEntity>)
+
+    @Transaction
+    suspend fun replaceContacts(siren: String, contacts: List<ContactEntity>) {
+        deleteContacts(siren)
+        if (contacts.isNotEmpty()) insertContacts(contacts)
+    }
+
+    /** Best first: level A before B, C, D. */
+    @Query("SELECT * FROM contact WHERE siren = :siren ORDER BY level, id")
+    suspend fun contacts(siren: String): List<ContactEntity>
+
+    @Query("SELECT * FROM contact ORDER BY level, id")
+    fun observeAllContacts(): Flow<List<ContactEntity>>
 
     // --- Search run ---
 

@@ -6,6 +6,7 @@ import io.github.lefsurgith.target.core.ai.letter.LetterExcerpt
 import io.github.lefsurgith.target.core.ai.letter.LetterInput
 import io.github.lefsurgith.target.core.ai.letter.LetterWritingService
 import io.github.lefsurgith.target.core.ai.userMessage
+import io.github.lefsurgith.target.core.data.contact.ContactFinder
 import io.github.lefsurgith.target.core.data.referential.ReferentialRepository
 import io.github.lefsurgith.target.core.data.repository.CampaignRepository
 import io.github.lefsurgith.target.core.data.search.RetryableSearchException
@@ -74,7 +75,9 @@ class LetterGenerator @Inject constructor(
                 "Aucun extrait du site officiel pour ${company.legalName} : impossible d'écrire une lettre sourcée.",
             )
         }
-        val salutation = LetterChecks.GENERIC_SALUTATION // Named contacts arrive with L7.
+        // Named salutation only with a published contact of certain gender (spec 5.2).
+        val salutation = companies.contacts(siren).map { with(ContactFinder) { it.toModel() } }
+            .firstOrNull { it.name != null && it.gender != null }?.salutation ?: LetterChecks.GENERIC_SALUTATION
         val job = (
             campaign.criteria.romeJobs.map {
                 it.label.substringBefore(" /")

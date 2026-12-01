@@ -3,6 +3,7 @@ package io.github.lefsurgith.target.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.lefsurgith.target.core.data.contact.ContactSettingsRepository
 import io.github.lefsurgith.target.core.data.repository.AiConfigRepository
 import io.github.lefsurgith.target.core.data.repository.ProviderStatus
 import io.github.lefsurgith.target.core.data.repository.SourceSettingsRepository
@@ -46,6 +47,7 @@ data class InseeDialogState(val input: String = "", val testing: Boolean = false
 data class SettingsUiState(
     val loading: Boolean = true,
     val inseeConfigured: Boolean = false,
+    val allowDeducedEmails: Boolean = false,
     val inseeDialog: InseeDialogState? = null,
     val providers: List<ProviderStatus> = emptyList(),
     val assignments: Map<LlmTask, TaskAssignment> = emptyMap(),
@@ -97,25 +99,29 @@ interface SettingsActions {
     fun testAndSaveInsee()
 
     fun removeInsee()
+
+    fun setAllowDeducedEmails(value: Boolean)
 }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: AiConfigRepository,
     private val sources: SourceSettingsRepository,
+    private val contacts: ContactSettingsRepository,
 ) : ViewModel(),
     SettingsActions {
 
     private val local = MutableStateFlow(SettingsUiState())
 
     val state: StateFlow<SettingsUiState> =
-        combine(local, repository.providerStatuses, repository.assignments, sources.inseeConfigured) {
-                l,
-                providers,
-                assignments,
-                insee,
-            ->
-            l.copy(loading = false, providers = providers, assignments = assignments, inseeConfigured = insee)
+        combine(
+            combine(local, sources.inseeConfigured, contacts.allowDeduced) { l, insee, deduced ->
+                l.copy(inseeConfigured = insee, allowDeducedEmails = deduced)
+            },
+            repository.providerStatuses,
+            repository.assignments,
+        ) { l, providers, assignments ->
+            l.copy(loading = false, providers = providers, assignments = assignments)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     override fun openKeyDialog(provider: AiProviderId) {
@@ -277,5 +283,9 @@ class SettingsViewModel @Inject constructor(
             sources.removeInseeKey()
             local.update { it.copy(message = "Clé INSEE retirée.") }
         }
+    }
+
+    override fun setAllowDeducedEmails(value: Boolean) {
+        viewModelScope.launch { contacts.setAllowDeduced(value) }
     }
 }

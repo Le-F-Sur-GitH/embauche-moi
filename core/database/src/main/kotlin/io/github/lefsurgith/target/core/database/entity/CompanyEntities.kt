@@ -277,3 +277,30 @@ data class BriefingEntity(
     val markdown: String,
     @ColumnInfo(name = "generated_at") val generatedAt: Long,
 )
+
+/** Contact of a company (spec 6, 9.3 `Contact`). Only public, professional data from the official site. */
+@Entity(
+    tableName = "contact",
+    foreignKeys = [
+        ForeignKey(
+            entity = CompanyEntity::class,
+            parentColumns = ["siren"],
+            childColumns = ["siren"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("siren")],
+)
+data class ContactEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val siren: String,
+    val email: String?,
+    val name: String?,
+    val role: String?,
+    val gender: String?,
+    @ColumnInfo(name = "source_url") val sourceUrl: String?,
+    val level: String,
+    val kind: String,
+    val note: String?,
+    @ColumnInfo(name = "found_at") val foundAt: Long,
+)

@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.lefsurgith.target.core.network.geo.GeoApiClient
 import io.github.lefsurgith.target.core.network.source.BodaccClient
+import io.github.lefsurgith.target.core.network.source.DnsClient
 import io.github.lefsurgith.target.core.network.source.GeocodingClient
 import io.github.lefsurgith.target.core.network.source.RechercheEntreprisesClient
 import io.github.lefsurgith.target.core.network.source.SireneClient
@@ -65,4 +66,8 @@ object NetworkModule {
     @Provides
     @Named(SireneClient.BASE_URL_NAME)
     fun provideSireneBaseUrl(): String = SireneClient.DEFAULT_BASE_URL
+
+    @Provides
+    @Named(DnsClient.BASE_URL_NAME)
+    fun provideDohBaseUrl(): String = DnsClient.DEFAULT_BASE_URL
 }

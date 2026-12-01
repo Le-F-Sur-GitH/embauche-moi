@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -110,6 +111,22 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
                     TextButton(onClick = actions::openInseeDialog) {
                         Text(if (state.inseeConfigured) "Modifier" else "Configurer")
                     }
+                }
+            }
+
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Adresses déduites (niveau C)", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Proposer rh@, recrutement@... sur le domaine du site " +
+                                "quand aucune adresse n'est publiée. " +
+                                "Désactivé par défaut.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = state.allowDeducedEmails, onCheckedChange = actions::setAllowDeducedEmails)
                 }
             }
 

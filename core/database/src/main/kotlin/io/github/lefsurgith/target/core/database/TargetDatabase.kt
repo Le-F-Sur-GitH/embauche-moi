@@ -17,6 +17,7 @@ import io.github.lefsurgith.target.core.database.entity.CampaignEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyExcerptEntity
 import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
+import io.github.lefsurgith.target.core.database.entity.ContactEntity
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
 import io.github.lefsurgith.target.core.database.entity.CvParsedEntity
 import io.github.lefsurgith.target.core.database.entity.ExclusionEntity
@@ -46,8 +47,9 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         CompanyScoreEntity::class,
         LetterEntity::class,
         BriefingEntity::class,
+        ContactEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = [
         // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
@@ -62,6 +64,8 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
         AutoMigration(from = 5, to = 6),
         // v7 (L6): letters and briefings.
         AutoMigration(from = 6, to = 7),
+        // v8 (L7): contacts.
+        AutoMigration(from = 7, to = 8),
     ],
 )
 abstract class TargetDatabase : RoomDatabase() {

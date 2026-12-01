@@ -127,6 +127,18 @@ private fun LetterCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            item.contacts.firstOrNull()?.let { c ->
+                Text(
+                    "Contact : " + listOfNotNull(c.name, c.email).joinToString(" · ").ifEmpty { "aucune adresse" } +
+                        " (niveau ${c.level.name} : ${c.level.label})",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (c.level.sendable) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
             val letter = item.letters.firstOrNull()
             if (letter == null) {
                 Text("Pas encore de lettre. Choisissez un ton :")

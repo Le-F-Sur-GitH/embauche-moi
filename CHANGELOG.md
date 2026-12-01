@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### L7 - Contacts et niveaux de confiance
+
+#### Ajouté
+- Recherche des contacts sur le site officiel validé : e-mails RH (A) et génériques (B), adresses
+  masquées, recruteurs nommés avec leur rôle.
+- Adresses déduites sur le domaine du site avec vérification MX (niveau C, option désactivée par défaut).
+- Règle de domaine : adresse d'un autre domaine jamais utilisée pour un envoi automatique.
+- Formule d'appel et destinataire personnalisés quand un recruteur est publié et que le genre est certain.
+- Contacts affichés dans l'onglet Lettres et dans `fiche_entreprise.md`.
+- Base v8 : contacts.
+
+
 ### L6 - Lettres, contrôles, documents, dossiers, briefing
 
 #### Ajouté

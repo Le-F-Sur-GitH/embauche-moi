@@ -102,7 +102,7 @@ class FolderExporter @Inject constructor(
         folder.uri
     }
 
-    private fun layout(profile: Profile, company: CompanyEntity, letter: LetterEntity) = LetterLayout(
+    private suspend fun layout(profile: Profile, company: CompanyEntity, letter: LetterEntity) = LetterLayout(
         senderLines = listOfNotNull(
             profile.fullName,
             profile.city,
@@ -110,7 +110,7 @@ class FolderExporter @Inject constructor(
             profile.displayEmail,
             profile.portfolioUrl.takeIf(String::isNotBlank),
         ),
-        recipientLines = listOf(company.legalName, "Service des ressources humaines"),
+        recipientLines = recipient(company.siren, company.legalName),
         placeAndDate = LetterLayout.placeAndDate(profile.city, LocalDate.now()),
         subject = letter.subject,
         salutation = letter.salutation,
@@ -120,6 +120,15 @@ class FolderExporter @Inject constructor(
                 listOfNotNull(profile.linkedinUrl.takeIf(String::isNotBlank))
             ),
     )
+
+    private suspend fun recipient(siren: String, legalName: String): List<String> {
+        val named = companies.contacts(siren).firstOrNull { it.name != null }
+        return if (named != null) {
+            listOfNotNull(legalName, "À l'attention de ${named.name}", named.role)
+        } else {
+            listOf(legalName, "Service des ressources humaines")
+        }
+    }
 
     private suspend fun companySheet(campaign: Campaign, company: CompanyEntity): String {
         val score = companies.getScore(campaign.id, company.siren)
@@ -139,6 +148,19 @@ class FolderExporter @Inject constructor(
                 appendLine("## Score : ${score.score} / 100")
                 appendLine()
                 appendLine("Raisons (JSON) : ${score.reasonsJson}")
+            }
+            val contacts = companies.contacts(company.siren)
+            if (contacts.isNotEmpty()) {
+                appendLine()
+                appendLine("## Contacts")
+                contacts.forEach { c ->
+                    appendLine(
+                        "- Niveau ${c.level} : ${listOfNotNull(c.name, c.role, c.email).joinToString(", ").ifEmpty {
+                            "aucune adresse"
+                        }}" +
+                            (c.sourceUrl?.let { " (source : $it)" } ?: "") + (c.note?.let { ". $it" } ?: ""),
+                    )
+                }
             }
             if (excerpts.isNotEmpty()) {
                 appendLine()

@@ -1,6 +1,7 @@
 package io.github.lefsurgith.target.core.data.letter
 
 import android.net.Uri
+import io.github.lefsurgith.target.core.data.contact.ContactFinder
 import io.github.lefsurgith.target.core.data.repository.CampaignRepository
 import io.github.lefsurgith.target.core.data.search.RetryableSearchException
 import io.github.lefsurgith.target.core.data.search.ScoringStopped
@@ -28,6 +29,8 @@ data class LetterItem(
     val letters: List<Letter>,
     val folderUri: String?,
     val briefing: String?,
+    /** Best first (spec 6.2). */
+    val contacts: List<io.github.lefsurgith.target.core.model.contact.Contact> = emptyList(),
 )
 
 @Singleton
@@ -37,6 +40,7 @@ class LettersRepository @Inject constructor(
     private val generator: LetterGenerator,
     private val exporter: FolderExporter,
     private val briefings: BriefingGenerator,
+    private val contactFinder: ContactFinder,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -48,7 +52,9 @@ class LettersRepository @Inject constructor(
             companies.observeAllLetters(),
             campaigns.campaigns,
             companies.observeBriefings(),
-        ) { selected, letters, campaignList, briefingList ->
+            companies.observeAllContacts(),
+        ) { selected, letters, campaignList, briefingList, contactList ->
+            val contactsBySiren = contactList.groupBy { it.siren }
             val briefingByKey = briefingList.associateBy { it.campaignId to it.siren }
             val byCampaign = campaignList.associateBy { it.id }
             val lettersByKey = letters.groupBy { it.campaignId to it.siren }
@@ -61,12 +67,17 @@ class LettersRepository @Inject constructor(
                     letters = own.sortedByDescending { it.generatedAt }.map { it.toModel() },
                     folderUri = own.firstNotNullOfOrNull { it.folderUri },
                     briefing = briefingByKey[campaign.id to row.candidate.siren]?.markdown,
+                    contacts = contactsBySiren[row.candidate.siren].orEmpty().map {
+                        with(ContactFinder) { it.toModel() }
+                    },
                 )
             }
         }
 
     /** @return null when generated, else a message for the user. */
     suspend fun generate(campaignId: Long, siren: String, tone: LetterTone): String? = try {
+        // Contacts first: a named recruiter changes the salutation (spec 5.2, 6.1).
+        runCatching { contactFinder.find(siren) }
         val letter = generator.generate(campaignId, siren, tone)
         if (letter.status ==
             LetterStatus.BLOCKED

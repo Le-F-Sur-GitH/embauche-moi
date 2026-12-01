@@ -4,4 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.core.data)
+
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
 }

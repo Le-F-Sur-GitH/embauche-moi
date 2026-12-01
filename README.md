@@ -19,7 +19,7 @@ Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'histori
 | L4 | Identification du site officiel, crawl, extraits | En cours de revue |
 | L5 | Scoring, contre-vérification, swipe entreprises | En cours de revue |
 | L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | En cours de revue |
-| L7 | Recherche de contacts et niveaux de confiance | A faire |
+| L7 | Recherche de contacts et niveaux de confiance | En cours de revue |
 | L8 | Boîtes mail, file d'envoi, swipe lettres | A faire |
 | L9 | Suivi IMAP, classification, relances, appels entrants | A faire |
 | L10 | Formulaires web, export, tableau de bord | A faire |

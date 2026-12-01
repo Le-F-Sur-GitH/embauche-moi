@@ -38,6 +38,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class SettingsViewModelTest {
 
     @get:Rule
@@ -92,7 +93,10 @@ class SettingsViewModelTest {
             PreferenceDataStoreFactory.create(scope = backgroundScope) { File(tmp.root, "ai.preferences_pb") },
         )
         val sources = SourceSettingsRepository(secrets, SireneClient(OkHttpClient(), Json, "http://127.0.0.1:9"))
-        val vm = SettingsViewModel(AiConfigRepository(secrets, settings, KeyCheckingFactory()), sources)
+        val contacts = io.github.lefsurgith.target.core.data.contact.ContactSettingsRepository(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+        )
+        val vm = SettingsViewModel(AiConfigRepository(secrets, settings, KeyCheckingFactory()), sources, contacts)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm to settings
     }
