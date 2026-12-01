@@ -5,9 +5,10 @@
     <string name="nav_home">Accueil</string>
     <string name="title_searches">Mes recherches</string>
     <string name="nav_swipe">Tri</string>
-    <string name="nav_letters">Lettres</string>
-    <string name="nav_outbox">Envoi</string>
-    <string name="nav_tracking">Suivi</string>
+    <string name="nav_applications">Candidatures</string>
+    <string name="section_to_send">À envoyer</string>
+    <string name="section_letters">Lettres</string>
+    <string name="section_tracking">Suivi</string>
 
     <string name="title_profile">Profil</string>
     <string name="title_settings">Paramètres</string>

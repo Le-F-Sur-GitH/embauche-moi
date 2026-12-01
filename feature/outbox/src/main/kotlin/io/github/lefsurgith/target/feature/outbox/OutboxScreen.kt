@@ -97,10 +97,28 @@ internal fun OutboxEntry(
                 }
             }
 
-            item { Heading("À valider (${state.deck.size})") }
+            item { Heading("À envoyer (${state.deck.size})") }
             if (state.deck.isEmpty()) {
-                item { Text("Aucune lettre prête à valider. Rien ne part sans votre accord, lettre par lettre.") }
+                item { Text("Aucune lettre prête. Coche des entreprises dans le tri : leurs lettres arriveront ici.") }
             } else {
+                val sendable = state.deck.count { it.canSend }
+                if (sendable > 1) {
+                    item {
+                        io.github.lefsurgith.target.core.designsystem.component.GradientButton(
+                            onClick = viewModel::sendAll,
+                            enabled = !state.busy && state.accounts.isNotEmpty(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Tout envoyer ($sendable)") }
+                    }
+                    item {
+                        Text(
+                            "Relues par une seconde IA. Envoi étalé aux heures de bureau, " +
+                                "dans la limite de chaque boîte. Ou relis-les une par une ci-dessous.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 item {
                     DeckCard(
                         card = state.deck.first(),

@@ -82,7 +82,7 @@ fun TargetApp(
     val handled by androidx.compose.runtime.rememberUpdatedState(onOpenHandle)
     androidx.compose.runtime.LaunchedEffect(openRequest) {
         val request = openRequest ?: return@LaunchedEffect
-        navController.navigateToTopLevel(TopLevelDestination.TRACKING)
+        navController.navigateToSection(ApplicationSection.TRACKING)
         request.siren?.let(navController::navigateToInterview)
         handled()
     }
@@ -100,7 +100,10 @@ fun TargetApp(
     Scaffold(
         modifier = modifier,
         topBar = {
-            if (!ownHeader) {
+            val section = ApplicationSection.entries.firstOrNull { currentDestination.isOn(it.routeClass) }
+            if (section != null) {
+                ApplicationsHeader(section, onSelect = navController::navigateToSection)
+            } else if (!ownHeader) {
                 TopAppBar(
                     title = {
                         Text(
@@ -166,7 +169,7 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
         onOpenProgress = navController::navigateToSearchProgress,
         onOpenEditor = navController::navigateToCampaignEditor,
         onOpenSort = { navController.navigateToTopLevel(TopLevelDestination.SWIPE) },
-        onOpenApplications = { navController.navigateToTopLevel(TopLevelDestination.OUTBOX) },
+        onOpenApplications = { navController.navigateToSection(ApplicationSection.TO_SEND) },
         onOpenSearches = { navController.navigate(SearchRoute) },
         onOpenSetup = { target -> navController.openSetup(target) },
         onOpenProfile = { navController.navigateToProfile(singleTopOptions) },
@@ -187,7 +190,7 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     swipeScreen(
         onOpenDeck = navController::navigateToSwipeDeck,
         onOpenDetails = navController::navigateToCompanyDetail,
-        onOpenApplications = { navController.navigateToTopLevel(TopLevelDestination.LETTERS) },
+        onOpenApplications = { navController.navigateToSection(ApplicationSection.LETTERS) },
         onOpenHome = { navController.navigateToTopLevel(TopLevelDestination.HOME) },
     )
     swipeDeckScreen(onOpenDetails = navController::navigateToCompanyDetail)
@@ -207,7 +210,7 @@ private fun NavHostController.openSetup(target: io.github.lefsurgith.target.feat
     when (target) {
         io.github.lefsurgith.target.feature.search.SetupTarget.PROFILE -> navigateToProfile(singleTopOptions)
         io.github.lefsurgith.target.feature.search.SetupTarget.SETTINGS -> navigateToSettings(singleTopOptions)
-        io.github.lefsurgith.target.feature.search.SetupTarget.OUTBOX -> navigateToTopLevel(TopLevelDestination.OUTBOX)
+        io.github.lefsurgith.target.feature.search.SetupTarget.OUTBOX -> navigateToSection(ApplicationSection.TO_SEND)
     }
 
 private fun NavDestination?.isOn(routeClass: kotlin.reflect.KClass<*>): Boolean =
@@ -224,6 +227,15 @@ private fun NavDestination?.titleRes(topLevel: TopLevelDestination?): Int = when
     isOn(CompanyDetailRoute::class) -> R.string.title_company
     isOn(SwipeDeckRoute::class) -> R.string.nav_swipe
     else -> R.string.app_name
+}
+
+/** Switches between the views of the Candidatures tab, keeping each one's state. */
+private fun NavHostController.navigateToSection(section: ApplicationSection) {
+    navigate(section.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
 
 /** Standard bottom-bar behaviour: one copy per tab, state saved and restored when switching. */

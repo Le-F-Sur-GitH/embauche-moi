@@ -43,12 +43,15 @@ class TargetAppTest {
     private fun navItem(labelRes: Int): SemanticsNodeInteraction =
         compose.onNode(hasText(str(labelRes)) and isSelectable())
 
+    private lateinit var nav: androidx.navigation.NavHostController
+
     @Before
     fun setUp() {
         compose.setContent {
             TargetTheme(dynamicColor = false) {
                 // Profile and settings need Hilt and the encrypted database: stubbed to test the shell.
-                TargetApp(navGraph = {
+                nav = androidx.navigation.compose.rememberNavController()
+                TargetApp(navController = nav, navGraph = {
                     composable<HomeRoute> { Text(SEARCH_STUB) }
                     composable<SwipeRoute> { Text("swipe-destination") }
                     composable<LettersRoute> { Text(LETTERS_STUB) }
@@ -68,29 +71,27 @@ class TargetAppTest {
     }
 
     @Test
-    fun bottomBarNavigatesToLetters() {
-        navItem(R.string.nav_letters).performClick()
+    fun bottomBarNavigatesToApplications() {
+        navItem(R.string.nav_applications).performClick()
 
-        compose.onNodeWithText(LETTERS_STUB).assertIsDisplayed()
-        navItem(R.string.nav_letters).assertIsSelected()
+        compose.onNodeWithText("outbox-destination").assertIsDisplayed()
+        navItem(R.string.nav_applications).assertIsSelected()
     }
 
     @Test
-    fun settingsActionOpensSettingsWithBackButton() {
-        // Home draws its own header: the shared top bar and its actions show on the other tabs.
-        navItem(R.string.nav_letters).performClick()
-        compose.onNodeWithContentDescription(str(R.string.action_open_settings)).performClick()
+    fun settingsOpenWithTitleAndBackButton() {
+        // Home draws its own header with the settings and profile buttons: opened here directly.
+        compose.runOnUiThread { nav.navigate(SettingsRoute) }
 
         compose.onNodeWithText(SETTINGS_STUB).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.title_settings)).assertIsDisplayed()
         compose.onNodeWithContentDescription(str(R.string.action_back)).performClick()
-        compose.onNodeWithText(LETTERS_STUB).assertIsDisplayed()
+        compose.onNodeWithText(SEARCH_STUB).assertIsDisplayed()
     }
 
     @Test
-    fun profileActionOpensProfile() {
-        navItem(R.string.nav_letters).performClick()
-        compose.onNodeWithContentDescription(str(R.string.action_open_profile)).performClick()
+    fun profileOpensWithTitle() {
+        compose.runOnUiThread { nav.navigate(ProfileRoute) }
         compose.onNodeWithText(PROFILE_STUB).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.title_profile)).assertIsDisplayed()
     }

@@ -76,6 +76,29 @@ class OutboxViewModel @Inject constructor(
     /** Right swipe: queued, never sent at once. */
     fun send(card: LetterCard) = act { outbox.send(card) ?: "Candidature programmée pour ${card.legalName}." }
 
+    /**
+     * "Tout envoyer": every letter already checked by the second AI is queued. The send queue
+     * spreads them over office hours within each mailbox's daily quota.
+     */
+    fun sendAll() = act {
+        val cards = state.value.deck.filter { it.canSend }
+        var queued = 0
+        var firstProblem: String? = null
+        cards.forEach { card ->
+            val problem = outbox.send(card)
+            if (problem == null) {
+                queued++
+            } else if (firstProblem == null) {
+                firstProblem = problem
+            }
+        }
+        when {
+            queued > 0 -> "$queued candidatures programmées, grand fou."
+            firstProblem != null -> firstProblem!!
+            else -> "Aucune lettre avec une adresse d'envoi pour l'instant."
+        }
+    }
+
     fun reject(card: LetterCard) = act {
         outbox.reject(card)
         "Lettre écartée."
