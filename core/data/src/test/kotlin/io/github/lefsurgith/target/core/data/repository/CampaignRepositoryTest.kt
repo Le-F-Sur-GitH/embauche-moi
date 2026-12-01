@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import io.github.lefsurgith.target.core.database.TargetDatabase
 import io.github.lefsurgith.target.core.database.entity.CvDocumentEntity
+import io.github.lefsurgith.target.core.model.campaign.Campaign
 import io.github.lefsurgith.target.core.model.campaign.CampaignStatus
 import io.github.lefsurgith.target.core.model.campaign.ContractType
 import io.github.lefsurgith.target.core.model.campaign.NafLevel
@@ -70,7 +71,7 @@ class CampaignRepositoryTest {
         val c = repo.get(repo.create("  Ma campagne "))!!
         assertThat(c.name).isEqualTo("Ma campagne")
         assertThat(c.status).isEqualTo(CampaignStatus.DRAFT)
-        assertThat(c.threshold).isEqualTo(70)
+        assertThat(c.threshold).isEqualTo(Campaign.DEFAULT_THRESHOLD)
         assertThat(c.weights.total).isEqualTo(100)
         assertThat(c.reapplyAfterMonths).isEqualTo(6)
     }

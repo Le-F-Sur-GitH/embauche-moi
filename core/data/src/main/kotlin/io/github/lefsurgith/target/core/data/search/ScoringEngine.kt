@@ -70,6 +70,7 @@ class ScoringEngine @Inject constructor(
 
     suspend fun estimate(campaignId: Long): ScoringEstimate {
         val campaign = requireNotNull(campaigns.get(campaignId))
+        companies.requeueFailedScores(campaignId)
         val kept = companies.keptWithCompany(campaignId)
         val sample = kept.firstOrNull()?.let { input(campaign, it, candidateText(campaign)) }
         return ScoringEstimate(
@@ -86,6 +87,7 @@ class ScoringEngine @Inject constructor(
         val campaign = requireNotNull(campaigns.get(campaignId)) { "Unknown campaign $campaignId" }
         scoring.missingConfiguration()?.let { throw ScoringStopped(it) }
         val candidate = candidateText(campaign)
+        companies.requeueFailedScores(campaignId)
         setRun(campaignId, RunState.RUNNING, null)
         // Best pre-ranked companies first, one batch at a time: the user sorts them before paying for more.
         val todo = companies.keptWithCompany(campaignId).take(BATCH_SIZE)
@@ -197,9 +199,10 @@ class ScoringEngine @Inject constructor(
             is AiFailure.NotConfigured -> throw ScoringStopped(reason.userMessage())
 
             is AiFailure.Provider -> when {
-                // No credit or a refused key concerns every company: stop and say why, instead of
-                // marking each company as unscorable.
-                reason.error == LlmError.QuotaExhausted || reason.error == LlmError.Unauthorized -> {
+                // No credit, a refused key or a rejected request (retired model, bad parameter) concerns
+                // every company: stop and say why, instead of marking each company as unscorable.
+                reason.error == LlmError.QuotaExhausted || reason.error == LlmError.Unauthorized ||
+                    reason.error is LlmError.InvalidRequest -> {
                     setRun(campaign.id, RunState.FAILED, reason.userMessage())
                     throw ScoringStopped(reason.userMessage())
                 }
@@ -367,7 +370,7 @@ class ScoringEngine @Inject constructor(
 
     companion object {
         /** Companies scored per batch, best pre-ranked first. */
-        const val BATCH_SIZE = 100
+        const val BATCH_SIZE = 300
 
         /** Companies scored at the same time. The budget is checked before each one starts. */
         const val PARALLEL_COMPANIES = 8

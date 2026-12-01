@@ -4,6 +4,33 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.3] - 2026-12-01
+
+### Corrigé
+- Aucune entreprise proposée au tri : quand le modèle choisi n'existe plus chez le fournisseur
+  (par exemple « gemini-2.5-flash », retiré par Google) ou que la requête est refusée, chaque
+  entreprise recevait 0/100 et était écartée. La notation s'arrête maintenant dès la première
+  erreur de ce type et dit quel modèle changer dans Paramètres.
+- Les entreprises écartées à tort par ces erreurs reviennent automatiquement dans la file à noter.
+- Une adresse de source recopiée par l'IA avec une petite différence (barre finale, « www »,
+  http ou https) est reconnue ; une raison citant une source inconnue est retirée seule au lieu
+  de faire échouer toute la note.
+
+### Modifié
+- Notation pensée pour la candidature en nombre : l'IA n'écarte plus que les cibles clairement
+  inadaptées (structure fermée, aucun salarié, cabinet de recrutement, activité sans place pour
+  le poste). Une information absente, fréquente quand l'entreprise n'a pas de site lisible, rend
+  le critère neutre au lieu de faire chuter la note.
+- La contre-vérification ne bloque plus que les erreurs graves (fait inventé ou contredit, motif
+  de rejet ignoré) ; en cas de doute, elle laisse passer.
+- Seuil par défaut abaissé de 70 à 50, réglable dès 30.
+- 300 entreprises notées par paquet au lieu de 100.
+
+### Ajouté
+- Résultats d'une campagne : carte « Écartées par l'IA » avec le nombre par motif (note sous le
+  seuil, jugée inadaptée, refusée par la contre-vérification, notation impossible) et le détail
+  de chaque entreprise.
+
 ## [1.3.2] - 2026-12-01
 
 ### Corrigé

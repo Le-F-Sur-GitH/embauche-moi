@@ -12,8 +12,8 @@ android {
 
     defaultConfig {
         applicationId = "io.github.lefsurgith.target"
-        versionCode = 6
-        versionName = "1.3.2"
+        versionCode = 7
+        versionName = "1.3.3"
     }
 
     // Release signing from an untracked keystore.properties (see README); unsigned without it.

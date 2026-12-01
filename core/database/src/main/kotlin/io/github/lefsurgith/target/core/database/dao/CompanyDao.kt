@@ -240,6 +240,31 @@ interface CompanyDao {
         swipedAt: Long?,
     )
 
+    /**
+     * Companies whose scoring failed on a provider error (retired model, no credit...) go back to the
+     * queue: such a failure says nothing about the company. Unusable answers stay judged. Returns how many were requeued.
+     */
+    @Transaction
+    suspend fun requeueFailedScores(campaignId: Long): Int {
+        val sirens = failedScoreSirens(campaignId)
+        sirens.forEach {
+            setStatus(campaignId, it, CandidateStatus.KEPT, null, null)
+            deleteScore(campaignId, it)
+        }
+        return sirens.size
+    }
+
+    @Query(
+        """
+        SELECT s.siren FROM company_score s JOIN campaign_company cc ON cc.campaign_id = s.campaign_id AND cc.siren = s.siren
+        WHERE s.campaign_id = :campaignId AND cc.status = 'SCORED' AND s.review_issues_json LIKE '%Notation impossible%' AND s.review_issues_json NOT LIKE '%inexploitable%'
+        """,
+    )
+    suspend fun failedScoreSirens(campaignId: Long): List<String>
+
+    @Query("DELETE FROM company_score WHERE campaign_id = :campaignId AND siren = :siren")
+    suspend fun deleteScore(campaignId: Long, siren: String)
+
     /** Proposed companies, best score first. */
     @Transaction
     @Query(
@@ -249,6 +274,16 @@ interface CompanyDao {
         """,
     )
     fun observeProposed(campaignId: Long): Flow<List<CandidateWithCompany>>
+
+    /** Companies the AI scored but did not propose, best score first. */
+    @Transaction
+    @Query(
+        """
+        SELECT cc.* FROM campaign_company cc JOIN company_score s ON s.campaign_id = cc.campaign_id AND s.siren = cc.siren
+        WHERE cc.campaign_id = :campaignId AND cc.status = 'SCORED' ORDER BY s.score DESC, cc.siren
+        """,
+    )
+    fun observeScoredOut(campaignId: Long): Flow<List<CandidateWithCompany>>
 
     @Query("SELECT * FROM company_score WHERE campaign_id = :campaignId")
     fun observeScores(campaignId: Long): Flow<List<CompanyScoreEntity>>

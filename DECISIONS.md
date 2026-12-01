@@ -95,6 +95,19 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   extraits conservés avec leur adresse.
 - **Notation sourcée** : chaque raison cite l'adresse exacte d'un extrait ; une raison sans source
   est refusée. Un second modèle contre-vérifie ; en cas de désaccord, l'entreprise est écartée.
+- **Candidature en nombre** : la notation écarte les cibles clairement inadaptées, elle ne
+  sélectionne pas les cibles parfaites. Une information absente rend un critère neutre ; le rejet
+  exige un motif net tiré des sources. La contre-vérification ne bloque que les erreurs graves et
+  laisse passer en cas de doute. Seuil par défaut 50 (minimum 30), paquets de 300. Le tri par
+  l'utilisateur et la validation lettre par lettre restent le filtre final.
+  Les adresses sont comparées sans tenir compte de « www », du protocole ni de la barre finale ;
+  une raison sans source fournie est retirée, la note n'échoue que s'il n'en reste aucune.
+- **Erreur du fournisseur pendant la notation** : clé refusée, crédit épuisé ou requête rejetée
+  (modèle retiré, paramètre refusé) concernent toutes les entreprises. La notation s'arrête avec
+  un message, sans juger personne ; les entreprises déjà marquées « notation impossible » pour
+  cette raison sont remises à noter au lancement suivant. Une réponse inexploitable, elle, reste
+  un jugement sur l'entreprise. Le détail des entreprises écartées par l'IA est visible dans les
+  résultats de la campagne.
 - **Signaux de recrutement** (France Travail, La Bonne Boîte, La bonne alternance) rattachés
   uniquement par SIRET, jamais par nom. Ils peuvent augmenter une note, jamais exclure.
 

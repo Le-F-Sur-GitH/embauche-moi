@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.lefsurgith.target.core.data.repository.CampaignRepository
 import io.github.lefsurgith.target.core.data.repository.KeptCompany
+import io.github.lefsurgith.target.core.data.repository.ScoredOutCompany
 import io.github.lefsurgith.target.core.data.repository.SearchRepository
 import io.github.lefsurgith.target.core.data.repository.SearchRunInfo
 import io.github.lefsurgith.target.core.data.repository.SwipeRepository
@@ -30,6 +31,7 @@ data class ResultsUiState(
     val rejections: Map<RejectionReason, Int> = emptyMap(),
     val message: String? = null,
     val estimate: ScoringEstimate? = null,
+    val scoredOut: List<ScoredOutCompany> = emptyList(),
 ) {
     val canSearch: Boolean get() = campaign?.status == CampaignStatus.READY
 }
@@ -51,9 +53,9 @@ class CampaignResultsViewModel @Inject constructor(
         search.run(campaignId),
         search.kept(campaignId),
         search.rejectionCounts(campaignId),
-        combine(message, estimate) { m, e -> m to e },
-    ) { campaign, run, kept, rejections, (msg, est) ->
-        ResultsUiState(false, campaign, run, kept, rejections, msg, est)
+        combine(message, estimate, search.scoredOut(campaignId)) { m, e, out -> Triple(m, e, out) },
+    ) { campaign, run, kept, rejections, (msg, est, out) ->
+        ResultsUiState(false, campaign, run, kept, rejections, msg, est, out)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ResultsUiState())
 
     fun start() {

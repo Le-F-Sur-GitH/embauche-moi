@@ -68,8 +68,8 @@ data class Campaign(
     val updatedAtEpochMillis: Long = 0,
 ) {
     companion object {
-        const val DEFAULT_THRESHOLD = 70
-        const val MIN_THRESHOLD = 50
+        const val DEFAULT_THRESHOLD = 50
+        const val MIN_THRESHOLD = 30
         const val DEFAULT_REAPPLY_MONTHS = 6
         const val DEFAULT_AI_BUDGET_USD = 5.0
 

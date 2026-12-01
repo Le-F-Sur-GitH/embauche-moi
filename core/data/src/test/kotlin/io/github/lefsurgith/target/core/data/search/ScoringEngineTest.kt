@@ -59,20 +59,34 @@ class ScoringEngineTest {
     /** Score answer per SIREN, and whether the reviewer agrees. */
     private val scores = mutableMapOf<String, Int>()
     private var noCredit = false
+    private var retiredModel = false
     private val reviewerAgrees = mutableMapOf<String, Boolean>()
     private var citeUnknownSource = false
+    private var citeVariantSource = false
 
     private val model = object : LlmProvider {
         override val id = "fake"
         override suspend fun complete(request: LlmRequest): LlmResult {
+            if (retiredModel) {
+                return LlmResult.Failure(io.github.lefsurgith.target.core.ai.LlmError.InvalidRequest(404, null), 1)
+            }
             if (noCredit) return LlmResult.Failure(io.github.lefsurgith.target.core.ai.LlmError.QuotaExhausted, 1)
             val siren = scores.keys.first { request.user.contains(it) }
             val text = if (request.system.contains("contre-vérifies")) {
                 """{"agrees":${reviewerAgrees[siren] ?: true},"issues":[]}"""
             } else {
-                val url = if (citeUnknownSource) "https://invente.example/" else site
+                val url = when {
+                    citeUnknownSource -> "https://invente.example/"
+                    citeVariantSource -> "http://www.exemple-logiciel.fr"
+                    else -> site
+                }
+                val extra = if (citeVariantSource) {
+                    """,{"text":"Raison inventée","source_url":"https://invente.example/"}"""
+                } else {
+                    ""
+                }
                 """{"siren":"$siren","score":${scores.getValue(siren)},"verdict":"KEEP",
-                   "reasons":[{"text":"Éditeur de logiciels de planification","source_url":"$url"}],
+                   "reasons":[{"text":"Éditeur de logiciels de planification","source_url":"$url"}$extra],
                    "red_flags":[],"target_service":"Direction technique"}"""
             }
             return LlmResult.Success(text, TokenUsage(10_000, 1_000), 1)
@@ -146,7 +160,7 @@ class ScoringEngineTest {
 
     @Test
     fun proposesOnlyAboveThresholdWithReviewerAgreement() = runTest(timeout = 3.minutes) {
-        scores += mapOf("552100554" to 85, "542051180" to 60, "732829320" to 90)
+        scores += mapOf("552100554" to 85, "542051180" to 40, "732829320" to 90)
         reviewerAgrees["732829320"] = false
         val (engine, id) = setup()
 
@@ -234,6 +248,47 @@ class ScoringEngineTest {
         assertThat(error.message).contains("facturation")
         // Nothing was judged: both companies wait for scoring once the account is fixed.
         assertThat(db.companyDao().countByStatus(id, CandidateStatus.KEPT)).isEqualTo(2)
+    }
+
+    @Test
+    fun retiredModelStopsScoringAndPastFailuresAreScoredAgain() = runTest(timeout = 3.minutes) {
+        scores += mapOf("552100554" to 85, "542051180" to 85)
+        retiredModel = true
+        val (engine, id) = setup()
+
+        val error =
+            assertThrows(ScoringStopped::class.java) {
+                kotlinx.coroutines.runBlocking { engine.run(id) { _, _, _ -> } }
+            }
+        assertThat(error.message).contains("n'existe plus")
+        assertThat(db.companyDao().countByStatus(id, CandidateStatus.KEPT)).isEqualTo(2)
+
+        // A company marked unscorable by an older version comes back once the model works again.
+        db.companyDao().setStatus(id, "552100554", CandidateStatus.SCORED, null, null)
+        db.companyDao().upsertScore(
+            io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity(
+                id, "552100554", 0, "REJECT", "[]", "[]", "", false,
+                """["Notation impossible : Requête refusée par Google Gemini (erreur 404)."]""", "", null, 1,
+            ),
+        )
+        retiredModel = false
+        engine.run(id) { _, _, _ -> }
+        assertThat(db.companyDao().countByStatus(id, CandidateStatus.PROPOSED)).isEqualTo(2)
+    }
+
+    @Test
+    fun sourceUrlsCopiedWithSmallDifferencesAreAccepted() = runTest(timeout = 3.minutes) {
+        scores["552100554"] = 85
+        citeVariantSource = true
+        val (engine, id) = setup()
+
+        engine.run(id) { _, _, _ -> }
+
+        assertThat(db.companyDao().countByStatus(id, CandidateStatus.PROPOSED)).isEqualTo(1)
+        // The reason citing a source that was not provided is dropped, the other one keeps the exact URL.
+        val reasons = db.companyDao().getScore(id, "552100554")!!.reasonsJson
+        assertThat(reasons).contains(site)
+        assertThat(reasons).doesNotContain("invente.example")
     }
 }
 

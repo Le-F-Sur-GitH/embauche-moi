@@ -24,6 +24,10 @@ private fun providerMessage(provider: String, model: String, error: LlmError): S
 
     is LlmError.Network -> "Pas de connexion à $provider. Vérifiez le réseau."
 
+    is LlmError.InvalidRequest if error.status == 404 ->
+        "Le modèle « $model » n'existe plus chez $provider. Choisissez-en un autre dans Paramètres, " +
+            "rubrique Modèle par tâche."
+
     is LlmError.InvalidRequest ->
         "Requête refusée par $provider (erreur ${error.status}). Vérifiez le nom du modèle « $model »."
 

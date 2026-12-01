@@ -153,15 +153,17 @@ class ScoringService @Inject constructor(
         if (dto.score !in 0..100) throw InvalidAiOutput("note hors de 0 à 100")
         val verdict = runCatching { ScoreVerdict.valueOf(dto.verdict) }.getOrNull()
             ?: throw InvalidAiOutput("verdict inconnu ${dto.verdict}")
-        val allowed = input.sources.map { it.url }.toSet()
-        val reasons = dto.reasons.map {
+        // Models copy URLs with small differences (trailing slash, www, http/https): matched to the
+        // provided source. A reason citing no provided source is dropped; with none left, the answer fails.
+        val allowed = input.sources.associateBy({ urlKey(it.url) }, { it.url })
+        val given = dto.reasons.map {
             SourcedReason(it.text.trim(), it.sourceUrl.trim())
         }.filter { it.text.isNotEmpty() }
-        val unsourced = reasons.filter { it.sourceUrl !in allowed }
-        if (unsourced.isNotEmpty()) {
-            throw InvalidAiOutput("raisons sans source fournie : ${unsourced.joinToString { it.sourceUrl }.take(200)}")
+        val reasons = given.mapNotNull { r -> allowed[urlKey(r.sourceUrl)]?.let { r.copy(sourceUrl = it) } }
+        if (given.isEmpty()) throw InvalidAiOutput("aucune raison donnée")
+        if (reasons.isEmpty()) {
+            throw InvalidAiOutput("raisons sans source fournie : ${given.joinToString { it.sourceUrl }.take(200)}")
         }
-        if (reasons.isEmpty()) throw InvalidAiOutput("aucune raison donnée")
         if (reasons.size > MAX_ITEMS) throw InvalidAiOutput("plus de $MAX_ITEMS raisons")
         return ScoreResult(
             score = dto.score,
@@ -171,6 +173,9 @@ class ScoringService @Inject constructor(
             targetService = dto.targetService.trim().ifEmpty { "Ressources humaines" },
         )
     }
+
+    private fun urlKey(url: String): String = url.trim().lowercase()
+        .removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')
 
     private fun sourcesText(sources: List<ScoringSource>): String {
         val budget = MAX_SOURCES_CHARS / maxOf(sources.size, 1)
@@ -194,8 +199,8 @@ class ScoringService @Inject constructor(
     private data class ReviewDto(val agrees: Boolean, val issues: List<String> = emptyList())
 
     companion object {
-        val SCORE_PROMPT = PromptId("score_company", 3)
-        val REVIEW_PROMPT = PromptId("score_review", 2)
+        val SCORE_PROMPT = PromptId("score_company", 4)
+        val REVIEW_PROMPT = PromptId("score_review", 3)
         const val MAX_ITEMS = 5
 
         /** Total text of the sources sent per company (about 4,000 tokens). */

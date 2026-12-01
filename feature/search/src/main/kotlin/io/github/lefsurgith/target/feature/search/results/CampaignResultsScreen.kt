@@ -26,11 +26,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -39,8 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.repository.KeptCompany
+import io.github.lefsurgith.target.core.data.repository.ScoredOutCompany
 import io.github.lefsurgith.target.core.data.search.CompanySearchEngine
 import io.github.lefsurgith.target.core.data.search.RunState
+import io.github.lefsurgith.target.core.data.search.ScoringEngine
 import io.github.lefsurgith.target.core.data.search.SearchPhase
 import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
@@ -114,6 +119,9 @@ internal fun CampaignResultsScreen(
                     (state.run.phase == SearchPhase.DONE || state.run.phase == SearchPhase.SCORE)
                 ) {
                     item { ScoringCard(state, onLoadEstimate = onLoadEstimate, onScore = onScore) }
+                }
+                if (state.scoredOut.isNotEmpty()) {
+                    item { ScoredOutCard(state.scoredOut) }
                 }
                 if (state.rejections.isNotEmpty()) {
                     item { RejectionsCard(state.rejections) }
@@ -205,7 +213,7 @@ private fun ScoringCard(
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Noter avec l'IA", style = MaterialTheme.typography.titleMedium)
-            val batch = estimate?.companies ?: minOf(state.kept.size, 100)
+            val batch = estimate?.companies ?: minOf(state.kept.size, ScoringEngine.BATCH_SIZE)
             Text(
                 "${state.kept.size} entreprises restent à noter. L'IA note d'abord les $batch plus prometteuses " +
                     "(taille, recrutement en cours, distance), chaque note étant contre-vérifiée. Triez-les, puis " +
@@ -251,6 +259,35 @@ private fun RejectionsCard(
                 Row {
                     Text(reason.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text("$count", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoredOutCard(items: List<ScoredOutCompany>, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Écartées par l'IA (${items.size})", style = MaterialTheme.typography.titleMedium)
+            items.groupingBy { it.cause }.eachCount().entries.sortedByDescending { it.value }.forEach { (cause, n) ->
+                Row {
+                    Text(cause.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("$n", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            TextButton(onClick = { open = !open }) { Text(if (open) "Masquer le détail" else "Voir le détail") }
+            if (open) {
+                items.forEach { item ->
+                    HorizontalDivider()
+                    Text(
+                        "${item.company.legalName} · ${item.score}/100 · ${item.cause.label}",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    item.why.take(3).forEach {
+                        Text("- $it", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
