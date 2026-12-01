@@ -4,6 +4,15 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.3] - 2026-12-01
+
+### Ajouté
+- Bilan de la notation dans les résultats de chaque campagne : combien d'entreprises sont proposées
+  au tri, combien sont sous le seuil, refusées par la contre-vérification ou impossibles à noter, et
+  pourquoi.
+- Liste des entreprises notées mais pas proposées, avec leur note et leur raison, et un bouton
+  « Ajouter au tri » pour décider soi-même (rien n'est envoyé).
+
 ## [1.3.2] - 2026-12-01
 
 ### Corrigé

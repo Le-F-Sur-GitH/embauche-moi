@@ -96,6 +96,28 @@ class SwipeRepository @Inject constructor(
             }
         }
 
+    /** Companies scored but not proposed, with their score, so the user can see why and decide. */
+    fun scoredNotProposed(campaignId: Long): Flow<List<SwipeCard>> =
+        combine(companies.observeScoredNotProposed(campaignId), companies.observeScores(campaignId)) { rows, scores ->
+            val bySiren = scores.associateBy { it.siren }
+            rows.mapNotNull { row ->
+                val score = bySiren[row.candidate.siren] ?: return@mapNotNull null
+                SwipeCard(
+                    row.company.asModel(),
+                    row.candidate.establishment(),
+                    row.candidate.distanceKm,
+                    score.toModel(),
+                )
+            }
+        }
+
+    /** Number of companies waiting in the sorting deck. */
+    fun proposedCount(campaignId: Long): Flow<Int> = proposedCounts.map { it[campaignId] ?: 0 }
+
+    /** The user's own decision: put a scored company in the sorting deck. Nothing is sent. */
+    suspend fun proposeAnyway(campaignId: Long, siren: String) =
+        companies.setStatus(campaignId, siren, CandidateStatus.PROPOSED, null, null)
+
     fun score(campaignId: Long, siren: String): Flow<CompanyScore?> =
         companies.observeScore(campaignId, siren).map { it?.toModel() }
 

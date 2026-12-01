@@ -18,6 +18,10 @@ data class PlannedQuery(
     val longitude: Double? = null,
     val radiusKm: Double? = null,
     val sizeBands: List<String> = emptyList(),
+    /** Communes of a radius zone (the API's radius search ignores the size filter). */
+    val communes: List<String> = emptyList(),
+    val originLatitude: Double? = null,
+    val originLongitude: Double? = null,
     val nextPage: Int = 1,
     val totalPages: Int? = null,
     val done: Boolean = false,
@@ -33,6 +37,12 @@ data class PlannedQuery(
             null
         },
         sizeBands = sizeBands,
+        communes = communes,
+        origin = if (originLatitude != null && originLongitude != null) {
+            CompanyQuery.Origin(originLatitude, originLongitude)
+        } else {
+            null
+        },
     )
 }
 
@@ -66,23 +76,43 @@ class SearchPlanner(private val referential: ReferentialRepository) {
         val bands = c.sizes.map { it.code }.filter { it != "NN" }.sortedDescending()
         val bandGroups: List<List<String>> = if (bands.isEmpty()) listOf(emptyList()) else bands.map { listOf(it) }
         val zones = c.zones.ifEmpty { listOf(Zone.France) }
+        // A radius zone becomes the list of its communes, a few dozen per query.
+        val communesOf = zones.filterIsInstance<Zone.Radius>().associateWith { zone ->
+            referential.communesWithin(zone.latitude, zone.longitude, zone.radiusKm.toDouble())
+                .chunked(COMMUNES_PER_QUERY)
+        }
         val queries = mutableListOf<PlannedQuery>()
         for (band in bandGroups) {
             for ((codes, section) in nafGroups) {
                 for (zone in zones) {
                     val base = PlannedQuery(nafCodes = codes, nafSection = section, sizeBands = band)
                     queries += when (zone) {
-                        Zone.France -> base
+                        Zone.France -> listOf(base)
 
-                        is Zone.Department -> base.copy(department = zone.code)
+                        is Zone.Department -> listOf(base.copy(department = zone.code))
 
-                        is Zone.Region -> base.copy(region = zone.code)
+                        is Zone.Region -> listOf(base.copy(region = zone.code))
 
-                        is Zone.Radius -> base.copy(
-                            latitude = zone.latitude,
-                            longitude = zone.longitude,
-                            radiusKm = zone.radiusKm.toDouble().coerceAtMost(CompanyQuery.MAX_RADIUS_KM),
-                        )
+                        is Zone.Radius -> {
+                            val chunks = communesOf[zone].orEmpty()
+                            if (chunks.isEmpty()) {
+                                listOf(
+                                    base.copy(
+                                        latitude = zone.latitude,
+                                        longitude = zone.longitude,
+                                        radiusKm = zone.radiusKm.toDouble().coerceAtMost(CompanyQuery.MAX_RADIUS_KM),
+                                    ),
+                                )
+                            } else {
+                                chunks.map {
+                                    base.copy(
+                                        communes = it,
+                                        originLatitude = zone.latitude,
+                                        originLongitude = zone.longitude,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -93,5 +123,8 @@ class SearchPlanner(private val referential: ReferentialRepository) {
     companion object {
         /** Keeps URLs short; the API takes a comma-separated list. */
         const val NAF_CODES_PER_QUERY = 20
+
+        /** About 400 characters of commune codes per URL. */
+        const val COMMUNES_PER_QUERY = 60
     }
 }

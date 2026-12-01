@@ -22,11 +22,20 @@ data class CompanyQuery(
     val nafSection: String? = null,
     val department: String? = null,
     val region: String? = null,
-    /** Radius search (`near_point`), at most [MAX_RADIUS_KM]. */
+    /**
+     * Radius search (`near_point`), at most [MAX_RADIUS_KM]. Last resort only: that endpoint ignores
+     * the size filter, so a radius zone is asked as a list of [communes] instead.
+     */
     val near: Near? = null,
     val sizeBands: List<String> = emptyList(),
+    /** INSEE commune codes (`code_commune`); every other filter, size included, still applies. */
+    val communes: List<String> = emptyList(),
+    /** Centre of a radius zone: of a company's matching establishments, the closest one is kept. */
+    val origin: Origin? = null,
 ) {
     data class Near(val latitude: Double, val longitude: Double, val radiusKm: Double)
+
+    data class Origin(val latitude: Double, val longitude: Double)
 
     companion object {
         const val MAX_RADIUS_KM = 50.0
@@ -114,6 +123,7 @@ class RechercheEntreprisesClient @Inject constructor(
         }
         query.nafSection?.let { builder.addQueryParameter("section_activite_principale", it) }
         query.department?.let { builder.addQueryParameter("departement", it) }
+        if (query.communes.isNotEmpty()) builder.addQueryParameter("code_commune", query.communes.joinToString(","))
         query.region?.let { builder.addQueryParameter("region", it) }
         if (query.sizeBands.isNotEmpty()) {
             builder.addQueryParameter("tranche_effectif_salarie", query.sizeBands.joinToString(","))
@@ -175,9 +185,21 @@ class RechercheEntreprisesClient @Inject constructor(
                     .distinct(),
             )
             // The establishment that matched the zone: never the head office by default (homonym trap).
-            val matching = matching_etablissements.firstOrNull { it.etat_administratif != "F" }
+            val open = matching_etablissements.filter { it.etat_administratif != "F" }
+            val origin = query.origin
+            val nearest = origin?.let { o ->
+                open.mapNotNull { e ->
+                    val lat = e.latitude?.toDoubleOrNull() ?: return@mapNotNull null
+                    val lon = e.longitude?.toDoubleOrNull() ?: return@mapNotNull null
+                    e to (lat - o.latitude) * (lat - o.latitude) + (lon - o.longitude) * (lon - o.longitude)
+                }.minByOrNull { it.second }?.first
+            }
+            val located = query.department != null || query.region != null || query.near != null ||
+                query.communes.isNotEmpty()
+            val matching = nearest
+                ?: open.firstOrNull()
                 ?: matching_etablissements.firstOrNull()
-                ?: siege.takeIf { query.department == null && query.region == null && query.near == null }
+                ?: siege.takeIf { !located }
                 ?: return null
             return CompanyHit(company, matching.toEstablishment())
         }

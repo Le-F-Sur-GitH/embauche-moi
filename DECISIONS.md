@@ -98,6 +98,10 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 - **Signaux de recrutement** (France Travail, La Bonne Boîte, La bonne alternance) rattachés
   uniquement par SIRET, jamais par nom. Ils peuvent augmenter une note, jamais exclure.
 
+- **Bilan de notation visible** : une entreprise notée mais non proposée n'est plus invisible. Ses
+  notes et raisons sont affichées, et l'utilisateur peut l'ajouter au tri lui-même ; c'est sa
+  décision, et l'envoi reste soumis à toutes les autres vérifications.
+
 ## Lettres
 
 - Rédaction à partir du CV validé et des extraits du site ; chaque fait sur l'entreprise renvoie à

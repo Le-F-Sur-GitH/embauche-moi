@@ -77,7 +77,7 @@ class CompanySearchEngine @Inject constructor(
         val campaign = requireNotNull(campaigns.get(campaignId)) { "Unknown campaign $campaignId" }
         require(campaign.status == CampaignStatus.READY) { "Campaign $campaignId is not ready" }
         val plan = SearchPlanner(referential).plan(campaign)
-        companies.resetVerdicts(campaignId)
+        companies.clearUndecided(campaignId)
         companies.upsertRun(
             SearchRunEntity(
                 campaignId = campaignId,

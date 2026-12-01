@@ -44,6 +44,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -70,6 +71,8 @@ class DemoDataReceiver : BroadcastReceiver() {
         fun crawler(): io.github.lefsurgith.target.core.network.crawl.SiteCrawler
 
         fun logos(): io.github.lefsurgith.target.core.data.search.LogoStore
+
+        fun search(): io.github.lefsurgith.target.core.data.repository.SearchRepository
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -77,6 +80,10 @@ class DemoDataReceiver : BroadcastReceiver() {
         val deps = EntryPointAccessors.fromApplication(context.applicationContext, Deps::class.java)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                if (intent.action == SEARCH_PROBE_ACTION) {
+                    probeSearch(deps)
+                    return@launch
+                }
                 if (intent.action == PROBE_ACTION) {
                     probeLogos(intent.getStringExtra("urls").orEmpty().split(','), deps)
                     return@launch
@@ -292,6 +299,30 @@ class DemoDataReceiver : BroadcastReceiver() {
             )
             d.color?.let { saveLogo(context, d.siren, it) }
         }
+        // Scored but not proposed: below the threshold, and one whose scoring failed (no AI credit).
+        listOf(
+            Triple("900900017", "TRANSPORTS DU LITTORAL", 62),
+            Triple("901000013", "BOULANGERIES DU SOLEIL", 48),
+            Triple("901100012", "GARAGE MODERNE DE PROVENCE", 0),
+        ).forEach { (siren, name, score) ->
+            companies.upsertRegisterData(siren, name, name, "49.41A", "21", "5710", false, false, true, null, null, false, "", now)
+            companies.insertCandidate(
+                CampaignCompanyEntity(
+                    id, siren, siren + "00019", "1 rue de l'Exemple", "13100", "Aix-en-Provence", "13", 43.5, 5.4,
+                    true, true, 8.0, CandidateStatus.SCORED, "", now - day,
+                ),
+            )
+            val failed = score == 0
+            companies.upsertScore(
+                CompanyScoreEntity(
+                    id, siren, score, if (failed) "REJECT" else "KEEP",
+                    if (failed) "[]" else """[{"text":"Activité de transport avec 2 dépôts, informatique sous-traitée.","sourceUrl":"https://exemple.example/"}]""",
+                    "[]", "Ressources humaines", false,
+                    if (failed) "[\"Notation impossible : Gemini refuse : plus de crédit, ou facturation non activée.\"]" else "[]",
+                    "GEMINI/gemini-flash", null, now,
+                ),
+            )
+        }
         // Three companies already have their letter; one is sent and answered, one is planned.
         demo.take(3).forEachIndexed { i, d ->
             companies.upsertLetter(
@@ -407,7 +438,45 @@ class DemoDataReceiver : BroadcastReceiver() {
         android.util.Log.d("TargetLogo", "RESULT $ok / ${urls.count { it.isNotBlank() }}")
     }
 
+    /** Development only: a real search on public data (no AI), logging where companies are dropped. */
+    private suspend fun probeSearch(deps: Deps) {
+        val log = { m: String -> android.util.Log.d("TargetSearch", m) }
+        val campaigns = deps.campaigns()
+        val cvId = deps.cvs().observeDocuments().first().firstOrNull()?.id
+        val id = campaigns.create("Sonde recherche")
+        val c = campaigns.get(id)!!
+        campaigns.save(
+            c.copy(
+                cvId = cvId,
+                criteria = c.criteria.copy(
+                    contracts = setOf(ContractType.ALTERNANCE),
+                    romeJobs = listOf(RomeRef("M1801", "Administrateur / Administratrice systèmes et réseaux")),
+                    allSectors = true,
+                    zones = listOf(Zone.Radius("Hyères", "83069", "83400", 43.1204, 6.1286, 30)),
+                    sizes = EmployeeBand.entries.filter { it.code >= "21" && it.code != "NN" }.toSet(),
+                ),
+            ),
+        )
+        log("ready=${campaigns.markReady(id)}")
+        val t0 = System.currentTimeMillis()
+        deps.search().start(id)
+        var last = ""
+        while (true) {
+            kotlinx.coroutines.delay(5_000)
+            val run = deps.search().run(id).first() ?: continue
+            val line = "${(System.currentTimeMillis() - t0) / 1000}s ${run.state} ${run.phase} collected=${run.collected} kept=${run.kept} rejected=${run.rejected}"
+            if (line.substringAfter(' ') != last) log(line)
+            last = line.substringAfter(' ')
+            if (run.state.name != "RUNNING") break
+        }
+        deps.search().rejectionCounts(id).first().forEach { (reason, count) ->
+            log("REJECT $count ${reason.name} ${reason.label}")
+        }
+        log("DONE")
+    }
+
     private companion object {
+        const val SEARCH_PROBE_ACTION = "io.github.lefsurgith.target.SEARCH_PROBE"
         const val PROBE_ACTION = "io.github.lefsurgith.target.LOGO_PROBE"
     }
 }

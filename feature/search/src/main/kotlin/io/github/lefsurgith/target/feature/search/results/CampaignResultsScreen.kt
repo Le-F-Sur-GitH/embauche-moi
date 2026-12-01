@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +65,7 @@ internal fun CampaignResultsEntry(
         onMessageConsume = viewModel::consumeMessage,
         onOpenCompany = { siren -> state.campaign?.let { onOpenCompany(it.id, siren) } },
         modifier = modifier,
+        onProposeAnyway = viewModel::proposeAnyway,
     )
 }
 
@@ -77,6 +79,7 @@ internal fun CampaignResultsScreen(
     onMessageConsume: () -> Unit,
     onOpenCompany: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onProposeAnyway: (String) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val consume by rememberUpdatedState(onMessageConsume)
@@ -114,6 +117,28 @@ internal fun CampaignResultsScreen(
                     (state.run.phase == SearchPhase.DONE || state.run.phase == SearchPhase.SCORE)
                 ) {
                     item { ScoringCard(state, onLoadEstimate = onLoadEstimate, onScore = onScore) }
+                }
+                val scoredAtAll = state.proposed + state.scored.size
+                if (scoredAtAll > 0) {
+                    item(key = "scoring-summary") {
+                        ScoringSummary(state.proposed, state.scored, state.campaign?.threshold ?: 70)
+                    }
+                }
+                if (state.scored.isNotEmpty()) {
+                    item(key = "scored-title") {
+                        Text(
+                            "Notées, mais pas proposées au tri",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                        )
+                    }
+                    items(state.scored, key = { "scored-${it.company.siren}" }) { card ->
+                        ScoredRow(card, state.campaign?.threshold ?: 70, onOpen = {
+                            onOpenCompany(card.company.siren)
+                        }, onPropose = {
+                            onProposeAnyway(card.company.siren)
+                        })
+                    }
                 }
                 if (state.rejections.isNotEmpty()) {
                     item { RejectionsCard(state.rejections) }
@@ -275,5 +300,98 @@ private fun KeptRow(item: KeptCompany, onClick: () -> Unit, modifier: Modifier =
             )
         }
         HorizontalDivider()
+    }
+}
+
+/** Why the sorting deck has what it has: proposed, below the threshold, refused by the check, failed. */
+@Composable
+private fun ScoringSummary(
+    proposed: Int,
+    scored: List<io.github.lefsurgith.target.core.data.repository.SwipeCard>,
+    threshold: Int,
+    modifier: Modifier = Modifier,
+) {
+    val failed = scored.count { s -> s.score.reviewIssues.any { it.startsWith("Notation impossible") } }
+    val refused = scored.count { s ->
+        s.score.score >= threshold && s.score.reviewerModel != null && !s.score.reviewConfirmed &&
+            s.score.reviewIssues.none { it.startsWith("Notation impossible") }
+    }
+    val below = scored.size - failed - refused
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Bilan de la notation", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "• ${io.github.lefsurgith.target.core.designsystem.component.plural(
+                    proposed,
+                    "entreprise proposée",
+                    "entreprises proposées",
+                )} au tri",
+            )
+            if (below > 0) Text("• $below sous le seuil de $threshold / 100")
+            if (refused > 0) Text("• $refused refusée(s) par la contre-vérification")
+            if (failed > 0) {
+                Text(
+                    "• $failed impossible(s) à noter (voir la raison sur chaque entreprise)",
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (proposed == 0 && scored.isNotEmpty()) {
+                Text(
+                    "Aucune entreprise n'est arrivée dans le tri. Regardez leurs notes ci-dessous : " +
+                        "vous pouvez en ajouter " +
+                        "au tri vous-même, ou baisser le seuil de la campagne pour les prochaines notations.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoredRow(
+    card: io.github.lefsurgith.target.core.data.repository.SwipeCard,
+    threshold: Int,
+    onOpen: () -> Unit,
+    onPropose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val score = card.score
+    val failure = score.reviewIssues.firstOrNull { it.startsWith("Notation impossible") }
+    val why = when {
+        failure != null -> failure
+
+        score.score < threshold -> "Note sous le seuil de $threshold."
+
+        !score.reviewConfirmed && score.reviewerModel != null ->
+            "Refusée par la contre-vérification : " + score.reviewIssues.firstOrNull().orEmpty()
+
+        else -> "Non retenue par l'IA."
+    }
+    Card(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            io.github.lefsurgith.target.core.designsystem.component.CompanyHeader(
+                card.company.siren,
+                card.company.legalName,
+                subtitle = why,
+                logoSize = 40.dp,
+            ) {
+                if (failure ==
+                    null
+                ) {
+                    io.github.lefsurgith.target.core.designsystem.component.ScoreRing(score.score, size = 44.dp)
+                }
+            }
+            score.reasons.firstOrNull()?.let {
+                Text(
+                    it.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (failure == null) {
+                TextButton(onClick = onPropose) { Text("Ajouter au tri") }
+            }
+        }
     }
 }

@@ -30,6 +30,10 @@ data class ResultsUiState(
     val rejections: Map<RejectionReason, Int> = emptyMap(),
     val message: String? = null,
     val estimate: ScoringEstimate? = null,
+    /** Scored companies that did not reach the sorting deck, best score first. */
+    val scored: List<io.github.lefsurgith.target.core.data.repository.SwipeCard> = emptyList(),
+    /** Companies waiting in the sorting deck. */
+    val proposed: Int = 0,
 ) {
     val canSearch: Boolean get() = campaign?.status == CampaignStatus.READY
 }
@@ -51,9 +55,13 @@ class CampaignResultsViewModel @Inject constructor(
         search.run(campaignId),
         search.kept(campaignId),
         search.rejectionCounts(campaignId),
-        combine(message, estimate) { m, e -> m to e },
-    ) { campaign, run, kept, rejections, (msg, est) ->
-        ResultsUiState(false, campaign, run, kept, rejections, msg, est)
+        combine(message, estimate, swipe.scoredNotProposed(campaignId), swipe.proposedCount(campaignId)) { m, e, s, p ->
+            Extra(m, e, s, p)
+        },
+    ) { campaign, run, kept, rejections, extra ->
+        ResultsUiState(
+            false, campaign, run, kept, rejections, extra.message, extra.estimate, extra.scored, extra.proposed,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ResultsUiState())
 
     fun start() {
@@ -81,5 +89,20 @@ class CampaignResultsViewModel @Inject constructor(
         message.value = "Notation lancée. Une notification annoncera les entreprises prêtes à trier."
     }
 
+    /** The user's decision: this scored company goes to the sorting deck anyway. */
+    fun proposeAnyway(siren: String) {
+        viewModelScope.launch {
+            swipe.proposeAnyway(campaignId, siren)
+            message.value = "Ajoutée au tri."
+        }
+    }
+
     fun consumeMessage() = message.update { null }
+
+    private data class Extra(
+        val message: String?,
+        val estimate: ScoringEstimate?,
+        val scored: List<io.github.lefsurgith.target.core.data.repository.SwipeCard>,
+        val proposed: Int,
+    )
 }

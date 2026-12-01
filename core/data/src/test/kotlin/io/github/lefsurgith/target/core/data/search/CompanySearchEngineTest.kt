@@ -80,7 +80,7 @@ class CompanySearchEngineTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val url = request.url
             return when (url.encodedPath) {
-                "/near_point" -> {
+                "/search", "/near_point" -> {
                     val page = url.queryParameter("page")!!
                     searchPages += page
                     when {
@@ -249,10 +249,15 @@ class CompanySearchEngineTest {
         val reasons = dao.observeRejectionCounts(id).first().single()
         assertThat(reasons.reasons).isEqualTo(RejectionReason.COLLECTIVE_PROCEDURE.name)
         assertThat(dao.get("222222226")!!.collectiveProcedureDate).isEqualTo("2026-05-02")
-        // Planned queries use the division's subclasses, a capped radius and active companies only.
+        // Planned queries use the division's subclasses, and the radius becomes the communes around
+        // the centre (the radius endpoint would ignore the size filter).
         val search = server.takeRequest().url
+        assertThat(search.encodedPath).isEqualTo("/search")
         assertThat(search.queryParameter("activite_principale")).contains("62.01Z")
-        assertThat(search.queryParameter("radius")).isEqualTo("20.0")
+        assertThat(search.queryParameter("tranche_effectif_salarie")).isNotNull()
+        val communes = search.queryParameter("code_commune")!!.split(',')
+        assertThat(communes).contains("13001")
+        assertThat(communes).doesNotContain("75056")
     }
 
     @Test

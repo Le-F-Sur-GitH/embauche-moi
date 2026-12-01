@@ -153,16 +153,17 @@ class ScoringService @Inject constructor(
         if (dto.score !in 0..100) throw InvalidAiOutput("note hors de 0 à 100")
         val verdict = runCatching { ScoreVerdict.valueOf(dto.verdict) }.getOrNull()
             ?: throw InvalidAiOutput("verdict inconnu ${dto.verdict}")
-        val allowed = input.sources.map { it.url }.toSet()
-        val reasons = dto.reasons.map {
-            SourcedReason(it.text.trim(), it.sourceUrl.trim())
-        }.filter { it.text.isNotEmpty() }
-        val unsourced = reasons.filter { it.sourceUrl !in allowed }
-        if (unsourced.isNotEmpty()) {
-            throw InvalidAiOutput("raisons sans source fournie : ${unsourced.joinToString { it.sourceUrl }.take(200)}")
+        // A URL copied with a small difference (trailing slash, http, case) points to the same source;
+        // a reason whose source was not provided is dropped, never kept.
+        val allowed = input.sources.associateBy { sameSource(it.url) }
+        val given = dto.reasons.filter { it.text.isNotBlank() }
+        val reasons = given.mapNotNull { r ->
+            allowed[sameSource(r.sourceUrl)]?.let { SourcedReason(r.text.trim(), it.url) }
+        }.take(MAX_ITEMS)
+        if (reasons.isEmpty()) {
+            if (given.isEmpty()) throw InvalidAiOutput("aucune raison donnée")
+            throw InvalidAiOutput("raisons sans source fournie : ${given.joinToString { it.sourceUrl }.take(200)}")
         }
-        if (reasons.isEmpty()) throw InvalidAiOutput("aucune raison donnée")
-        if (reasons.size > MAX_ITEMS) throw InvalidAiOutput("plus de $MAX_ITEMS raisons")
         return ScoreResult(
             score = dto.score,
             verdict = verdict,
@@ -194,11 +195,18 @@ class ScoringService @Inject constructor(
     private data class ReviewDto(val agrees: Boolean, val issues: List<String> = emptyList())
 
     companion object {
-        val SCORE_PROMPT = PromptId("score_company", 3)
-        val REVIEW_PROMPT = PromptId("score_review", 2)
+        val SCORE_PROMPT = PromptId("score_company", 4)
+        val REVIEW_PROMPT = PromptId("score_review", 3)
         const val MAX_ITEMS = 5
 
         /** Total text of the sources sent per company (about 4,000 tokens). */
         const val MAX_SOURCES_CHARS = 14_000
     }
 }
+
+/** Key under which two spellings of the same source URL match. */
+internal fun sameSource(url: String): String = url.trim()
+    .substringBefore('#')
+    .removePrefix("https://").removePrefix("http://").removePrefix("www.")
+    .trimEnd('/')
+    .lowercase()

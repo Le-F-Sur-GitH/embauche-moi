@@ -156,6 +156,16 @@ interface CompanyDao {
     )
     suspend fun resetVerdicts(campaignId: Long)
 
+    /**
+     * A new search starts over for every company the user has not seen nor decided on: found,
+     * filtered or scored but not proposed. They are collected and scored again; companies in the
+     * sorting deck or already swiped stay as they are.
+     */
+    @Query(
+        "DELETE FROM campaign_company WHERE campaign_id = :campaignId AND status IN ('FOUND', 'KEPT', 'REJECTED', 'SCORED')",
+    )
+    suspend fun clearUndecided(campaignId: Long)
+
     @Query("SELECT COUNT(*) FROM campaign_company WHERE campaign_id = :campaignId")
     suspend fun countCandidates(campaignId: Long): Int
 
@@ -252,6 +262,16 @@ interface CompanyDao {
 
     @Query("SELECT * FROM company_score WHERE campaign_id = :campaignId")
     fun observeScores(campaignId: Long): Flow<List<CompanyScoreEntity>>
+
+    /** Scored but not proposed (below the threshold, refused by the check, or failed), best first. */
+    @Transaction
+    @Query(
+        """
+        SELECT cc.* FROM campaign_company cc JOIN company_score s ON s.campaign_id = cc.campaign_id AND s.siren = cc.siren
+        WHERE cc.campaign_id = :campaignId AND cc.status = 'SCORED' ORDER BY s.score DESC, cc.siren
+        """,
+    )
+    fun observeScoredNotProposed(campaignId: Long): Flow<List<CandidateWithCompany>>
 
     @Query(
         "SELECT campaign_id AS campaignId, COUNT(*) AS count FROM campaign_company WHERE status = 'PROPOSED' GROUP BY campaign_id",

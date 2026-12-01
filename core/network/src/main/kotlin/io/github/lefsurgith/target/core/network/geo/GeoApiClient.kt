@@ -77,7 +77,26 @@ class GeoApiClient @Inject constructor(
 /** Thrown for non-2xx answers of public APIs. */
 class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
-internal suspend fun OkHttpClient.get(url: HttpUrl): String = suspendCancellableCoroutine { cont ->
+/**
+ * GET with a few quick retries for passing failures (too many requests, busy server, slow network):
+ * a public API that hiccups once must not stop a whole search for minutes.
+ */
+internal suspend fun OkHttpClient.get(url: HttpUrl): String {
+    var attempt = 0
+    while (true) {
+        try {
+            return getOnce(url)
+        } catch (e: IOException) {
+            val passing = e !is HttpStatusException || e.code == 429 || e.code == 408 || e.code >= 500
+            if (!passing || attempt >= RETRY_DELAYS_MS.size) throw e
+            kotlinx.coroutines.delay(RETRY_DELAYS_MS[attempt++])
+        }
+    }
+}
+
+private val RETRY_DELAYS_MS = longArrayOf(1_000, 3_000, 8_000, 15_000)
+
+private suspend fun OkHttpClient.getOnce(url: HttpUrl): String = suspendCancellableCoroutine { cont ->
     val call = newCall(Request.Builder().url(url).get().build())
     cont.invokeOnCancellation { call.cancel() }
     call.enqueue(

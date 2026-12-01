@@ -28,6 +28,7 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
     private var naf: NafIndex? = null
     private var rome: RomeIndex? = null
     private var geo: GeoFile? = null
+    private var communes: List<CommuneCentre>? = null
 
     suspend fun searchNaf(query: String, limit: Int = 40): List<NafRef> {
         val index = naf()
@@ -92,6 +93,28 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
             .map { (t, _) -> RomeHit(RomeRef(t.code, t.label), index.sheetLabels.getValue(t.code)) }
     }
 
+    /**
+     * INSEE codes of the communes (and Paris, Lyon, Marseille districts) whose centre lies within
+     * [radiusKm] + [marginKm] of a point. The margin keeps communes whose centre is just outside but
+     * whose businesses may be inside; the exact distance is checked later on each establishment.
+     */
+    suspend fun communesWithin(
+        latitude: Double,
+        longitude: Double,
+        radiusKm: Double,
+        marginKm: Double = 5.0,
+    ): List<String> = communeCentres()
+        .filter {
+            io.github.lefsurgith.target.core.model.company.distanceKm(
+                latitude,
+                longitude,
+                it.latitude,
+                it.longitude,
+            ) <=
+                radiusKm + marginKm
+        }
+        .map { it.code }
+
     suspend fun regions(): List<GeoArea> = geo().regions.map { GeoArea(it.code, it.label) }
 
     suspend fun departements(): List<Departement> = geo().departements.map { Departement(it.code, it.label, it.region) }
@@ -107,6 +130,24 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
             RomeIndex(json.decodeFromString(RomeFile.serializer(), readAsset("referential/rome.json")))
         }.also { rome = it }
     }
+
+    private suspend fun communeCentres(): List<CommuneCentre> = lock.withLock {
+        communes ?: withContext(ioDispatcher) {
+            readAsset("referential/communes.csv").lineSequence()
+                .filter { it.isNotBlank() && !it.startsWith("#") }
+                .mapNotNull { line ->
+                    val (code, lat, lon) = line.split(';').takeIf { it.size == 3 } ?: return@mapNotNull null
+                    CommuneCentre(
+                        code,
+                        lat.toDoubleOrNull() ?: return@mapNotNull null,
+                        lon.toDoubleOrNull() ?: return@mapNotNull null,
+                    )
+                }
+                .toList()
+        }.also { communes = it }
+    }
+
+    private class CommuneCentre(val code: String, val latitude: Double, val longitude: Double)
 
     private suspend fun geo(): GeoFile = lock.withLock {
         geo ?: withContext(ioDispatcher) {
