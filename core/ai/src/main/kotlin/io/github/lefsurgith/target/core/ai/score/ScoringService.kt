@@ -23,7 +23,7 @@ import kotlinx.serialization.json.Json
 /** A source the model may cite: one excerpt of the validated site or the register record. */
 data class ScoringSource(val url: String, val label: String, val text: String)
 
-/** Everything the scorer sees about one company (spec 3.2 step 5). */
+/** Everything the scorer sees about one company. */
 data class ScoringInput(
     val siren: String,
     val candidate: String,
@@ -44,7 +44,7 @@ data class ReviewResult(val agrees: Boolean, val issues: List<String>)
 
 /**
  * Scores a company ([LlmTask.SCORING]) then has the score checked ([LlmTask.SCORING_REVIEW],
- * spec 3.2 steps 5 and 6). Every reason must cite one of the provided source URLs.
+ * steps 5 and 6). Every reason must cite one of the provided source URLs.
  */
 class ScoringService @Inject constructor(
     private val runner: AiTaskRunner,
@@ -93,7 +93,7 @@ class ScoringService @Inject constructor(
         }
     }
 
-    /** Both tasks must have a model: the cross-check is not optional (spec 3.2 step 6). */
+    /** Both tasks must have a model: the cross-check is not optional. */
     suspend fun missingConfiguration(): String? {
         val scoring =
             settings.assignment(LlmTask.SCORING) ?: return "Choisissez un modèle pour « ${LlmTask.SCORING.label} »."
@@ -107,7 +107,7 @@ class ScoringService @Inject constructor(
         }
     }
 
-    /** Rough cost of scoring then reviewing one company like [sample] (spec 3.4). */
+    /** Rough cost of scoring then reviewing one company like [sample]. */
     suspend fun estimateCostPerCompany(sample: ScoringInput): CostEstimate? {
         val scoring = settings.assignment(LlmTask.SCORING) ?: return null
         val review = settings.assignment(LlmTask.SCORING_REVIEW) ?: return null

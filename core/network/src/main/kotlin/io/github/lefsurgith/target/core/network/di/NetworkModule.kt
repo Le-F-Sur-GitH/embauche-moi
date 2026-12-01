@@ -20,7 +20,7 @@ import okhttp3.OkHttpClient
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    /** Identifiable client (spec 10, crawling etiquette). No contact details: none are needed. */
+    /** Identifiable client. No contact details: none are needed. */
     const val USER_AGENT = "TargetAndroid/0.1 (personal job application assistant)"
 
     @Provides
@@ -32,7 +32,7 @@ object NetworkModule {
     }
 
     /**
-     * Base client. Bodies are never logged: requests carry personal data and API keys (spec 9.4).
+     * Base client. Bodies are never logged: requests carry personal data and API keys.
      * AI calls can be slow, hence the generous read timeout.
      */
     @Provides

@@ -17,7 +17,7 @@ import io.github.lefsurgith.target.core.data.search.SearchProgress
 import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 
-/** Scores the kept companies of a campaign in the background (spec 3.2 steps 5 to 7, 3.4). */
+/** Scores the kept companies of a campaign in the background. */
 @HiltWorker
 class ScoringWorker @AssistedInject constructor(
     @Assisted context: Context,

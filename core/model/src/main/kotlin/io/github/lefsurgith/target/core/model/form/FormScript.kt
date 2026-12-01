@@ -3,7 +3,7 @@ package io.github.lefsurgith.target.core.model.form
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Values typed into a site's contact or careers form (spec 7.4). */
+/** Values typed into a site's contact or careers form. */
 data class FormValues(
     val firstName: String,
     val lastName: String,

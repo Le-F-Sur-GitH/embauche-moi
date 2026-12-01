@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** Non-secret AI preferences: which model runs which task, and the Ollama LAN address (spec 9.2). */
+/** Non-secret AI preferences: which model runs which task, and the Ollama LAN address. */
 class AiSettingsRepository(
     private val dataStore: DataStore<Preferences>,
     private val json: Json = Json { ignoreUnknownKeys = true },

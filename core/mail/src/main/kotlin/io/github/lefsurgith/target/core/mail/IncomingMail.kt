@@ -1,6 +1,6 @@
 package io.github.lefsurgith.target.core.mail
 
-/** A message read from the inbox, reduced to what reply tracking needs (spec 7.5). */
+/** A message read from the inbox, reduced to what reply tracking needs. */
 data class IncomingMail(
     val messageId: String?,
     val inReplyTo: String?,

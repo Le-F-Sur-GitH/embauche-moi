@@ -13,7 +13,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
-/** Home screen widget content (L10): today's sends, replies, next follow-up. */
+/** Home screen widget content: today's sends, replies, next follow-up. */
 data class WidgetSummary(
     val sentToday: Int,
     val plannedToday: Int,

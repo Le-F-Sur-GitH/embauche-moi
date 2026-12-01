@@ -250,7 +250,7 @@ class OutboxTest {
         assertThat(summary.nextFollowUp).isNotNull()
     }
 
-    // --- Acceptance criteria, spec 11.2 ---
+    // --- Acceptance criteria, ---
 
     @Test
     fun acceptanceNothingLeavesWithoutARightSwipe() = runTest(timeout = 3.minutes) {

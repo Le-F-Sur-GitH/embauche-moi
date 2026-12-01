@@ -8,7 +8,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Keys of optional data sources (spec 3.1). For now: the INSEE Sirene API. */
+/** Keys of optional data sources. For now: the INSEE Sirene API. */
 @Singleton
 class SourceSettingsRepository @Inject constructor(
     private val secrets: SecretStore,

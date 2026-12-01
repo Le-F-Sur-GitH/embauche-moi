@@ -61,7 +61,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            // Restores an unsaved draft after process death (spec 9.4), else starts from the stored profile.
+            // Restores an unsaved draft after process death, else starts from the stored profile.
             val restored = savedState.get<String>(KEY_DRAFT)?.let {
                 runCatching { json.decodeFromString(Profile.serializer(), it) }.getOrNull()
             }

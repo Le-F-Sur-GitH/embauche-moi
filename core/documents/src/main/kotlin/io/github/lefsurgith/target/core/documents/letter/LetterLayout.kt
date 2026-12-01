@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Content of a French cover letter, in reading order (spec 5.4). */
+/** Content of a French cover letter, in reading order. */
 data class LetterLayout(
     val senderLines: List<String>,
     val recipientLines: List<String>,

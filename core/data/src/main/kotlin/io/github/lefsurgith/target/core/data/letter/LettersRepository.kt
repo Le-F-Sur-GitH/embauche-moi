@@ -29,7 +29,7 @@ data class LetterItem(
     val letters: List<Letter>,
     val folderUri: String?,
     val briefing: String?,
-    /** Best first (spec 6.2). */
+    /** Best first. */
     val contacts: List<io.github.lefsurgith.target.core.model.contact.Contact> = emptyList(),
 )
 
@@ -76,7 +76,7 @@ class LettersRepository @Inject constructor(
 
     /** @return null when generated, else a message for the user. */
     suspend fun generate(campaignId: Long, siren: String, tone: LetterTone): String? = try {
-        // Contacts first: a named recruiter changes the salutation (spec 5.2, 6.1).
+        // Contacts first: a named recruiter changes the salutation.
         runCatching { contactFinder.find(siren) }
         val letter = generator.generate(campaignId, siren, tone)
         if (letter.status ==
@@ -92,7 +92,7 @@ class LettersRepository @Inject constructor(
         "${e.message} Réessayez plus tard."
     }
 
-    /** Generates or refreshes the briefing (spec 7.8). @return null when done, else a message. */
+    /** Generates or refreshes the briefing. @return null when done, else a message. */
     suspend fun briefing(campaignId: Long, siren: String): String? = try {
         briefings.generate(campaignId, siren)
         null
@@ -104,7 +104,7 @@ class LettersRepository @Inject constructor(
 
     suspend fun setFolderRoot(uri: Uri) = exporter.setRoot(uri)
 
-    /** Only READY letters are exported (spec 5.3: a blocked letter never leaves the app). */
+    /** Only READY letters are exported. */
     suspend fun export(campaignId: Long, siren: String, tone: LetterTone): String? {
         val letter = companies.getLetter(campaignId, siren, tone.name) ?: return "Aucune lettre à exporter."
         if (letter.status != LetterStatus.READY.name) return "Une lettre bloquée ne peut pas être exportée."

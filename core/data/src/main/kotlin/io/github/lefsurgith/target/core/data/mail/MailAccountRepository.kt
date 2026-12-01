@@ -14,7 +14,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Mailboxes (spec 7.1). An account is saved only after a successful connection test. */
+/** Mailboxes. An account is saved only after a successful connection test. */
 @Singleton
 class MailAccountRepository @Inject constructor(
     private val dao: MailDao,

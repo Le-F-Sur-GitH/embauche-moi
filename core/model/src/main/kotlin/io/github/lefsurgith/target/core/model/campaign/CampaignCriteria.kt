@@ -4,7 +4,7 @@ import io.github.lefsurgith.target.core.model.ExclusionType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Contract types (spec 2.3). */
+/** Contract types. */
 @Serializable
 enum class ContractType(val label: String) {
     ALTERNANCE("Alternance"),
@@ -50,7 +50,7 @@ enum class EmployeeBand(val code: String, val label: String) {
     }
 }
 
-/** Legal nature of the organization (spec 2.3, "public / privé / associatif"). */
+/** Legal nature of the organization. */
 @Serializable
 enum class OrgKind(val label: String) {
     PRIVATE("Privé"),
@@ -58,7 +58,7 @@ enum class OrgKind(val label: String) {
     ASSOCIATION("Associatif"),
 }
 
-/** Bonus signals that raise a score, never filter (spec 2.3). */
+/** Bonus signals that raise a score, never filter. */
 @Serializable
 enum class BonusSignal(val label: String) {
     ACTIVE_OFFERS("Offres actives dans le domaine"),
@@ -83,11 +83,11 @@ data class NafRef(
     val code: String,
     val label: String,
     val level: NafLevel,
-    /** `true` when proposed by AI from free text and accepted by the user (spec 2.3). */
+    /** `true` when proposed by AI from free text and accepted by the user. */
     val fromAi: Boolean = false,
 )
 
-/** Where to look (spec 2.3). Several zones can be combined; a company in any of them qualifies. */
+/** Where to look. Several zones can be combined; a company in any of them qualifies. */
 @Serializable
 sealed interface Zone {
     val label: String
@@ -124,7 +124,7 @@ sealed interface Zone {
     }
 }
 
-/** Campaign-level exclusion (spec 2.3). Global ones, such as opt-outs, live in the exclusion table. */
+/** Campaign-level exclusion. Global ones, such as opt-outs, live in the exclusion table. */
 @Serializable
 data class CampaignExclusion(
     val type: ExclusionType,

@@ -21,7 +21,7 @@ data class CvDocumentEntity(
 
 /**
  * Structured CV as JSON (serialized `CvParsed`). One row per CV document.
- * [validatedAt] is set only by an explicit user validation (spec 2.2).
+ * [validatedAt] is set only by an explicit user validation.
  */
 @Entity(
     tableName = "cv_parsed",

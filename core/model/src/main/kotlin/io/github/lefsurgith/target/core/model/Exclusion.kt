@@ -2,7 +2,7 @@ package io.github.lefsurgith.target.core.model
 
 import kotlinx.serialization.Serializable
 
-/** What an [Exclusion] matches against (spec 2.3, "Exclusions"). */
+/** What an [Exclusion] matches against. */
 @Serializable
 enum class ExclusionType {
     /** A single company, by SIREN. */
@@ -21,7 +21,7 @@ enum class ExclusionType {
     CITY,
 }
 
-/** Why an exclusion exists. Opt-outs are permanent by law (spec 10). */
+/** Why an exclusion exists. Opt-outs are permanent by law. */
 @Serializable
 enum class ExclusionReason {
     USER,

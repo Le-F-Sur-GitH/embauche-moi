@@ -73,7 +73,7 @@ class OutboxViewModel @Inject constructor(
         l.copy(loading = false, accounts = acc, paused = paused, deck = deck, items = items)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OutboxUiState())
 
-    /** Right swipe: queued, never sent at once (spec 4.2, 7.2). */
+    /** Right swipe: queued, never sent at once. */
     fun send(card: LetterCard) = act { outbox.send(card) ?: "Candidature programmée pour ${card.legalName}." }
 
     fun reject(card: LetterCard) = act {
@@ -126,7 +126,7 @@ class OutboxViewModel @Inject constructor(
 
     fun closeAccount() = local.update { it.copy(accountDialog = null) }
 
-    /** Saved only after a successful SMTP and IMAP test (spec 7.1). */
+    /** Saved only after a successful SMTP and IMAP test. */
     fun testAndSaveAccount() {
         val d = local.value.accountDialog ?: return
         local.update { it.copy(accountDialog = d.copy(testing = true)) }

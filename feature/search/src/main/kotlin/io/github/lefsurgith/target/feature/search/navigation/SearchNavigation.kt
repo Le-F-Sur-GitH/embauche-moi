@@ -14,11 +14,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SearchRoute
 
-/** Criteria editor of one campaign (spec 2.3). */
+/** Criteria editor of one campaign. */
 @Serializable
 data class CampaignEditorRoute(val campaignId: Long)
 
-/** Search progress and filtered companies of one campaign (spec 3.2 to 3.4). */
+/** Search progress and filtered companies of one campaign. */
 @Serializable
 data class CampaignResultsRoute(val campaignId: Long)
 

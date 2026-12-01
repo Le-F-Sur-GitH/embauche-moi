@@ -28,7 +28,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** Progress reported to the worker notification (spec 3.4). */
+/** Progress reported to the worker notification. */
 data class SearchProgress(val phase: SearchPhase, val collected: Int, val kept: Int, val rejected: Int)
 
 enum class SearchPhase(val label: String) {
@@ -53,7 +53,7 @@ class RetryableSearchException(message: String, cause: Throwable? = null) : Exce
 
 /**
  * Runs one campaign search, step by step, saving progress after every page and batch so that a
- * killed process resumes where it stopped (spec 3.4). Each step is idempotent.
+ * killed process resumes where it stopped. Each step is idempotent.
  */
 @Singleton
 class CompanySearchEngine @Inject constructor(

@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ProfileRoute
 
-/** Review and validation of the AI extraction of one CV (spec 2.2). */
+/** Review and validation of the AI extraction of one CV. */
 @Serializable
 data class CvReviewRoute(val cvId: Long)
 

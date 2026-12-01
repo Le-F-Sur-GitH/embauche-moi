@@ -8,7 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Every schema version must migrate without data loss (spec 11.1, no destructive migration). */
+/** Every schema version must migrate without data loss. */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
 

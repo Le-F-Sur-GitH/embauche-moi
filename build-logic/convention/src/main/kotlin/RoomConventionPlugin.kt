@@ -13,7 +13,7 @@ class RoomConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.google.devtools.ksp")
 
             extensions.configure<RoomExtension> {
-                // Exported schemas are committed: they back migration tests (spec 11.1).
+                // Exported schemas are committed: they back migration tests.
                 schemaDirectory("$projectDir/schemas")
             }
             // MigrationTestHelper reads exported schemas from assets, also under Robolectric.

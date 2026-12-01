@@ -36,7 +36,7 @@ import kotlinx.coroutines.withContext
 class ExportException(message: String) : Exception(message)
 
 /**
- * Writes the company folder in the directory the user chose (spec 8):
+ * Writes the company folder in the directory the user chose:
  * `Target/<Campagne>/<Raison sociale> - <SIREN>/` with the letter (PDF and DOCX), the CV as is
  * and `fiche_entreprise.md`.
  */
@@ -85,7 +85,7 @@ class FolderExporter @Inject constructor(
         val cvDoc =
             campaign.cvId?.let { cvs.getDocument(it) } ?: cvs.observeDocuments().first().firstOrNull { it.isDefault }
         if (cvDoc != null) {
-            // The CV is attached as is, never modified (spec 2.2).
+            // The CV is attached as is, never modified.
             folder.replaceFile("CV - ${safe(profile.fullName)}.pdf", "application/pdf") { out ->
                 cvFiles.file(cvDoc.storedFileName).inputStream().use { it.copyTo(out) }
             }
@@ -121,7 +121,7 @@ class FolderExporter @Inject constructor(
             ),
     )
 
-    /** The letter PDF, in memory, to attach to the mail (spec 7.2). */
+    /** The letter PDF, in memory, to attach to the mail. */
     suspend fun letterPdf(letter: LetterEntity): Pair<String, ByteArray> = withContext(Dispatchers.IO) {
         val company = requireNotNull(companies.get(letter.siren))
         val profile = profiles.get()?.asModel() ?: throw ExportException("Profil incomplet.")
@@ -130,7 +130,7 @@ class FolderExporter @Inject constructor(
         "Lettre de motivation - ${safe(company.legalName)}.pdf" to out.toByteArray()
     }
 
-    /** The CV as is (spec 2.2), or null when the file is missing. */
+    /** The CV as is, or null when the file is missing. */
     suspend fun cvPdf(campaign: Campaign): Pair<String, ByteArray>? = withContext(Dispatchers.IO) {
         val profile = profiles.get()?.asModel() ?: return@withContext null
         val doc =
@@ -139,7 +139,7 @@ class FolderExporter @Inject constructor(
         "CV - ${safe(profile.fullName)}.pdf" to file.readBytes()
     }
 
-    /** The CV copied to the app cache, offered to a site's file field (spec 7.4); replaced at each use. */
+    /** The CV copied to the app cache, offered to a site's file field; replaced at each use. */
     suspend fun cvFileForUpload(campaign: Campaign): java.io.File? = withContext(Dispatchers.IO) {
         val (name, bytes) = cvPdf(campaign) ?: return@withContext null
         val dir = java.io.File(context.cacheDir, "upload").apply {
@@ -149,7 +149,7 @@ class FolderExporter @Inject constructor(
         java.io.File(dir, name).apply { writeBytes(bytes) }
     }
 
-    /** `mail_envoye.eml` in the company folder, when the folder exists (spec 8). */
+    /** `mail_envoye.eml` in the company folder, when the folder exists. */
     suspend fun writeSentMail(folderUri: String?, eml: ByteArray) = withContext(Dispatchers.IO) {
         val folder =
             folderUri?.let {

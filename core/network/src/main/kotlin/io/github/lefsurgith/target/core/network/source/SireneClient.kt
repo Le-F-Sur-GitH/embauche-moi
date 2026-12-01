@@ -18,7 +18,7 @@ import okhttp3.Response
 
 /**
  * INSEE Sirene API (free key from portail-api.insee.fr). Optional second opinion on the
- * administrative state of a legal unit, the register of reference (spec 3.1).
+ * administrative state of a legal unit, the register of reference.
  */
 @Singleton
 class SireneClient @Inject constructor(

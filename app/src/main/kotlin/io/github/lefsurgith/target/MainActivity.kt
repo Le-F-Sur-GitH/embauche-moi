@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         openRequest.value = intent.openRequest()
     }
 
-    /** Notifications open the Suivi tab, or the interview mode of a company (spec 7.9, 7.10). */
+    /** Notifications open the Suivi tab, or the interview mode of a company. */
     private fun Intent.openRequest(): OpenRequest? = when (getStringExtra(TrackingNotifier.EXTRA_OPEN)) {
         TrackingNotifier.OPEN_TRACKING -> OpenRequest(siren = getStringExtra(TrackingNotifier.EXTRA_SIREN))
         else -> null

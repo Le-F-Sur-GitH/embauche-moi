@@ -2,7 +2,7 @@ package io.github.lefsurgith.target.core.model.contact
 
 import java.text.Normalizer
 
-/** Confidence levels of spec 6.2. */
+/** Confidence levels. */
 enum class ContactLevel(val label: String, val sendable: Boolean) {
     /** HR or recruitment e-mail published on the validated site. */
     A("E-mail RH publié sur le site officiel", true),
@@ -33,7 +33,7 @@ data class Contact(
     val kind: ContactKind,
     val note: String? = null,
 ) {
-    /** Spec 5.2: named salutation only with a known contact and a certain gender. */
+    /** Named salutation only with a known contact and a certain gender. */
     val salutation: String
         get() = when {
             name != null && gender == Gender.FEMALE -> "Madame ${name.substringAfterLast(' ')},"
@@ -42,14 +42,14 @@ data class Contact(
         }
 }
 
-/** A person published on the site with a role (spec 6.1: names only from the official site). */
+/** A person published on the site with a role. */
 data class PublishedPerson(val name: String, val role: String, val gender: Gender?, val sourceUrl: String)
 
 /** An address found on a page of the validated site. */
 data class FoundEmail(val email: String, val sourceUrl: String, val kind: ContactKind, val sameDomain: Boolean)
 
 /**
- * Reads e-mails and named recruiters from the text of the validated site (spec 6.1). Never builds
+ * Reads e-mails and named recruiters from the text of the validated site. Never builds
  * an address from a person's name (`prenom.nom@` is forbidden).
  */
 object ContactExtraction {

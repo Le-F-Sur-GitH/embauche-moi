@@ -22,7 +22,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 /**
- * Company briefing readable in 30 seconds (spec 7.8): AI summary of the collected excerpts, plus
+ * Company briefing readable in 30 seconds: AI summary of the collected excerpts, plus
  * what the app knows for sure (register data, score reasons, what the letter says, directors).
  * Every fact keeps its source. Regenerable before an interview.
  */

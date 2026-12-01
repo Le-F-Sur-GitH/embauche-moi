@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.combine
 
 data class ProviderStatus(val provider: AiProviderId, val configured: Boolean, val baseUrl: String?)
 
-/** Settings facade for the AI section: keys, connection tests, model per task (spec 9.2). */
+/** Settings facade for the AI section: keys, connection tests, model per task. */
 @Singleton
 class AiConfigRepository @Inject constructor(
     private val secrets: SecretStore,
@@ -48,7 +48,7 @@ class AiConfigRepository @Inject constructor(
         providers.createWithKey(provider, apiKey?.trim(), baseUrl?.trim()?.trimEnd('/'))
     }.mapCatching { it.listModels().getOrThrow() }
 
-    /** Saves only after a successful test (spec 7.1 applies the same rule to mail accounts). */
+    /** Saves only after a successful test. */
     suspend fun saveKey(provider: AiProviderId, apiKey: String) {
         secrets.put(SecretKey.aiApiKey(provider), apiKey)
     }

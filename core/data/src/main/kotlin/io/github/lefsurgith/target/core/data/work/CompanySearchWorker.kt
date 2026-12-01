@@ -18,7 +18,7 @@ import io.github.lefsurgith.target.core.database.dao.CompanyDao
 import timber.log.Timber
 
 /**
- * Runs a campaign search in the background (spec 3.4). WorkManager restarts it after a reboot or
+ * Runs a campaign search in the background. WorkManager restarts it after a reboot or
  * a killed process; the engine resumes from its saved page.
  */
 @HiltWorker

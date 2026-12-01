@@ -35,7 +35,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
 /**
- * Reply tracking and follow-up (spec 7.3, 7.5, 7.10). Rules come before the AI: a delivery report is a
+ * Reply tracking and follow-up. Rules come before the AI: a delivery report is a
  * bounce, "STOP" is an opt-out, an auto-submitted mail is an automatic reply. When the AI is
  * unavailable the reply is kept as OTHER, never guessed.
  */
@@ -188,7 +188,7 @@ class ReplyTracker @Inject constructor(
         }
     }
 
-    /** Spec 7.3: one follow-up after N workdays, same thread, inside the window and the quota. */
+    /** One follow-up after N workdays, same thread, inside the window and the quota. */
     internal suspend fun followUp(): Boolean {
         val prefs = settings.current()
         val now = Instant.ofEpochMilli(clock())

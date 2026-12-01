@@ -18,7 +18,7 @@ class HomePage internal constructor(val page: FetchedPage, internal val doc: Doc
 data class PageText(val url: String, val category: ExcerptCategory, val title: String, val text: String)
 
 /**
- * Reads the useful pages of a company site (spec 3.2, step 4): home, about, services, careers,
+ * Reads the useful pages of a company site: home, about, services, careers,
  * news, legal notice, contact. Same site only, at most [MAX_PAGES] pages.
  */
 @Singleton

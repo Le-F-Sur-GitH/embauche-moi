@@ -4,7 +4,7 @@ import io.github.lefsurgith.target.core.model.cv.CvParsed
 import java.text.Normalizer
 
 /**
- * Flags extracted items that cannot be found in the CV text (spec 2.2, "aucun fait inventé").
+ * Flags extracted items that cannot be found in the CV text.
  * Purely textual, no AI: accents, case and spacing are ignored. A flag is a warning for the review
  * screen, not proof of invention (the model may have legitimately shortened a phrase).
  */

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lefsurgith.target.core.designsystem.theme.TargetTheme
 
 /**
- * Shared empty / loading / error states. Every screen must handle all three (spec 9.4).
+ * Shared empty / loading / error states. Every screen must handle all three.
  */
 @Composable
 fun EmptyState(

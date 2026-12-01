@@ -30,7 +30,7 @@ enum class ExportFormat(val mimeType: String, val extension: String) {
     XLSX("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx"),
 }
 
-/** Dashboard and tracking export (spec 8, L10 additions). */
+/** Dashboard and tracking export. */
 @Singleton
 class ReportRepository @Inject constructor(
     @ApplicationContext private val context: Context,

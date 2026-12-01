@@ -71,7 +71,7 @@ class CampaignResultsViewModel @Inject constructor(
         }
     }
 
-    /** Cost forecast shown before scoring (spec 3.4). */
+    /** Cost forecast shown before scoring. */
     fun loadEstimate() {
         viewModelScope.launch { estimate.value = runCatching { swipe.estimate(campaignId) }.getOrNull() }
     }

@@ -57,7 +57,7 @@ data class SettingsUiState(
 ) {
     val configuredProviders: List<AiProviderId> get() = providers.filter { it.configured }.map { it.provider }
 
-    /** Spec 9.2: the reviewer must be able to differ from the scorer. Same model = no real second opinion. */
+    /** The reviewer must be able to differ from the scorer. Same model = no real second opinion. */
     val reviewerSameAsScorer: Boolean
         get() {
             val scorer = assignments[LlmTask.SCORING] ?: return false

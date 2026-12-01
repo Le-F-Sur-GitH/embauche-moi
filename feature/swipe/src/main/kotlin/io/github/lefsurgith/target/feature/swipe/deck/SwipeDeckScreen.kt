@@ -141,7 +141,7 @@ internal fun SwipeDeckEntry(
     }
 }
 
-/** Drag right to keep, left to reject, up for details (spec 4.1); buttons and accessibility actions do the same. */
+/** Drag right to keep, left to reject, up for details; buttons and accessibility actions do the same. */
 @Composable
 private fun DraggableCard(
     card: SwipeCard,

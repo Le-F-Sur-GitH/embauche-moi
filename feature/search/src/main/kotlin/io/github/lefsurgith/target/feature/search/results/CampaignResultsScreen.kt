@@ -84,7 +84,7 @@ internal fun CampaignResultsScreen(
             consume()
         }
     }
-    // Notifications report progress and the result (spec 3.4); the search runs even if refused.
+    // Notifications report progress and the result; the search runs even if refused.
     val notificationPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onStart() }
     val launch = {

@@ -4,7 +4,7 @@
     <issue id="GradleDependency" severity="informational" />
     <issue id="NewerVersionAvailable" severity="ignore" />
     <issue id="AndroidGradlePluginVersion" severity="informational" />
-    <!-- Target is French-only by design (spec 1.2). -->
+    <!-- Target is French-only by design. -->
     <issue id="MissingTranslation" severity="ignore" />
     <!-- Placeholder modules are filled lot by lot. -->
     <issue id="UnusedResources" severity="warning" />

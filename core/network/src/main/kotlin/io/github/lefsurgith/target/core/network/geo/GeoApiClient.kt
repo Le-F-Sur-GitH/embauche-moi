@@ -18,7 +18,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 
-/** A French municipality with its centre, from geo.api.gouv.fr (spec 3.1, no key needed). */
+/** A French municipality with its centre, from geo.api.gouv.fr. */
 data class Commune(
     val name: String,
     val inseeCode: String,

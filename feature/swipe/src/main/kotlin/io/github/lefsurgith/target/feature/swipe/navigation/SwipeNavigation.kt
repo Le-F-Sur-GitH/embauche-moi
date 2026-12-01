@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SwipeRoute
 
-/** Card deck of one campaign (spec 4.1). */
+/** Card deck of one campaign. */
 @Serializable
 data class SwipeDeckRoute(val campaignId: Long)
 

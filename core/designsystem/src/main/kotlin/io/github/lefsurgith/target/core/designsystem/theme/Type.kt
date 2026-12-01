@@ -5,7 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// System font (Roboto / One UI) keeps the APK small and respects user font scaling (spec 9.4).
+// System font (Roboto / One UI) keeps the APK small and respects user font scaling.
 private val Default = Typography()
 
 internal val TargetTypography = Typography(

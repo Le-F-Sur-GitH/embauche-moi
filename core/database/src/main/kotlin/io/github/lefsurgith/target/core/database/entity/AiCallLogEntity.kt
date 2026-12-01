@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import io.github.lefsurgith.target.core.model.ai.LlmTask
 
-/** One AI call: tokens, cost, duration (spec 9.2). Never stores prompts or answers (personal data). */
+/** One AI call: tokens, cost, duration. Never stores prompts or answers (personal data). */
 @Entity(
     tableName = "ai_call_log",
     indices = [Index("created_at"), Index("campaign_id")],

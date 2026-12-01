@@ -1,7 +1,7 @@
 package io.github.lefsurgith.target.core.network.crawl
 
 /**
- * Minimal robots.txt reader (spec 10: crawl respects robots.txt). Applies the group for our agent
+ * Minimal robots.txt reader. Applies the group for our agent
  * if there is one, else the `*` group; longest matching rule wins, Allow wins ties; `*` and `$`
  * wildcards supported.
  */

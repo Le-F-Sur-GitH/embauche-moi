@@ -3,7 +3,7 @@ package io.github.lefsurgith.target.core.model.cv
 import kotlinx.serialization.Serializable
 
 /**
- * Structured CV (spec 2.2). Produced by AI, reviewed and edited by the user. Letters only use the
+ * Structured CV. Produced by AI, reviewed and edited by the user. Letters only use the
  * validated version of this object, never the raw PDF text.
  */
 @Serializable

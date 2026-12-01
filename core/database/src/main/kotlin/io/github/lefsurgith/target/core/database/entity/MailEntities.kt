@@ -6,7 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/** Sending mailbox (spec 9.3 `MailAccount`). The password is in the encrypted secret store, not here. */
+/** Sending mailbox. The password is in the encrypted secret store, not here. */
 @Entity(tableName = "mail_account", indices = [Index(value = ["email"], unique = true)])
 data class MailAccountEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -21,12 +21,12 @@ data class MailAccountEntity(
     @ColumnInfo(name = "daily_quota") val dailyQuota: Int,
     val enabled: Boolean,
     @ColumnInfo(name = "verified_at") val verifiedAt: Long?,
-    /** Reception time of the last inbox mail read (spec 7.5). */
+    /** Reception time of the last inbox mail read. */
     @ColumnInfo(name = "last_polled_at") val lastPolledAt: Long? = null,
 )
 
 /**
- * One application to one company for one campaign (spec 9.3 `Application`, statuses 7.6). Unique per
+ * One application to one company for one campaign. Unique per
  * campaign and SIREN; the cross-campaign anti-duplicate rule uses `application_history`.
  */
 @Entity(
@@ -73,7 +73,7 @@ data class ApplicationEntity(
     @ColumnInfo(name = "followed_up_at") val followedUpAt: Long? = null,
 )
 
-/** A mail received in answer to an application (spec 9.3 `Reply`, 7.5, 7.10). */
+/** A mail received in answer to an application. */
 @Entity(
     tableName = "reply",
     foreignKeys = [
@@ -107,7 +107,7 @@ data class ReplyEntity(
     val handled: Boolean = false,
 )
 
-/** Phone numbers published on the official site (spec 7.9), for incoming call matching only. */
+/** Phone numbers published on the official site, for incoming call matching only. */
 @Entity(
     tableName = "company_phone",
     primaryKeys = ["siren", "number"],

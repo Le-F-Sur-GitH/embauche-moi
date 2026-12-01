@@ -11,7 +11,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 
 /**
- * MX lookup over DNS-over-HTTPS (spec 6.1 step 4): port 25 is blocked on mobile networks, so no
+ * MX lookup over DNS-over-HTTPS: port 25 is blocked on mobile networks, so no
  * SMTP probing; a domain with no MX record cannot receive mail.
  */
 @Singleton

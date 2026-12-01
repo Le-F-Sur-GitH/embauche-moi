@@ -13,7 +13,7 @@ data class GeocodedAddress(val latitude: Double, val longitude: Double, val scor
 
 /**
  * Address geocoding with the national address base (BAN), served by the IGN Géoplateforme
- * (data.geopf.fr, no key). Fallback when the registers give no coordinates (spec 3.2).
+ * (data.geopf.fr, no key). Fallback when the registers give no coordinates.
  */
 @Singleton
 class GeocodingClient @Inject constructor(

@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 
 /**
- * Spec 7.4: the site's form in a WebView, pre-filled. The app never submits it: the user checks the
+ * The site's form in a WebView, pre-filled. The app never submits it: the user checks the
  * fields, sends it with the site's own button, then says so here.
  */
 @Composable

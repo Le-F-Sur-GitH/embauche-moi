@@ -6,7 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** One line of the tracking export (spec 8): one application. */
+/** One line of the tracking export: one application. */
 data class ReportRow(
     val campaign: String,
     val company: String,
@@ -42,7 +42,7 @@ data class Dashboard(
     val byCampaign: List<Rate>,
     val byTone: List<Rate>,
     val bySector: List<Rate>,
-    /** Null while no tone has enough mails to compare (spec L10: suggestion only when meaningful). */
+    /** Null while no tone has enough mails to compare. */
     val suggestedTone: String?,
 )
 

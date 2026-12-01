@@ -3,7 +3,7 @@ package io.github.lefsurgith.target.core.ai
 import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import kotlinx.serialization.json.JsonObject
 
-/** Single entry point for every AI provider (spec 9.2). */
+/** Single entry point for every AI provider. */
 interface LlmProvider {
     val id: String
 
@@ -21,7 +21,7 @@ enum class Effort { LOW, MEDIUM, HIGH }
 /**
  * @property jsonSchema when set, the answer must be a single JSON object matching it.
  *   Schemas must be strict-compatible: every property listed in `required`, `additionalProperties: false`.
- * @property deterministic controls and extraction: lowest randomness the provider allows (spec 9.2).
+ * @property deterministic controls and extraction: lowest randomness the provider allows.
  */
 data class LlmRequest(
     val model: String,
@@ -63,7 +63,7 @@ sealed class LlmError(val kind: String, val retryable: Boolean) {
 }
 
 /**
- * Rough pre-call estimate (spec 3.4): input tokens are approximated from the text length,
+ * Rough pre-call estimate: input tokens are approximated from the text length,
  * output is bounded by [LlmRequest.maxOutputTokens]. [maxUsd] is `null` when the price is unknown.
  */
 data class CostEstimate(val inputTokens: Long, val maxOutputTokens: Long, val minUsd: Double?, val maxUsd: Double?)

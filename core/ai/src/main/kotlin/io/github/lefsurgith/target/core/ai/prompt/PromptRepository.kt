@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
 /**
- * Versioned prompt stored as files in `assets/prompts/<name>/v<version>/` (spec 9.2):
+ * Versioned prompt stored as files in `assets/prompts/<name>/v<version>/`:
  * `system.md`, `user.md` and optionally `schema.json`. A new wording = a new version folder,
  * so results stay traceable to the exact prompt that produced them.
  */

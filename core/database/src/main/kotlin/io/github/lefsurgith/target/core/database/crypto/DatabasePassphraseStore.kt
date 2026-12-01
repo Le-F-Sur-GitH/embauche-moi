@@ -12,7 +12,7 @@ class PassphraseUnavailableException(message: String, cause: Throwable? = null) 
  * Generates the SQLCipher passphrase once and keeps it wrapped by [cipher] in [file].
  *
  * The file must live in `noBackupFilesDir`: the passphrase is useless without the device-bound
- * Keystore key, and Android backup is disabled for secrets anyway (spec 10).
+ * Keystore key, and Android backup is disabled for secrets anyway.
  *
  * Never regenerates silently: losing the passphrase means losing the database, so the caller
  * must decide (e.g. "Tout effacer"). Safer than an automatic wipe.

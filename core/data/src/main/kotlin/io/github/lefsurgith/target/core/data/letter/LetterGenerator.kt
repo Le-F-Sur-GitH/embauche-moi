@@ -35,7 +35,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
 /**
- * Generates a letter, runs the blocking checks of spec 5.3 and regenerates up to twice with the
+ * Generates a letter, runs the blocking checks and regenerates up to twice with the
  * problems found; then the letter is READY, or BLOCKED with its reasons. Never sends anything.
  */
 @Singleton
@@ -75,7 +75,7 @@ class LetterGenerator @Inject constructor(
                 "Aucun extrait du site officiel pour ${company.legalName} : impossible d'écrire une lettre sourcée.",
             )
         }
-        // Named salutation only with a published contact of certain gender (spec 5.2).
+        // Named salutation only with a published contact of certain gender.
         val salutation = companies.contacts(siren).map { with(ContactFinder) { it.toModel() } }
             .firstOrNull { it.name != null && it.gender != null }?.salutation ?: LetterChecks.GENERIC_SALUTATION
         val job = (
@@ -160,7 +160,7 @@ class LetterGenerator @Inject constructor(
     }
 
     /**
-     * The user's own edit of a letter (spec 4.2 "haut = éditer"): the blocking checks run again; a
+     * The user's own edit of a letter: the blocking checks run again; a
      * failing edit is saved as BLOCKED with its reasons.
      */
     suspend fun applyEdit(
@@ -248,7 +248,7 @@ class LetterGenerator @Inject constructor(
             ?: throw ScoringStopped("Validez un CV dans Profil avant de générer une lettre.")
     }
 
-    /** The only facts about the candidate a letter may use (spec 5.2). */
+    /** The only facts about the candidate a letter may use. */
     private fun candidateText(profile: Profile, cv: CvParsed): String = buildString {
         appendLine("Nom : ${profile.fullName}, ${profile.city}")
         appendLine(
@@ -287,7 +287,7 @@ class LetterGenerator @Inject constructor(
     }
 
     companion object {
-        /** First attempt plus two regenerations (spec 5.3). */
+        /** First attempt plus two regenerations. */
         const val MAX_ATTEMPTS = 3
     }
 }

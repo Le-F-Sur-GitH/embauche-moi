@@ -9,7 +9,7 @@ import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import io.github.lefsurgith.target.core.model.company.Company
 import io.github.lefsurgith.target.core.model.company.Establishment
 
-/** Legal unit, shared by every campaign (spec 9.3: `Company`, SIREN as key). */
+/** Legal unit, shared by every campaign. */
 @Entity(tableName = "company")
 data class CompanyEntity(
     @PrimaryKey val siren: String,
@@ -33,7 +33,7 @@ data class CompanyEntity(
     /** Page whose text proved the link (legal notice). */
     @ColumnInfo(name = "site_evidence_url") val siteEvidenceUrl: String? = null,
     @ColumnInfo(name = "site_checked_at") val siteCheckedAt: Long? = null,
-    /** Comma-separated SIRENs of legal-person directors (holdings), for group duplicates (spec 13.1). */
+    /** Comma-separated SIRENs of legal-person directors (holdings), for group duplicates. */
     @ColumnInfo(name = "group_sirens", defaultValue = "") val groupSirens: String = "",
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )
@@ -75,12 +75,12 @@ data class CampaignCompanyEntity(
     /** Comma-separated `RejectionReason` names; empty when kept. */
     @ColumnInfo(name = "rejection_reasons") val rejectionReasons: String,
     @ColumnInfo(name = "found_at") val foundAt: Long,
-    /** `DismissReason` name when swiped left with a reason (spec 4.1). */
+    /** `DismissReason` name when swiped left with a reason. */
     @ColumnInfo(name = "swipe_reason") val swipeReason: String? = null,
     @ColumnInfo(name = "swiped_at") val swipedAt: Long? = null,
 )
 
-/** Persisted progress of a search (spec 3.4: resume after the app is killed). */
+/** Persisted progress of a search. */
 @Entity(tableName = "search_run")
 data class SearchRunEntity(
     @PrimaryKey @ColumnInfo(name = "campaign_id") val campaignId: Long,
@@ -97,8 +97,8 @@ data class SearchRunEntity(
 )
 
 /**
- * Minimal, permanent history for the anti-duplicate rule (spec O5, 9.3 "index unique (siren)").
- * Kept even after data purges (spec 10).
+ * Minimal, permanent history for the anti-duplicate rule").
+ * Kept even after data purges.
  */
 @Entity(tableName = "application_history")
 data class ApplicationHistoryEntity(
@@ -156,7 +156,7 @@ fun CampaignCompanyEntity.establishment() = Establishment(
     active = establishmentActive,
 )
 
-/** Text from one page of a validated site, kept with its URL (spec 3.2 step 4, 9.3 `CompanyExcerpt`). */
+/** Text from one page of a validated site, kept with its URL. */
 @Entity(
     tableName = "company_excerpt",
     foreignKeys = [
@@ -179,7 +179,7 @@ data class CompanyExcerptEntity(
     @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
 )
 
-/** AI score and cross-check of a company for a campaign (spec 3.3, 9.3 `CompanyScore`). */
+/** AI score and cross-check of a company for a campaign. */
 @Entity(
     tableName = "company_score",
     primaryKeys = ["campaign_id", "siren"],
@@ -214,7 +214,7 @@ data class CompanyScoreEntity(
     @ColumnInfo(name = "scored_at") val scoredAt: Long,
 )
 
-/** Generated letter for a company, one per tone (spec 2.4 "plusieurs tons", 9.3 `Letter`). */
+/** Generated letter for a company, one per tone. */
 @Entity(
     tableName = "letter",
     primaryKeys = ["campaign_id", "siren", "tone"],
@@ -251,7 +251,7 @@ data class LetterEntity(
     @ColumnInfo(name = "folder_uri") val folderUri: String? = null,
 )
 
-/** Company briefing (spec 7.8), as Markdown, regenerated on demand before an interview. */
+/** Company briefing, as Markdown, regenerated on demand before an interview. */
 @Entity(
     tableName = "briefing",
     primaryKeys = ["campaign_id", "siren"],
@@ -276,11 +276,11 @@ data class BriefingEntity(
     val siren: String,
     val markdown: String,
     @ColumnInfo(name = "generated_at") val generatedAt: Long,
-    /** Interview mode (L9): pitch and strengths, JSON. */
+    /** Interview mode: pitch and strengths, JSON. */
     @ColumnInfo(name = "interview_json") val interviewJson: String? = null,
 )
 
-/** Contact of a company (spec 6, 9.3 `Contact`). Only public, professional data from the official site. */
+/** Contact of a company. Only public, professional data from the official site. */
 @Entity(
     tableName = "contact",
     foreignKeys = [
@@ -308,7 +308,7 @@ data class ContactEntity(
 )
 
 /**
- * A hiring signal from France Travail or La bonne alternance (spec 3.1, 3.3), matched by SIRET only.
+ * A hiring signal from France Travail or La bonne alternance, matched by SIRET only.
  * Kept apart from site excerpts, which are replaced at each crawl.
  */
 @Entity(

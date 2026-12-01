@@ -9,9 +9,10 @@ import io.github.lefsurgith.target.core.model.campaign.Zone
 import java.text.Normalizer
 
 /**
- * Elimination rules applied before any AI (spec 3.2, step 2). Pure and deterministic.
- * When information is missing, the company is rejected rather than kept (spec 0, "zéro candidature
- * fausse"): an unknown location fails the zone filter, an unchecked BODACC fails the procedure filter.
+ * Elimination rules applied before any AI. Pure and deterministic.
+ * When information is missing, the company is rejected rather than kept (better no application
+ * than a wrong one): an unknown location fails the zone filter, an unchecked BODACC fails the
+ * procedure filter.
  */
 class HardFilters(
     private val campaign: Campaign,

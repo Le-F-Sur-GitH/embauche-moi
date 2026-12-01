@@ -18,7 +18,7 @@ data class Departement(val code: String, val name: String, val regionCode: Strin
 data class RomeHit(val ref: RomeRef, val sheetLabel: String)
 
 /**
- * Official reference lists bundled in `assets/referential` (spec 2.3): NAF rev. 2 (INSEE), ROME
+ * Official reference lists bundled in `assets/referential`: NAF rev. 2 (INSEE), ROME
  * (France Travail, October 2026), regions and departments (COG via geo.api.gouv.fr). Loaded once,
  * off the main thread, searched locally without network.
  */
@@ -54,7 +54,7 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
     suspend fun nafSubclasses(): Map<String, String> = naf().subclasses.associate { it.ref.code to it.ref.label }
 
     /**
-     * Hard filter (spec 3.2): does [subclassCode] (e.g. "62.01Z") fall under one of [selection]?
+     * Hard filter: does [subclassCode] (e.g. "62.01Z") fall under one of [selection]?
      * A section or division covers all its subclasses. Unknown codes never match.
      */
     suspend fun nafMatches(selection: List<NafRef>, subclassCode: String): Boolean {

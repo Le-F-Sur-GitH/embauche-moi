@@ -24,7 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** Home screen widget: today's sends, replies, next follow-up (L10). No personal data beyond counts. */
+/** Home screen widget: today's sends, replies, next follow-up. No personal data beyond counts. */
 class TargetWidget : AppWidgetProvider() {
 
     @EntryPoint

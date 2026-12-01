@@ -6,7 +6,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** City search for "ville + rayon" zones (spec 2.3). Needs the network. */
+/** City search for "ville + rayon" zones. Needs the network. */
 @Singleton
 class PlaceRepository @Inject constructor(private val geoApi: GeoApiClient) {
     suspend fun searchCities(query: String): Result<List<Commune>> = try {

@@ -3,7 +3,7 @@ package io.github.lefsurgith.target.core.model.company
 /** Legal unit (SIREN level), as published by the official registers. */
 data class Company(
     val siren: String,
-    /** Exact legal name ("raison sociale"): the name letters must use (spec O2). */
+    /** Exact legal name ("raison sociale"): the name letters must use. */
     val legalName: String,
     /** Name with trade names, for display only. */
     val displayName: String,
@@ -26,7 +26,7 @@ data class Company(
     val groupSirens: List<String> = emptyList(),
 )
 
-/** The establishment that made a company match a campaign (spec 3.2: distance on the establishment). */
+/** The establishment that made a company match a campaign. */
 data class Establishment(
     val siret: String?,
     val address: String?,
@@ -43,7 +43,7 @@ enum class CandidateStatus {
     /** Collected, filters not applied yet. */
     FOUND,
 
-    /** Passed every hard filter: goes to scoring (L5). */
+    /** Passed every hard filter: goes to scoring. */
     KEPT,
 
     /** Failed at least one hard filter: never proposed. */
@@ -52,17 +52,17 @@ enum class CandidateStatus {
     /** Scored, but below the threshold or refused by the reviewer: never proposed. */
     SCORED,
 
-    /** Scored above the threshold and confirmed by the reviewer: shown in the swipe (spec 4.1). */
+    /** Scored above the threshold and confirmed by the reviewer: shown in the swipe. */
     PROPOSED,
 
-    /** Swiped right: a letter will be written (L6). */
+    /** Swiped right: a letter will be written. */
     SELECTED,
 
     /** Swiped left. */
     DISMISSED,
 }
 
-/** Why a company was eliminated (spec 3.2, filtres durs). */
+/** Why a company was eliminated. */
 enum class RejectionReason(val label: String) {
     INACTIVE("Entreprise ou établissement fermé"),
     COLLECTIVE_PROCEDURE("Procédure collective publiée au BODACC"),

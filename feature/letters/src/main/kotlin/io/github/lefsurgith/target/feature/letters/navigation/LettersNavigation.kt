@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import io.github.lefsurgith.target.feature.letters.LettersEntry
 import kotlinx.serialization.Serializable
 
-/** Letters tab (spec 5): selected companies and their letters. */
+/** Letters tab: selected companies and their letters. */
 @Serializable
 data object LettersRoute
 

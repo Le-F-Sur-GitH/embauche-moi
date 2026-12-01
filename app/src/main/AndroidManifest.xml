@@ -4,7 +4,7 @@
 
     <!--
         Backup is disabled: the database and secrets are bound to this device's Keystore and
-        hold personal data (spec 10). dataExtractionRules also covers device-to-device transfer,
+        hold personal data. dataExtractionRules also covers device-to-device transfer,
         which ignores allowBackup on Android 12+.
     -->
     <application

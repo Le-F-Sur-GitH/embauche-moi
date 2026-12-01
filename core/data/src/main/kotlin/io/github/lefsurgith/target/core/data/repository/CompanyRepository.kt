@@ -13,7 +13,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-/** Enriched company sheet (spec 3.2 step 4, "fiche enrichie"). */
+/** Enriched company sheet. */
 data class CompanyDetail(
     val company: Company,
     val establishment: Establishment?,

@@ -59,7 +59,7 @@ class RechercheEntreprisesClient @Inject constructor(
     }
 
     /**
-     * Public directors of a company, for the briefing only (spec 7.8): never stored in the database,
+     * Public directors of a company, for the briefing only: never stored in the database,
      * written only in the user's own briefing file.
      */
     suspend fun directors(siren: String): List<String> {

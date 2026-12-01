@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** AI part of the company briefing (spec 7.8). Register data and directors are added by the app. */
+/** AI part of the company briefing. Register data and directors are added by the app. */
 data class BriefingContent(
     val oneSentence: String,
     val activity: List<String>,

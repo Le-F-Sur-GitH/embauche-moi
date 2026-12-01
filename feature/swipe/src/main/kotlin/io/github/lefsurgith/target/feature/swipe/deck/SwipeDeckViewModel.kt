@@ -57,7 +57,7 @@ class SwipeDeckViewModel @Inject constructor(
         }
     }
 
-    /** Right swipe (spec 4.1). Asks for confirmation when the group already has a selected company. */
+    /** Right swipe. Asks for confirmation when the group already has a selected company. */
     fun keep(siren: String) {
         viewModelScope.launch {
             val conflict = swipe.groupConflict(siren)

@@ -41,7 +41,7 @@ class ReferentialRepositoryTest {
         assertThat(repo.nafMatches(listOf(division), "62.09Z")).isTrue()
         assertThat(repo.nafMatches(listOf(subclass), "62.01Z")).isFalse()
         assertThat(repo.nafMatches(listOf(division), "47.11A")).isFalse()
-        // Unknown or malformed codes never pass (spec 3.2, hard filters).
+        // Unknown or malformed codes never pass.
         assertThat(repo.nafMatches(listOf(section), "99.99Z")).isFalse()
         assertThat(repo.nafMatches(listOf(section), "62")).isFalse()
     }

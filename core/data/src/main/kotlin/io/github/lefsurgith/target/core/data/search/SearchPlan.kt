@@ -37,7 +37,7 @@ data class PlannedQuery(
 }
 
 /**
- * Turns campaign criteria into the smallest set of API queries that covers them (spec 3.2, step 1).
+ * Turns campaign criteria into the smallest set of API queries that covers them.
  * The API narrows the volume; every criterion is still re-checked locally by the hard filters.
  */
 class SearchPlanner(private val referential: ReferentialRepository) {

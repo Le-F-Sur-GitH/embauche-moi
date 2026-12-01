@@ -174,7 +174,7 @@ internal fun OutboxEntry(
     }
 }
 
-/** Spec 4.2: one letter at a time, no "validate all". */
+/** One letter at a time, no "validate all". */
 @Composable
 private fun DeckCard(
     card: LetterCard,

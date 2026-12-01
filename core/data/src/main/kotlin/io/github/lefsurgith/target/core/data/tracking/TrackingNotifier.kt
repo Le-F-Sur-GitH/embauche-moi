@@ -15,7 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Replies, interview reminders and incoming calls (spec 7.5, 7.9, 7.10). */
+/** Replies, interview reminders and incoming calls. */
 @Singleton
 class TrackingNotifier @Inject constructor(@ApplicationContext private val context: Context) {
 

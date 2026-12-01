@@ -40,7 +40,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** One card of the company swipe (spec 4.1). */
+/** One card of the company swipe. */
 data class SwipeCard(
     val company: Company,
     val establishment: Establishment,
@@ -48,10 +48,10 @@ data class SwipeCard(
     val score: CompanyScore,
 )
 
-/** Another selected company of the same group (spec 13.1, "doublons de groupe"). */
+/** Another selected company of the same group. */
 data class GroupConflict(val otherLegalName: String)
 
-/** A criteria change learned from left swipes, applied only if the user accepts (spec 13.1). */
+/** A criteria change learned from left swipes, applied only if the user accepts. */
 sealed interface SwipeSuggestion {
     val text: String
 
@@ -101,7 +101,7 @@ class SwipeRepository @Inject constructor(
 
     suspend fun estimate(campaignId: Long): ScoringEstimate = scoring.estimate(campaignId)
 
-    /** Starts scoring in the background, after the user saw the cost estimate (spec 3.4). */
+    /** Starts scoring in the background, after the user saw the cost estimate. */
     fun startScoring(campaignId: Long) {
         val request = OneTimeWorkRequestBuilder<ScoringWorker>()
             .setInputData(workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId))
@@ -123,7 +123,7 @@ class SwipeRepository @Inject constructor(
         }?.let { GroupConflict(it.legalName) }
     }
 
-    /** Right swipe: a letter will be prepared (L6). Never sends anything by itself (spec 4.2). */
+    /** Right swipe: a letter will be prepared. Never sends anything by itself. */
     suspend fun select(campaignId: Long, siren: String) =
         companies.setStatus(campaignId, siren, CandidateStatus.SELECTED, null, clock())
 
@@ -134,7 +134,7 @@ class SwipeRepository @Inject constructor(
     suspend fun undo(campaignId: Long, siren: String) =
         companies.setStatus(campaignId, siren, CandidateStatus.PROPOSED, null, null)
 
-    /** "Exclure définitivement" (spec 4.1): never proposed again, in any campaign. */
+    /** "Exclure définitivement": never proposed again, in any campaign. */
     suspend fun excludeForever(campaignId: Long, siren: String) {
         exclusions.insert(
             ExclusionEntity(

@@ -4,9 +4,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 /**
- * What prevents a campaign from being marked ready (spec 2.3). Empty means ready.
+ * What prevents a campaign from being marked ready. Empty means ready.
  * Rule of thumb: when a criterion is missing, the search would be too wide, so it is refused
- * rather than defaulted to "everything" (spec 0, "le plus sûr").
+ * rather than defaulted to "everything".
  */
 object CampaignValidation {
 

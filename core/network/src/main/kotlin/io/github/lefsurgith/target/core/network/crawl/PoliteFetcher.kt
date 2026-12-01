@@ -22,7 +22,7 @@ import okhttp3.Response
 data class FetchedPage(val requestedUrl: HttpUrl, val finalUrl: HttpUrl, val html: String)
 
 /**
- * Respectful crawler client (spec 10): identifiable User-Agent, robots.txt honored, one request per
+ * Respectful crawler client: identifiable User-Agent, robots.txt honored, one request per
  * second per host, HTML only, pages capped in size. Errors are reported as `null`, never thrown:
  * an unreachable site simply has no evidence.
  */

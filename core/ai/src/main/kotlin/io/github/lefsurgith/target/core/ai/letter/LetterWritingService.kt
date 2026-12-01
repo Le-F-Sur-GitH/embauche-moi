@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** An excerpt the letter may rely on, with the id it must cite (spec 5.2). */
+/** An excerpt the letter may rely on, with the id it must cite. */
 data class LetterExcerpt(val id: Long, val category: String, val url: String, val text: String)
 
 data class LetterInput(
@@ -26,7 +26,7 @@ data class LetterInput(
     val excerpts: List<LetterExcerpt>,
     val tone: LetterTone,
     val blacklist: List<String>,
-    /** Problems of the previous attempt, so the regeneration fixes them (spec 5.3). */
+    /** Problems of the previous attempt, so the regeneration fixes them. */
     val corrections: List<String> = emptyList(),
 )
 
@@ -34,7 +34,7 @@ data class DraftLetter(val body: String, val emailBody: String, val facts: List<
 
 data class LetterReview(val ok: Boolean, val problems: List<String>)
 
-/** Writes ([LlmTask.LETTER_WRITE]) and proofreads ([LlmTask.LETTER_CHECK]) letters (spec 5). */
+/** Writes ([LlmTask.LETTER_WRITE]) and proofreads ([LlmTask.LETTER_CHECK]) letters. */
 class LetterWritingService @Inject constructor(
     private val runner: AiTaskRunner,
     private val prompts: PromptRepository,

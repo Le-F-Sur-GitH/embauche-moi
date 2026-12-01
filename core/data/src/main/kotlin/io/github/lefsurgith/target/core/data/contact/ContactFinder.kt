@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** "Adresses déduites" option of spec 6.2, off by default. */
+/** "Adresses déduites" option, off by default. */
 @Singleton
 class ContactSettingsRepository @Inject constructor(@ApplicationContext context: Context) {
     private val store = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("contact_settings") }
@@ -40,7 +40,7 @@ class ContactSettingsRepository @Inject constructor(@ApplicationContext context:
 }
 
 /**
- * Finds who to write to (spec 6.1), from the pages of the validated site only, and ranks the
+ * Finds who to write to, from the pages of the validated site only, and ranks the
  * result by confidence level (6.2). Never invents an address from a person's name.
  */
 @Singleton
@@ -65,7 +65,7 @@ class ContactFinder @Inject constructor(
         return contacts.sortedBy { it.level }
     }
 
-    /** Numbers published on the validated site, kept only to recognise incoming calls (spec 7.9). */
+    /** Numbers published on the validated site, kept only to recognise incoming calls. */
     private suspend fun savePhones(siren: String) {
         val phones = companies.observeExcerpts(siren).first().flatMap { e ->
             io.github.lefsurgith.target.core.model.mail.PhoneNumbers.extract(e.text).map {
@@ -78,7 +78,7 @@ class ContactFinder @Inject constructor(
     private suspend fun fromSite(siren: String, domain: String): List<Contact> {
         val excerpts = companies.observeExcerpts(siren).first()
         val people = excerpts.flatMap { ContactExtraction.people(it.text, it.url) }
-        // Spec 6.1 rank 2: an address published in a France Travail offer of the same SIREN, after the
+        // an address published in a France Travail offer of the same SIREN, after the
         // site's own, and under the same domain rule.
         val offers = companies.signals(
             siren,
@@ -100,7 +100,7 @@ class ContactFinder @Inject constructor(
                 null
             }
             when {
-                // Spec 6.2: the e-mail domain must be the site's; another domain is never sent to automatically.
+                // The e-mail domain must be the site's; another domain is never sent to automatically.
                 !e.sameDomain -> Contact(
                     siren, e.email, person?.name, person?.role, person?.gender, e.sourceUrl, ContactLevel.D, e.kind,
                     note = "Adresse d'un autre domaine que le site officiel : envoi manuel seulement.",
@@ -184,7 +184,7 @@ class ContactFinder @Inject constructor(
     )
 
     companion object {
-        /** Spec 6.1 step 4, in this order. */
+        /** in this order. */
         val DEDUCED = listOf("recrutement", "rh", "jobs", "carrieres")
 
         fun ContactEntity.toModel() = Contact(

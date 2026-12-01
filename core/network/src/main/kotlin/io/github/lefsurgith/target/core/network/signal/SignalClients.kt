@@ -27,7 +27,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 
-/** One company seen by a hiring source, identified only by its SIRET (spec 3.1, D-068). */
+/** One company seen by a hiring source, identified only by its SIRET. */
 data class SignalHit(val siret: String, val title: String?, val url: String?, val email: String?)
 
 /** Credentials of francetravail.io (one application, both APIs). */
@@ -161,7 +161,7 @@ class FranceTravailClient @Inject constructor(
     }
 }
 
-/** La bonne alternance (api.apprentissage.beta.gouv.fr): disabled without a token (spec 3.1). */
+/** La bonne alternance (api.apprentissage.beta.gouv.fr): disabled without a token. */
 @Singleton
 class LaBonneAlternanceClient @Inject constructor(
     private val http: OkHttpClient,

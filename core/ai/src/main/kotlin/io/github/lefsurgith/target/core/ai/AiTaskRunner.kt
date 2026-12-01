@@ -20,7 +20,7 @@ sealed interface AiFailure {
 
     data class Provider(val model: ModelRef, val error: LlmError) : AiFailure
 
-    /** The answer was not valid JSON or broke a rule, twice in a row (spec 3.3). */
+    /** The answer was not valid JSON or broke a rule, twice in a row. */
     data class InvalidOutput(val model: ModelRef, val detail: String) : AiFailure
 }
 
@@ -28,7 +28,7 @@ sealed interface AiFailure {
 class InvalidAiOutput(message: String) : Exception(message)
 
 /**
- * Runs one AI task with the model assigned in Settings (spec 9.2):
+ * Runs one AI task with the model assigned in Settings:
  * - transient errors (429, 5xx, network): exponential backoff, [MAX_ATTEMPTS] tries;
  * - still failing, or refused: switches to the fallback model if one is configured;
  * - invalid JSON: one corrective retry, then rejection. Never "fixes" an answer itself.

@@ -12,7 +12,7 @@ import javax.inject.Inject
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** Structures the raw text of a CV with the model assigned to [LlmTask.CV_PARSE] (spec 2.2). */
+/** Structures the raw text of a CV with the model assigned to [LlmTask.CV_PARSE]. */
 class CvParsingService @Inject constructor(private val runner: AiTaskRunner, private val prompts: PromptRepository) {
     private val json = Json { ignoreUnknownKeys = true }
 

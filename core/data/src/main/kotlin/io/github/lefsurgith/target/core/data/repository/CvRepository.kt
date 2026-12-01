@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 
-/** What the review screen shows (spec 2.2, "écran de vérification"). */
+/** What the review screen shows. */
 data class CvReview(
     val document: CvDocument,
     val parsed: CvParsed?,
@@ -152,7 +152,7 @@ class CvRepository @Inject constructor(
         )
     }
 
-    /** Explicit user validation: from now on letters may use this CV (spec 2.2). */
+    /** Explicit user validation: from now on letters may use this CV. */
     suspend fun validate(cvId: Long, parsed: CvParsed) {
         val normalized = parsed.normalized()
         require(!normalized.isEmpty) { "Cannot validate an empty CV" }

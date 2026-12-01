@@ -5,7 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Classes of spec 7.5. */
+/** Classes. */
 enum class ReplyClass(val label: String) {
     POSITIVE("Réponse positive"),
     INTERVIEW("Entretien proposé"),
@@ -16,13 +16,13 @@ enum class ReplyClass(val label: String) {
     OTHER("Autre"),
     ;
 
-    /** Any real answer stops the follow-up (spec 7.3); an automatic reply does not. */
+    /** Any real answer stops the follow-up; an automatic reply does not. */
     val stopsFollowUp: Boolean get() = this != AUTO_REPLY
 
     val notifies: Boolean get() = this == POSITIVE || this == INTERVIEW
 }
 
-/** Interview details written in the reply (spec 7.10). Missing elements stay null. */
+/** Interview details written in the reply. Missing elements stay null. */
 data class InterviewSlot(
     val date: LocalDate?,
     val time: LocalTime?,
@@ -33,7 +33,7 @@ data class InterviewSlot(
     fun startOrNull(): Instant? = date?.atTime(time ?: LocalTime.of(9, 0))?.atZone(SendSchedule.ZONE)?.toInstant()
 }
 
-/** Deterministic rules applied before (and over) the AI (spec 7.5, 10). */
+/** Deterministic rules applied before (and over) the AI. */
 object ReplyRules {
     private val STOP = Regex("(?im)^\\s*(stop|désinscription|desinscription)\\s*[.!]?\\s*$")
     private val OPT_OUT_PHRASES = listOf(
@@ -66,7 +66,7 @@ object ReplyRules {
         Regex("(?i)^\\s*(de|from)\\s*:\\s*.+@"),
     )
 
-    /** Workdays after [from] (spec 7.3 "J+10 ouvrés"). */
+    /** Workdays after [from]. */
     fun addWorkdays(from: Instant, days: Int): Instant {
         var date = from.atZone(SendSchedule.ZONE)
         var left = days
@@ -78,7 +78,7 @@ object ReplyRules {
     }
 }
 
-/** French phone numbers published on a site (spec 7.9), normalised to 10 digits. */
+/** French phone numbers published on a site, normalised to 10 digits. */
 object PhoneNumbers {
     private val FR = Regex("(?<![\\d+])(?:\\+33\\s?\\(?0?\\)?\\s?|0033\\s?|0)([1-9])((?:[\\s.\\-]?\\d{2}){4})(?!\\d)")
 

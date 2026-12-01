@@ -32,7 +32,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** Cost forecast shown before scoring starts (spec 3.4). */
+/** Cost forecast shown before scoring starts. */
 data class ScoringEstimate(
     val companies: Int,
     val perCompany: CostEstimate?,
@@ -43,7 +43,7 @@ data class ScoringEstimate(
 }
 
 /**
- * Scores the companies kept by a search, then has each score cross-checked (spec 3.2 steps 5 to 7).
+ * Scores the companies kept by a search, then has each score cross-checked.
  * Resumable: companies still `KEPT` are the ones left to score. Stops at the campaign budget.
  */
 @Singleton
@@ -124,7 +124,7 @@ class ScoringEngine @Inject constructor(
 
     /**
      * A transient failure leaves the company to score later; anything else (invalid output, refusal)
-     * means "not proposed", with the reason kept (spec 3.3: invalid JSON = one retry, then rejection).
+     * means "not proposed", with the reason kept.
      */
     private suspend fun failed(
         campaign: Campaign,
@@ -197,7 +197,7 @@ class ScoringEngine @Inject constructor(
             val label = runCatching { ExcerptCategory.valueOf(it.category).label }.getOrDefault(it.category)
             ScoringSource(url = it.url, label = "Site : $label", text = it.text)
         }
-        // Hiring signals (spec 3.3), sourced like the site excerpts.
+        // Hiring signals, sourced like the site excerpts.
         val signalSources = companies.signals(c.siren, since = clock() - SignalCollector.SIGNAL_TTL_MS).map {
             val label = runCatching { SignalSource.valueOf(it.source).label }.getOrDefault(it.source)
             ScoringSource(url = it.url, label = "Signal de recrutement : $label", text = it.text)
@@ -219,7 +219,7 @@ class ScoringEngine @Inject constructor(
         )
     }
 
-    /** What the scorer knows of the candidate: the validated CV and the campaign, nothing else (spec 5.1). */
+    /** What the scorer knows of the candidate: the validated CV and the campaign, nothing else. */
     private suspend fun candidateText(campaign: Campaign): String {
         val doc =
             campaign.cvId?.let { cvs.getDocument(it) } ?: cvs.observeDocuments().first().firstOrNull { it.isDefault }

@@ -29,12 +29,12 @@ data class OutgoingMail(
     val subject: String,
     val body: String,
     val attachments: List<Attachment> = emptyList(),
-    /** Follow-ups stay in the same thread (spec 7.3). */
+    /** Follow-ups stay in the same thread. */
     val inReplyTo: String? = null,
     val references: List<String> = emptyList(),
 )
 
-/** A sent mail: its Message-ID (to thread replies and follow-ups) and its raw .eml bytes (spec 8). */
+/** A sent mail: its Message-ID (to thread replies and follow-ups) and its raw .eml bytes. */
 data class SentMail(val messageId: String, val eml: ByteArray)
 
 sealed class MailFailure(message: String) : Exception(message) {
@@ -51,13 +51,13 @@ sealed class MailFailure(message: String) : Exception(message) {
     class Rejected(detail: String?) : MailFailure("Envoi refusé par le serveur${detail?.let { " : $it" } ?: ""}.")
 }
 
-/** SMTP and IMAP with Jakarta Mail (Angus), compatible with Android (spec 7.1). */
+/** SMTP and IMAP with Jakarta Mail (Angus), compatible with Android. */
 @Singleton
 class MailClient @Inject constructor() {
 
     var timeoutMs: Int = 20_000
 
-    /** Mandatory before an account is activated (spec 7.1): SMTP authentication and IMAP login. */
+    /** Mandatory before an account is activated: SMTP authentication and IMAP login. */
     suspend fun test(account: MailAccount, password: String) = withContext(Dispatchers.IO) {
         mapErrors {
             session(account, password).getTransport("smtp").use {
@@ -104,7 +104,7 @@ class MailClient @Inject constructor() {
             }
         }
 
-    /** Files a copy in "Sent" when the provider does not do it (spec 7.1). */
+    /** Files a copy in "Sent" when the provider does not do it. */
     suspend fun appendToSent(account: MailAccount, password: String, eml: ByteArray) = withContext(Dispatchers.IO) {
         mapErrors {
             val session = session(account, password)
@@ -125,7 +125,7 @@ class MailClient @Inject constructor() {
         }
     }
 
-    /** Inbox messages received since [sinceEpochMillis], newest last (spec 7.5). Read-only, nothing is flagged. */
+    /** Inbox messages received since [sinceEpochMillis], newest last. Read-only, nothing is flagged. */
     suspend fun fetchInbox(
         account: MailAccount,
         password: String,

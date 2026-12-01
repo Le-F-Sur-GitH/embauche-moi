@@ -16,7 +16,7 @@ import javax.inject.Singleton
 
 /**
  * Finds and validates a company's official site, then stores excerpts of its useful pages
- * (spec 3.2, steps 3 and 4). A site is kept only with evidence from its own legal notice.
+ *. A site is kept only with evidence from its own legal notice.
  */
 @Singleton
 class SiteEnricher @Inject constructor(
@@ -129,7 +129,7 @@ class SiteEnricher @Inject constructor(
 
     /**
      * A name-only match must also show the establishment's postal code or city: protects against a
-     * homonym company's site (spec O2, 11.1).
+     * homonym company's site.
      */
     private fun placeMatches(text: String, candidate: CampaignCompanyEntity?): Boolean {
         candidate ?: return false

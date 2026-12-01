@@ -1,7 +1,7 @@
 package io.github.lefsurgith.target.core.model.cv
 
 /**
- * An imported CV PDF. The file itself is never modified: it is attached as-is (spec 2.2).
+ * An imported CV PDF. The file itself is never modified: it is attached as-is.
  *
  * @property storedFileName name of the private copy inside the app storage.
  * @property extractedText raw text extracted from the PDF, `null` until extraction ran.
@@ -30,6 +30,6 @@ enum class CvParseState {
     /** Structured by AI, waiting for the user to review it. */
     PARSED,
 
-    /** Reviewed and validated: the only state letters may be generated from (spec 2.2). */
+    /** Reviewed and validated: the only state letters may be generated from. */
     VALIDATED,
 }

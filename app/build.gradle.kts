@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.target.android.application)
     alias(libs.plugins.target.android.compose)
@@ -11,7 +13,21 @@ android {
     defaultConfig {
         applicationId = "io.github.lefsurgith.target"
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
+    }
+
+    // Release signing from an untracked keystore.properties (see README); unsigned without it.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val signing = if (keystoreFile.exists()) {
+        val props = Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    } else {
+        null
     }
 
     buildFeatures {
@@ -30,7 +46,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // No signing config is committed: release signing is configured locally (see README).
+            signing?.let { signingConfig = it }
         }
     }
 }

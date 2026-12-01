@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 data class CallMatch(val siren: String, val title: String, val text: String)
 
-/** Matches an incoming number against the numbers published by companies applied to (spec 7.9). */
+/** Matches an incoming number against the numbers published by companies applied to. */
 @Singleton
 class CallRecognizer @Inject constructor(
     private val mail: MailDao,

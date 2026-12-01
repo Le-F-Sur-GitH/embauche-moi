@@ -44,7 +44,7 @@ interface MailDao {
     @Query("SELECT * FROM application ORDER BY created_at DESC")
     fun observeApplications(): Flow<List<ApplicationEntity>>
 
-    /** Next mail due (spec 7.2), earliest first. */
+    /** Next mail due, earliest first. */
     @Query("SELECT * FROM application WHERE status = 'QUEUED' AND scheduled_at <= :now ORDER BY scheduled_at LIMIT 1")
     suspend fun nextDue(now: Long): ApplicationEntity?
 
@@ -56,7 +56,7 @@ interface MailDao {
     )
     suspend fun lastPlannedSince(since: Long): Long?
 
-    /** Sent or planned on one mailbox for a day, for the daily quota (spec 7.2). */
+    /** Sent or planned on one mailbox for a day, for the daily quota. */
     @Query(
         """
         SELECT COUNT(*) FROM application WHERE account_id = :accountId AND
@@ -87,7 +87,7 @@ interface MailDao {
     @Query("UPDATE reply SET handled = :handled WHERE id = :id")
     suspend fun setHandled(id: Long, handled: Boolean)
 
-    /** Sent, never followed up, no reply that stops the follow-up (spec 7.3). */
+    /** Sent, never followed up, no reply that stops the follow-up. */
     @Query(
         """
         SELECT * FROM application a WHERE a.status = 'SENT' AND a.followed_up_at IS NULL AND a.message_id IS NOT NULL
@@ -98,7 +98,7 @@ interface MailDao {
     )
     suspend fun followUpCandidates(sentBefore: Long): List<ApplicationEntity>
 
-    /** Bounce (spec 7.5): the address is never used again for this company. */
+    /** Bounce: the address is never used again for this company. */
     @Query("UPDATE contact SET level = 'D', note = :note WHERE siren = :siren AND email = :email")
     suspend fun invalidateContact(siren: String, email: String, note: String)
 
@@ -116,7 +116,7 @@ interface MailDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPhones(phones: List<CompanyPhoneEntity>)
 
-    /** Companies applied to (sent or folder) that publish this number, or share its 8-digit prefix (spec 7.9). */
+    /** Companies applied to (sent or folder) that publish this number, or share its 8-digit prefix. */
     @Query(
         """
         SELECT p.siren AS siren, p.number AS number, MAX(COALESCE(a.sent_at, a.created_at)) AS appliedAt

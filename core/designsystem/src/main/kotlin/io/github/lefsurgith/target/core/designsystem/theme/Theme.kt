@@ -69,7 +69,7 @@ internal val DarkColors = darkColorScheme(
 )
 
 /**
- * Target theme: Material 3, light/dark, Material You dynamic color on Android 12+ (spec 9.1).
+ * Target theme: Material 3, light/dark, Material You dynamic color on Android 12+.
  *
  * @param dynamicColor uses the wallpaper-based palette when the device supports it.
  */

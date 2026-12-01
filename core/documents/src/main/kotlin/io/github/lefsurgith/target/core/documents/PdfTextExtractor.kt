@@ -24,7 +24,7 @@ sealed interface PdfText {
     data class Unreadable(val reason: String) : PdfText
 }
 
-/** Reads the text of a CV with PDFBox-Android (spec 2.2). Never modifies the file. */
+/** Reads the text of a CV with PDFBox-Android. Never modifies the file. */
 @Singleton
 class PdfTextExtractor @Inject constructor(@ApplicationContext private val context: Context) {
     @Volatile

@@ -3,7 +3,7 @@ package io.github.lefsurgith.target.core.model.company
 import io.github.lefsurgith.target.core.model.Siren
 import java.text.Normalizer
 
-/** Outcome of the official website identification (spec 3.2, step 3). */
+/** Outcome of the official website identification. */
 enum class SiteStatus(val label: String) {
     /** Legal notice shows the company's SIREN. */
     VALIDATED_SIREN("Site validé par le SIREN"),
@@ -11,14 +11,14 @@ enum class SiteStatus(val label: String) {
     /** Legal notice shows the exact legal name and no other SIREN. */
     VALIDATED_NAME("Site validé par la raison sociale"),
 
-    /** A candidate's legal notice names another company: never used (spec 11.1 trap). */
+    /** A candidate's legal notice names another company: never used. */
     OTHER_COMPANY("Le site appartient à une autre entreprise"),
 
     /** No candidate could be validated: no site, no guess. */
     NOT_FOUND("Aucun site validé"),
 }
 
-/** Page kinds collected on a validated site (spec 3.2, step 4). */
+/** Page kinds collected on a validated site. */
 enum class ExcerptCategory(val label: String) {
     HOME("Accueil"),
     ABOUT("À propos"),
@@ -29,7 +29,7 @@ enum class ExcerptCategory(val label: String) {
     CONTACT("Contact"),
 }
 
-/** Text taken from one page of the validated site, with its source (spec 3.2, 5.2). */
+/** Text taken from one page of the validated site, with its source. */
 data class CompanyExcerpt(
     val id: Long = 0,
     val siren: String,
@@ -41,7 +41,7 @@ data class CompanyExcerpt(
 )
 
 /**
- * Decides whether a legal notice page belongs to a company (spec 3.2, step 3). Deterministic: the AI
+ * Decides whether a legal notice page belongs to a company. Deterministic: the AI
  * may propose candidate sites, only this check validates one.
  */
 object LegalNoticeCheck {
@@ -101,7 +101,7 @@ object LegalNoticeCheck {
     private val SPACES = Regex("\\s+")
 }
 
-/** Candidate domains derived from a company name, to be validated, never trusted (spec 3.2, step 3). */
+/** Candidate domains derived from a company name, to be validated, never trusted. */
 object DomainCandidates {
 
     fun fromNames(vararg names: String): List<String> = names

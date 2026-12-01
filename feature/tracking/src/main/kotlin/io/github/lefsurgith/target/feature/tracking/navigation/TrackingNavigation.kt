@@ -8,7 +8,7 @@ import io.github.lefsurgith.target.feature.tracking.InterviewEntry
 import io.github.lefsurgith.target.feature.tracking.TrackingEntry
 import kotlinx.serialization.Serializable
 
-/** Suivi tab (spec 7.5, 7.10). */
+/** Suivi tab. */
 @Serializable
 data object TrackingRoute
 

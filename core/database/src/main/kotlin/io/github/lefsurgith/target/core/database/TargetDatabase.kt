@@ -62,25 +62,25 @@ import io.github.lefsurgith.target.core.database.entity.SearchRunEntity
     version = 11,
     exportSchema = true,
     autoMigrations = [
-        // v2 (L1): profile, CV documents, parsed CV, AI call log. New tables only.
+        // v2: profile, CV documents, parsed CV, AI call log. New tables only.
         AutoMigration(from = 1, to = 2),
-        // v3 (L2): campaigns. New table only.
+        // v3: campaigns. New table only.
         AutoMigration(from = 2, to = 3),
-        // v4 (L3): companies, campaign results, search runs, application history. New tables only.
+        // v4: companies, campaign results, search runs, application history. New tables only.
         AutoMigration(from = 3, to = 4),
-        // v5 (L4): official site columns on company, company_excerpt table.
+        // v5: official site columns on company, company_excerpt table.
         AutoMigration(from = 4, to = 5),
-        // v6 (L5): company_score, swipe columns, company groups, campaign AI budget.
+        // v6: company_score, swipe columns, company groups, campaign AI budget.
         AutoMigration(from = 5, to = 6),
-        // v7 (L6): letters and briefings.
+        // v7: letters and briefings.
         AutoMigration(from = 6, to = 7),
-        // v8 (L7): contacts.
+        // v8: contacts.
         AutoMigration(from = 7, to = 8),
-        // v9 (L8): mail accounts and applications.
+        // v9: mail accounts and applications.
         AutoMigration(from = 8, to = 9),
-        // v10 (L9): replies, published phone numbers, IMAP polling mark, interview prep.
+        // v10: replies, published phone numbers, IMAP polling mark, interview prep.
         AutoMigration(from = 9, to = 10),
-        // v11 (L11): hiring signals from France Travail and La bonne alternance.
+        // v11: hiring signals from France Travail and La bonne alternance.
         AutoMigration(from = 10, to = 11),
     ],
 )

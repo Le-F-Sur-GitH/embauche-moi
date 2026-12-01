@@ -14,12 +14,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class TrackingPrefs(
-    /** Spec 7.3: one follow-up, can be turned off. */
+    /** One follow-up, can be turned off. */
     val followUpEnabled: Boolean = true,
     val followUpWorkdays: Int = 10,
-    /** Spec 7.5: IMAP polling every 30 minutes, adjustable. */
+    /** IMAP polling every 30 minutes, adjustable. */
     val pollMinutes: Int = 30,
-    /** Spec 7.9: incoming call recognition, off until the user enables it. */
+    /** Incoming call recognition, off until the user enables it. */
     val callScreening: Boolean = false,
 )
 

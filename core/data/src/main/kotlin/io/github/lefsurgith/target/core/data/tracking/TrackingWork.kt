@@ -28,7 +28,7 @@ import javax.inject.Singleton
 @Singleton
 class TrackingScheduler @Inject constructor(@ApplicationContext private val context: Context) {
 
-    /** Periodic IMAP polling (spec 7.5). Updating the period keeps a single job. */
+    /** Periodic IMAP polling. Updating the period keeps a single job. */
     fun schedule(pollMinutes: Int) {
         val request = PeriodicWorkRequestBuilder<TrackingWorker>(pollMinutes.toLong(), TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -47,7 +47,7 @@ class TrackingScheduler @Inject constructor(@ApplicationContext private val cont
         ).enqueueUniqueWork(TrackingWorker.NAME + "-now", ExistingWorkPolicy.KEEP, request)
     }
 
-    /** Reminder the day before an interview (spec 7.10). */
+    /** Reminder the day before an interview. */
     fun remind(replyId: Long, atEpochMillis: Long) {
         val request = OneTimeWorkRequestBuilder<InterviewReminderWorker>()
             .setInitialDelay(maxOf(0, atEpochMillis - System.currentTimeMillis()), TimeUnit.MILLISECONDS)

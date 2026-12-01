@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Application statuses of spec 7.6 handled by the outbox. */
+/** Application statuses handled by the outbox. */
 object AppStatus {
     const val QUEUED = "QUEUED"
     const val SENT = "SENT"
@@ -53,7 +53,7 @@ object AppStatus {
     const val FORM_SUBMITTED = "FORM_SUBMITTED"
 }
 
-/** Global "pause" of spec 7.2, one tap. */
+/** Global "pause", one tap. */
 @Singleton
 class OutboxSettings @Inject constructor(@ApplicationContext context: Context) {
     private val store = PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("outbox_settings") }
@@ -69,7 +69,7 @@ class OutboxSettings @Inject constructor(@ApplicationContext context: Context) {
 }
 
 /**
- * The send queue (spec 7.2). A mail leaves only after an explicit right swipe, in the sending
+ * The send queue. A mail leaves only after an explicit right swipe, in the sending
  * window, spaced, within quotas, and after every check has been run again.
  */
 @Singleton
@@ -96,7 +96,7 @@ class Outbox @Inject constructor(
         folders.letterPdf(it)
     }
 
-    /** Right swipe on a letter (spec 4.2). @return null when queued, else why not. */
+    /** Right swipe on a letter. @return null when queued, else why not. */
     suspend fun queue(campaignId: Long, siren: String, tone: String): String? {
         val letter = companies.getLetter(campaignId, siren, tone) ?: return "Lettre introuvable."
         if (letter.status != LetterStatus.READY.name) return "Seule une lettre prête peut être envoyée."
@@ -131,16 +131,16 @@ class Outbox @Inject constructor(
         return null
     }
 
-    /** Left swipe: the letter is not sent (spec 4.2). */
+    /** Left swipe: the letter is not sent. */
     suspend fun reject(campaignId: Long, siren: String, tone: String) =
         record(campaignId, siren, tone, AppStatus.REJECTED)
 
-    /** No usable address: the application folder is the deliverable (spec 6.1 step 6). */
+    /** No usable address: the application folder is the deliverable. */
     suspend fun folderOnly(campaignId: Long, siren: String, tone: String) =
         record(campaignId, siren, tone, AppStatus.FOLDER_ONLY)
 
     /**
-     * Spec 7.4: the user sent the site's form themselves and says so. Recorded with the anti-duplicate
+     * The user sent the site's form themselves and says so. Recorded with the anti-duplicate
      * history. @return null when recorded, else why not.
      */
     suspend fun formSubmitted(campaignId: Long, siren: String, tone: String): String? {
@@ -170,7 +170,7 @@ class Outbox @Inject constructor(
     }
 
     private suspend fun sendOne(app: ApplicationEntity) {
-        // Final checks just before sending (spec 7.2).
+        // Final checks just before sending.
         problemsBeforeSend(app.campaignId, app.siren, ignoreOwnApplication = true)?.let {
             mail.updateApplication(app.copy(status = AppStatus.CANCELLED, error = it))
             return
@@ -284,7 +284,7 @@ class Outbox @Inject constructor(
         }
     }
 
-    /** Rotation (spec 7.2): the enabled mailbox with the most quota left today. */
+    /** Rotation: the enabled mailbox with the most quota left today. */
     private suspend fun pickAccount(): Pair<Long, Int>? {
         val now = Instant.ofEpochMilli(clock())
         val dayStart = SendSchedule.dayStart(SendSchedule.nextOpenSlot(now))

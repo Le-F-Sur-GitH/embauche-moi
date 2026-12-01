@@ -10,7 +10,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * AES-256-GCM with a non-exportable key living in the Android Keystore (spec 9.1 / 10).
+ * AES-256-GCM with a non-exportable key living in the Android Keystore.
  *
  * Blob layout: `[12-byte IV][ciphertext + 16-byte tag]`.
  */

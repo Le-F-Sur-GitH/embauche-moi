@@ -43,7 +43,7 @@ data class SignalSourcesState(
     val error: String? = null,
 )
 
-/** Keys of the hiring signal sources (spec 3.1): France Travail (offers, La Bonne Boîte), La bonne alternance. */
+/** Keys of the hiring signal sources: France Travail (offers, La Bonne Boîte), La bonne alternance. */
 @HiltViewModel
 class SignalSourcesViewModel @Inject constructor(private val sources: SourceSettingsRepository) : ViewModel() {
     private val local = MutableStateFlow(SignalSourcesState())

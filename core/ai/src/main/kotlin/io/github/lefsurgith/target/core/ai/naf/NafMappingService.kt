@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 data class NafProposal(val code: String, val label: String, val reason: String)
 
 /**
- * Maps a free-text sector description to NAF rev. 2 subclasses (spec 2.3, [LlmTask.NAF_MAPPING]).
+ * Maps a free-text sector description to NAF rev. 2 subclasses.
  * Any code outside the official list makes the answer invalid: the model cannot invent a sector.
  */
 class NafMappingService @Inject constructor(private val runner: AiTaskRunner, private val prompts: PromptRepository) {

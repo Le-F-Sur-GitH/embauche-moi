@@ -34,7 +34,7 @@ data class ReplyInput(
     val candidate: String,
 )
 
-/** Classification, one-line summary, interview extraction and draft reply (spec 7.5, 7.10). */
+/** Classification, one-line summary, interview extraction and draft reply. */
 class ReplyClassifier @Inject constructor(private val runner: AiTaskRunner, private val prompts: PromptRepository) {
     private val json = Json { ignoreUnknownKeys = true }
 

@@ -6,7 +6,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Minimal Word document (OOXML) written from an internal template, without heavy dependency
- * (spec 5.4). Opens in Word, LibreOffice and Google Docs.
+ *. Opens in Word, LibreOffice and Google Docs.
  */
 object DocxWriter {
 

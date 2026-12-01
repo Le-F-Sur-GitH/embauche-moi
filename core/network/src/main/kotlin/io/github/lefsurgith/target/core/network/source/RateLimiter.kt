@@ -4,7 +4,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Spaces calls to one API so its published rate limit is never exceeded (spec 3.1, 3.4). */
+/** Spaces calls to one API so its published rate limit is never exceeded. */
 class RateLimiter(private val minIntervalMs: Long, private val clock: () -> Long = System::currentTimeMillis) {
     private val mutex = Mutex()
     private var last = 0L

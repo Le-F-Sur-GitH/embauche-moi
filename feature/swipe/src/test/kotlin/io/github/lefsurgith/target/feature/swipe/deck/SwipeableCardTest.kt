@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Spec 11.1 "Compose tests sur swipe": nothing is decided by accident, every gesture has a button twin. */
+/** Nothing is decided by accident, every gesture has a button twin. */
 @RunWith(AndroidJUnit4::class)
 class SwipeableCardTest {
 

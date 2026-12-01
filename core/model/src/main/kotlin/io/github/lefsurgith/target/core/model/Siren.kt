@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * French company identifier (9 digits, Luhn checksum).
  *
- * SIREN is the primary key of every company in Target (spec 9.3). It is validated at construction,
+ * SIREN is the primary key of every company in Target. It is validated at construction,
  * so a [Siren] instance is always well formed. Use [parse] for untrusted input.
  */
 @Serializable

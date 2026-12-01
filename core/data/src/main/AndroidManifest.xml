@@ -9,13 +9,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application>
-        <!-- Long searches run as a foreground data-sync job (spec 3.4). -->
+        <!-- Long searches run as a foreground data-sync job. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
 
-        <!-- Incoming call recognition (spec 7.9): needs the call screening role, never blocks a call. -->
+        <!-- Incoming call recognition: needs the call screening role, never blocks a call. -->
         <service
             android:name="io.github.lefsurgith.target.core.data.tracking.TargetCallScreeningService"
             android:exported="true"

@@ -11,7 +11,7 @@ value class SecretKey(val name: String) {
     }
 }
 
-/** Encrypted storage for API keys and, later, mail passwords (spec 9.1, 10). */
+/** Encrypted storage for API keys and, later, mail passwords. */
 interface SecretStore {
     suspend fun put(key: SecretKey, value: String)
 

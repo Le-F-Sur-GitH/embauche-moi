@@ -14,7 +14,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /**
- * Asks the model assigned to [LlmTask.SITE_IDENTIFICATION] for candidate websites (spec 3.2, step 3).
+ * Asks the model assigned to [LlmTask.SITE_IDENTIFICATION] for candidate websites.
  * Proposals are only leads: a site is used only after its legal notice is checked.
  */
 class SiteProposalService @Inject constructor(

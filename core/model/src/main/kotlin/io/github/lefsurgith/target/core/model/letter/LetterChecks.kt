@@ -7,8 +7,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Blocking checks run on every generated letter, without AI (spec 5.3, points 1, 2, 4, 5, 6 and the
- * id part of point 3). The AI check of point 3 (claims supported) and spelling run separately.
+ * Blocking checks run on every generated letter, without AI: legal name, salutation, sourced
+ * facts, campaign consistency, length, blacklist and dashes. The AI check that every claim is
+ * supported, and the spelling check, run separately.
  */
 object LetterChecks {
 
@@ -20,7 +21,7 @@ object LetterChecks {
 
     data class Context(
         val legalName: String,
-        /** Legal names of the other companies in the database: none may appear (spec 5.3 point 1). */
+        /** Legal names of the other companies in the database: none may appear. */
         val otherLegalNames: Collection<String>,
         /** Expected salutation: generic, or "Madame X," / "Monsieur X," from the contact (point 2). */
         val expectedSalutation: String,
@@ -97,7 +98,7 @@ object LetterChecks {
         if (jobs.isNotEmpty() && jobs.none { jobMentioned(body, it) }) add("Le poste visé n'est pas mentionné.")
     }
 
-    /** Spec 5.4: `Candidature spontanée - <Contrat> <Poste> - <Prénom Nom>`. */
+    /** `Candidature spontanée - <Contrat> <Poste> - <Prénom Nom>`. */
     fun subject(contract: String, job: String, fullName: String) =
         "Candidature spontanée - $contract $job - $fullName".replace(Regex("\\s+"), " ").trim()
 

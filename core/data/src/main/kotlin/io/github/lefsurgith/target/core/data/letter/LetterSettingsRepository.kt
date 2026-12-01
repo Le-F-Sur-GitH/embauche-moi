@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Forbidden phrases for letters (spec 2.4): the default list plus the user's own, one per line. */
+/** Forbidden phrases for letters: the default list plus the user's own, one per line. */
 @Singleton
 class LetterSettingsRepository @Inject constructor(@ApplicationContext context: Context) {
 

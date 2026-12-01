@@ -27,7 +27,7 @@ enum class SignalSource(val label: String) {
 }
 
 /**
- * Hiring signals for the kept companies of a campaign (spec 3.1, 3.3 "Signal de recrutement"). A signal
+ * Hiring signals for the kept companies of a campaign. A signal
  * only raises a score through the scorer, which cites it like any other source; it never filters. A
  * source without key, or failing, is skipped: the search goes on without it.
  */

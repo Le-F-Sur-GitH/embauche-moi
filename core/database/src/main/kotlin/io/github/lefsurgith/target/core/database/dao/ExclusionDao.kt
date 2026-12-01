@@ -26,7 +26,7 @@ interface ExclusionDao {
     @Query("SELECT EXISTS(SELECT 1 FROM exclusion WHERE type = :type AND value = :value)")
     suspend fun exists(type: ExclusionType, value: String): Boolean
 
-    /** Only non-permanent exclusions can be removed; opt-outs stay forever (spec 7.5 / 10). */
+    /** Only non-permanent exclusions can be removed; opt-outs stay forever. */
     @Query("DELETE FROM exclusion WHERE id = :id AND permanent = 0")
     suspend fun deleteRemovable(id: Long): Int
 }

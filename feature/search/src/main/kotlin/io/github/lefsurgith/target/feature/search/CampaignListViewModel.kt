@@ -26,7 +26,7 @@ data class CampaignListUiState(
     val loading: Boolean = true,
     val campaigns: List<Campaign> = emptyList(),
     val runs: Map<Long, SearchRunInfo> = emptyMap(),
-    /** Onboarding steps still to do (spec 9.4); empty when the app is ready. */
+    /** Onboarding steps still to do; empty when the app is ready. */
     val setupSteps: List<String> = emptyList(),
     /** One-shot navigation to a freshly created campaign. */
     val openCampaign: Long? = null,

@@ -13,7 +13,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 
-/** Against a real local SMTP/IMAP server (GreenMail), as spec 11.1 asks. */
+/** Against a real local SMTP/IMAP server (GreenMail), as asks. */
 class MailClientTest {
 
     private lateinit var greenMail: GreenMail

@@ -8,13 +8,13 @@ enum class CampaignStatus(val label: String) {
     /** Being edited. Never searched. */
     DRAFT("Brouillon"),
 
-    /** Complete and checked: can be searched (L3). */
+    /** Complete and checked: can be searched. */
     READY("Prête"),
 
     ARCHIVED("Archivée"),
 }
 
-/** Letter tones (spec 2.4). */
+/** Letter tones. */
 @Serializable
 enum class LetterTone(val label: String) {
     PRO_SOBRE("Pro sobre"),
@@ -24,7 +24,7 @@ enum class LetterTone(val label: String) {
 }
 
 /**
- * Scoring weights in percent (spec 3.3, sliders). Stored as entered; [normalized] makes them sum
+ * Scoring weights in percent. Stored as entered; [normalized] makes them sum
  * to 100 so that moving one slider never silently changes the meaning of the others.
  */
 @Serializable
@@ -55,14 +55,14 @@ data class Campaign(
     val status: CampaignStatus = CampaignStatus.DRAFT,
     val criteria: CampaignCriteria = CampaignCriteria(),
     val weights: ScoreWeights = ScoreWeights(),
-    /** Companies scoring below never reach the swipe (spec 3.2, default 70). */
+    /** Companies scoring below never reach the swipe. */
     val threshold: Int = DEFAULT_THRESHOLD,
     val tones: Set<LetterTone> = setOf(LetterTone.PRO_SOBRE),
     /** CV attached and used for letters; `null` means the default CV. */
     val cvId: Long? = null,
-    /** One application per SIREN per period (spec O5, default 6 months). */
+    /** One application per SIREN per period. */
     val reapplyAfterMonths: Int = DEFAULT_REAPPLY_MONTHS,
-    /** AI spending cap for this campaign, in USD of known prices (spec 3.4). */
+    /** AI spending cap for this campaign, in USD of known prices. */
     val aiBudgetUsd: Double = DEFAULT_AI_BUDGET_USD,
     val createdAtEpochMillis: Long = 0,
     val updatedAtEpochMillis: Long = 0,

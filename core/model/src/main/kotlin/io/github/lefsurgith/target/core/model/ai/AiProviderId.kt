@@ -2,7 +2,7 @@ package io.github.lefsurgith.target.core.model.ai
 
 import kotlinx.serialization.Serializable
 
-/** Supported AI providers (spec 9.2). Keys belong to the user and are stored encrypted. */
+/** Supported AI providers. Keys belong to the user and are stored encrypted. */
 @Serializable
 enum class AiProviderId(
     val displayName: String,

@@ -24,7 +24,7 @@ sealed interface ReadyResult {
     data class Incomplete(val problems: List<String>) : ReadyResult
 }
 
-/** Campaigns (spec 2.3): a profile can run several, each with its own criteria and settings. */
+/** Campaigns: a profile can run several, each with its own criteria and settings. */
 @Singleton
 class CampaignRepository @Inject constructor(private val dao: CampaignDao, private val cvDao: CvDao) {
     private val json = Json {

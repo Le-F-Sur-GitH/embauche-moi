@@ -38,7 +38,7 @@ data class SearchRunInfo(
 
 data class KeptCompany(val company: Company, val establishment: Establishment, val distanceKm: Double?)
 
-/** Search launch and results for the UI (spec 3.2 to 3.4). */
+/** Search launch and results for the UI. */
 @Singleton
 class SearchRepository @Inject constructor(
     @ApplicationContext private val context: Context,

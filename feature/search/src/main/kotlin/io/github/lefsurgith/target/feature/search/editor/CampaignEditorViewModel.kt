@@ -235,7 +235,7 @@ class CampaignEditorViewModel @Inject constructor(
         s.copy(mapping = m.copy(checked = if (code in m.checked) m.checked - code else m.checked + code))
     }
 
-    /** Only the codes the user ticked are added (spec 2.3, "validée par l'utilisateur"). */
+    /** Only the codes the user ticked are added. */
     override fun acceptProposals() {
         val m = local.value.mapping as? MappingState.Proposals ?: return
         val accepted = m.items.filter { it.code in m.checked }

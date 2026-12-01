@@ -26,7 +26,7 @@ class TargetApplication :
             Timber.plant(Timber.DebugTree())
             enableStrictMode()
         }
-        // Release builds plant no Timber tree: nothing is logged, in particular no personal data (spec 9.4).
+        // Release builds plant no Timber tree: nothing is logged, in particular no personal data.
     }
 
     private fun enableStrictMode() {

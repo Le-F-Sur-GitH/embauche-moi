@@ -15,7 +15,7 @@ import io.github.lefsurgith.target.core.data.search.SearchProgress
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Search notifications: progress while running, then the result (spec 3.4). */
+/** Search notifications: progress while running, then the result. */
 @Singleton
 class SearchNotifier @Inject constructor(@ApplicationContext private val context: Context) {
     fun ensureChannels() {
@@ -71,7 +71,7 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
         )
     }
 
-    /** Spec 3.4: "X entreprises prêtes à swiper". */
+    /** "X entreprises prêtes à swiper". */
     fun readyToSwipe(campaignId: Long, campaignName: String, count: Int) {
         post(
             campaignId,

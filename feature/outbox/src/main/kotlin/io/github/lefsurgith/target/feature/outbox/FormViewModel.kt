@@ -42,7 +42,7 @@ class FormViewModel @Inject constructor(savedState: SavedStateHandle, private va
         }
     }
 
-    /** The user sent the form themselves (spec 7.4). */
+    /** The user sent the form themselves. */
     fun markSubmitted() = viewModelScope.launch {
         val error = outbox.formSubmitted(route.campaignId, route.siren, route.tone)
         local.update {

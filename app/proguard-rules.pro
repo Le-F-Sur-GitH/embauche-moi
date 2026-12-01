@@ -5,6 +5,6 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Keep line numbers for readable local crash reports (no telemetry, spec 10).
+# Keep line numbers for readable local crash reports (no telemetry).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

@@ -11,7 +11,7 @@ import okhttp3.OkHttpClient
 
 /**
  * BODACC commercial notices (OpenDataSoft API of DILA, no key). Used for one thing only: finding
- * collective procedures (safeguard, receivership, liquidation) to exclude (spec 3.2).
+ * collective procedures (safeguard, receivership, liquidation) to exclude.
  */
 @Singleton
 class BodaccClient @Inject constructor(

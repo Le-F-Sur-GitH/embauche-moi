@@ -1,132 +1,138 @@
 # Target
 
-App Android personnelle de **candidatures spontanées** assistées par IA : trouver des entreprises
-pertinentes, les trier en swipe, générer une lettre sourcée, trouver le bon contact, envoyer après
-validation explicite, suivre les réponses.
+**Des candidatures spontanées ciblées, préparées par l'IA, envoyées seulement quand vous le décidez.**
 
-Règle d'or : **mieux vaut zéro candidature qu'une candidature fausse.**
+Target est une application Android qui trouve les entreprises qui correspondent à votre profil, vous
+les présente à trier d'un geste, rédige pour chacune une lettre de motivation fondée sur des
+informations vérifiées, trouve le bon contact, puis suit les réponses.
 
-Les choix techniques sont tracés dans [`DECISIONS.md`](DECISIONS.md), l'historique dans [`CHANGELOG.md`](CHANGELOG.md).
+Principe : **mieux vaut zéro candidature qu'une candidature fausse.** Aucune information n'est
+inventée, aucun mail ne part sans votre accord, lettre par lettre.
 
-## État d'avancement
+[**Télécharger la dernière version (APK)**](https://github.com/Le-F-Sur-GitH/target/releases/latest)
 
-| Lot | Contenu | État |
-|---|---|---|
-| L0 | Squelette multi-module, Hilt, Room + SQLCipher, thème, navigation, CI | Fait |
-| L1 | Profil, import CV, parsing IA, couche IA multi-fournisseurs | Fait |
-| L2 | Campagnes et critères (NAF, ROME, zones, tailles, exclusions) | Fait |
-| L3 | Sources API, filtres durs, WorkManager | Fait |
-| L4 | Identification du site officiel, crawl, extraits | Fait |
-| L5 | Scoring, contre-vérification, swipe entreprises | Fait |
-| L6 | Lettres, contrôles, PDF / DOCX, dossiers, briefing | Fait |
-| L7 | Recherche de contacts et niveaux de confiance | Fait |
-| L8 | Boîtes mail, file d'envoi, swipe lettres | Fait |
-| L9 | Suivi IMAP, classification, relances, appels entrants | Fait |
-| L10 | Formulaires web, export, tableau de bord | Fait |
-| L11 | Signaux France Travail / La Bonne Boîte / La bonne alternance | Fait |
-| L12 | Durcissement et recette | Fait |
+---
 
-## Stack
+## Fonctionnalités
 
-Kotlin 2.4, Jetpack Compose + Material 3 (Material You), Hilt, Room + SQLCipher (clé protégée par
-l'Android Keystore), DataStore + Tink, OkHttp, SDK Java Anthropic, PDFBox-Android, Navigation
-Compose typée, kotlinx.serialization.
-Android 10+ (minSdk 29), targetSdk 37. 100 % local, aucun serveur, aucune télémétrie.
+### Trouver les bonnes entreprises
+- Campagnes de recherche : contrat (alternance, stage, CDI…), métiers, secteurs, zone
+  géographique, taille d'entreprise, exclusions.
+- Données publiques officielles : API Recherche d'entreprises, répertoire Sirene, BODACC (les
+  entreprises en procédure collective sont écartées), géolocalisation des établissements.
+- Site officiel de chaque entreprise vérifié par ses mentions légales (SIREN), jamais deviné.
+- Note de pertinence par l'IA, chaque argument cité avec sa source, puis contre-vérifiée par un
+  second modèle. Signaux de recrutement France Travail, La Bonne Boîte et La bonne alternance.
 
-## Modules
+### Trier d'un geste
+- Les entreprises retenues s'affichent en cartes : à droite pour garder, à gauche pour écarter,
+  vers le haut pour le détail.
 
-```
-app                     Application, MainActivity, navigation globale
-core/model              Modèle métier pur Kotlin (Siren, Exclusion...)
-core/designsystem       Thème Target, états vide / chargement / erreur
-core/database           Room + SQLCipher, DAO, passphrase Keystore
-core/datastore          Secrets chiffrés (Tink + Keystore), préférences IA
-core/data               Dépôts (profil, CV, campagnes, IA) et référentiels NAF / ROME / géo embarqués
-core/network            Client HTTP, sources (Recherche d'entreprises, BODACC, BAN, Sirene, geo.api), crawler
-core/ai                 Fournisseurs IA, runner de tâches, prompts versionnés (assets/prompts)
-core/mail               SMTP / IMAP (Angus Mail)
-core/documents          Lecture des CV PDF ; (L6) lettres PDF / DOCX, dossiers SAF
-feature/profile         Profil et CV
-feature/search          Campagnes, critères, recherche et résultats
-feature/swipe           Tri des entreprises proposées (swipe)
-feature/letters         Lettres, contrôles, dossiers de candidature, briefings
-feature/outbox          Boîtes mail, validation des lettres, file d'envoi
-feature/tracking        Suivi des réponses, relances, mode entretien des candidatures
-feature/settings        Paramètres (clés IA, boîtes mail)
-build-logic             Plugins Gradle de convention
-```
+### Des lettres sans invention
+- Lettre et mail d'accompagnement rédigés à partir de votre CV et du site de l'entreprise, en
+  quatre tons au choix.
+- Contrôles automatiques avant tout envoi : bonne raison sociale, aucune autre entreprise citée,
+  faits sourcés, longueur, cohérence avec la campagne. Une lettre qui échoue est bloquée.
+- Export en PDF et Word, dossier de candidature complet par entreprise.
+- Briefing de l'entreprise à lire en 30 secondes avant un appel.
 
-Les features dépendent uniquement des modules `core`, jamais les unes des autres.
+### Envoyer en toute maîtrise
+- Boîtes mail Yahoo, Gmail, iCloud, Orange, Free, SFR, La Poste ou serveur personnalisé, avec
+  test de connexion obligatoire.
+- Validation lettre par lettre, envois espacés aux heures de bureau, quota quotidien, pause en
+  un geste, copie dans vos « Envoyés ».
+- Une seule candidature par entreprise sur la période choisie, et uniquement à une adresse du
+  domaine officiel de l'entreprise.
+- Formulaires de contact des sites préremplis : c'est vous qui cliquez sur « Envoyer ».
 
-## Construire
+### Suivre les réponses
+- Réponses lues et classées : entretien, réponse positive, refus, réponse automatique,
+  opposition, adresse invalide.
+- Une relance automatique dans le même fil après 10 jours ouvrés (réglable, désactivable).
+- « STOP » respecté : l'entreprise n'est plus jamais contactée.
+- Entretien proposé : ajout à l'agenda, rappel la veille, mode entretien avec pitch de
+  30 secondes et vos 3 points forts pour cette entreprise.
+- Reconnaissance des appels d'une entreprise contactée (option), sans jamais bloquer un appel.
+- Tableau de bord, statistiques par ton de lettre et par secteur, export XLSX / CSV, widget.
 
-Prérequis : JDK 17, Android SDK (platform 37). Créer `local.properties` avec `sdk.dir=...`
-(fichier ignoré par git).
+---
+
+## Installer
+
+1. Téléchargez `Target-x.y.z.apk` depuis la page
+   [Releases](https://github.com/Le-F-Sur-GitH/target/releases/latest).
+2. Ouvrez le fichier sur votre téléphone et autorisez l'installation si Android le demande.
+3. Au premier lancement, la carte « Pour bien démarrer » vous guide : profil et CV, clé IA, boîte
+   mail.
+
+Android 10 ou plus récent.
+
+## Démarrer
+
+1. **Profil** : importez votre CV (PDF), vérifiez les informations extraites.
+2. **Paramètres** : ajoutez une clé d'un fournisseur d'IA (Anthropic, OpenAI, Gemini, Mistral,
+   Ollama en local…) et choisissez un modèle par tâche.
+3. **Campagnes** : créez une campagne, lancez la recherche, puis la notation.
+4. **Tri** : gardez ou écartez les entreprises proposées.
+5. **Lettres** : générez les lettres et les dossiers de candidature.
+6. **Envoi** : ajoutez votre boîte mail, validez les lettres une par une.
+7. **Suivi** : réponses, relances, entretiens, tableau de bord.
+
+## Vie privée
+
+- Tout reste sur votre téléphone : aucun serveur, aucun compte, aucune télémétrie.
+- Base de données chiffrée, clés et mots de passe chiffrés par le Keystore Android, jamais
+  réaffichés.
+- Seuls partent vers l'extérieur : les requêtes aux services publics de données, les appels au
+  fournisseur d'IA que vous choisissez, et les mails que vous validez.
+- Sauvegarde Android désactivée pour ne pas copier vos données ailleurs.
+
+---
+
+## Développement
+
+Kotlin, Jetpack Compose et Material 3, Hilt, Room et SQLCipher, WorkManager, OkHttp, Jakarta Mail,
+PDFBox. Android 10+ (minSdk 29), targetSdk 37.
+
+Prérequis : JDK 17 et le SDK Android. Indiquez son chemin dans `local.properties`
+(`sdk.dir=...`, fichier non versionné).
 
 ```bash
-./gradlew ktlintCheck              # style
-./gradlew testDebugUnitTest :core:model:test   # tests unitaires (JVM + Robolectric)
-./gradlew :app:lintDebug           # Android lint
-./gradlew :app:assembleDebug       # APK debug (id: io.github.lefsurgith.target.debug)
-./gradlew :app:assembleRelease     # APK release R8, non signé
-./gradlew ktlintFormat             # corrige le style automatiquement
+./gradlew :app:assembleDebug                    # APK de développement
+./gradlew testDebugUnitTest :core:model:test    # tests
+./gradlew ktlintCheck :app:lintDebug            # style et lint
+./gradlew :app:assembleRelease                  # APK optimisé
 ```
 
-La signature release se configure en local uniquement, aucun keystore n'est versionné.
+Pour signer une version, créez un fichier `keystore.properties` (non versionné) à la racine :
 
-## Utiliser l'IA
+```properties
+storeFile=/chemin/vers/cle.jks
+storePassword=...
+keyAlias=target
+keyPassword=...
+```
 
-1. Paramètres > Fournisseurs d'IA : saisir une clé (elle est testée avant d'être enregistrée).
-   Ollama : saisir l'adresse du serveur sur le réseau local.
-2. Paramètres > Modèle par tâche : choisir le modèle de chaque tâche (et un secours si besoin).
-3. Profil > Importer un CV : l'analyse se lance, puis vérifier et valider les informations.
-4. Campagnes > Nouvelle campagne : renseigner les critères, puis "Enregistrer et marquer prête".
-5. Campagnes > Rechercher : la recherche tourne en arrière-plan, une notification annonce le résultat.
-6. Résultats > Lancer la notation (coût estimé affiché), puis onglet Tri.
-7. Onglet Lettres : choisir le dossier de rangement, générer la lettre (un ou plusieurs tons), le
-   briefing, puis créer le dossier de candidature.
-8. Onglet Envoi : ajouter une boîte mail (testée), puis valider les lettres une par une.
-9. Onglet Suivi : réponses classées, entretiens, relances, liste à rappeler, mode entretien,
-   tableau de bord et export XLSX / CSV. Widget d'écran d'accueil disponible.
+### Organisation
 
-## Données ouvertes utilisées
+```
+app                 Application, navigation, widget
+core/model          Modèle métier et règles pures (filtres, contrôles des lettres, envois)
+core/database       Base Room chiffrée
+core/datastore      Préférences et secrets chiffrés
+core/network        Sources de données publiques, crawler respectueux (robots.txt)
+core/ai             Fournisseurs d'IA et prompts versionnés
+core/mail           SMTP et IMAP
+core/documents      Lecture des CV, lettres PDF et Word
+core/data           Logique de l'application (recherche, notation, lettres, envoi, suivi)
+feature/*           Écrans : profil, campagnes, tri, lettres, envoi, suivi, paramètres
+```
 
-NAF rév. 2 (INSEE), ROME (France Travail), régions et départements (geo.api.gouv.fr), sous
-Licence Ouverte / Etalab. En ligne : API Recherche d'entreprises, BODACC (DILA), BAN (IGN
-Géoplateforme), Sirene (INSEE, clé facultative). Reconstruction : `tools/referential/build_referentials.py`.
+Les choix techniques sont expliqués dans [`DECISIONS.md`](DECISIONS.md), les versions dans
+[`CHANGELOG.md`](CHANGELOG.md).
 
-## Sécurité et données personnelles
+## Données ouvertes
 
-- Aucune clé API, mot de passe, CV ou donnée personnelle dans le dépôt (`.gitignore` strict).
-- Clés API chiffrées (Tink, clé maîtresse dans le Keystore), jamais réaffichées ni journalisées.
-- Le journal des appels IA ne contient ni prompt ni réponse.
-- Base chiffrée (SQLCipher), passphrase aléatoire de 32 octets chiffrée par une clé AES-GCM non
-  exportable de l'Android Keystore, stockée hors sauvegarde.
-- Sauvegarde Android et transfert d'appareil désactivés (`dataExtractionRules`).
-- Aucun log en release.
-
-## Recette (section 11.2 du cahier des charges)
-
-| Critère | Comment c'est garanti | Preuve |
-|---|---|---|
-| Aucune candidature envoyée sans swipe droit | Seule `Outbox.queue` (bouton Envoyer d'une lettre) crée un envoi | `OutboxTest.acceptanceNothingLeavesWithoutARightSwipe` |
-| 0 doublon SIREN sur la période | Historique vérifié à la mise en file et juste avant l'envoi | `acceptanceNoDuplicateSirenAcrossCampaigns` |
-| 100 % des envois : SIREN et domaine validés | Site validé par SIREN obligatoire ; adresse d'un autre domaine jamais utilisée | `siteValidatedByNameOnlyIsNeverSentTo`, `acceptanceNeverToAnAddressOnAnotherDomain` |
-| 100 % des lettres passent les contrôles 5.3 | Une lettre non READY ne part pas, même modifiée après mise en file | `LetterChecksTest`, `acceptanceABlockedLetterNeverLeaves` |
-| Reprise d'une recherche après arrêt | Phase et page sauvegardées, WorkManager reprend | `CompanySearchEngineTest.searchResumesFromTheSavedPageAfterAnOutage` |
-| Envoi Yahoo de bout en bout | Testé contre un vrai serveur SMTP/IMAP local (GreenMail) | `MailClientTest`, `OutboxTest`, `ReplyTrackerTest` |
-| CI : lint, ktlint, tests, build release | GitHub Actions à chaque PR | `.github/workflows/ci.yml` |
-
-Pièges obligatoires (11.1), tous rejetés ou bloqués : homonymes (`HardFiltersTest`), mentions légales
-avec un autre SIREN (`SiteTest`), liquidation (`HardFiltersTest`), NAF hors liste à activité proche
-(`HardFiltersTest`), lettre citant une autre entreprise (`LetterChecksTest`), adresse sur un autre
-domaine (`ContactFinderTest`, `OutboxTest`).
-
-À vérifier sur un vrai téléphone, avec de vrais comptes (impossible en test automatique) :
-1. Yahoo : mot de passe d'application, test de connexion, envoi réel vers une adresse à soi, copie dans
-   "Envoyés", réponse reçue puis classée.
-2. Clés IA : une notation et une lettre réelles (build release, pour valider les règles R8 du SDK).
-3. France Travail et La bonne alternance avec de vrais identifiants : une recherche affiche des signaux
-   ou un incident lisible dans Paramètres.
-4. Formulaire d'un site réel : champs préremplis, rien n'est soumis sans le bouton du site.
-5. Rôle de filtrage d'appels : appel depuis un numéro publié, notification sans blocage de l'appel.
+NAF rév. 2 et Sirene (INSEE), ROME et offres d'emploi (France Travail), BODACC (DILA), Base
+Adresse Nationale et Géoplateforme (IGN), découpage administratif (geo.api.gouv.fr), sous
+Licence Ouverte / Etalab.

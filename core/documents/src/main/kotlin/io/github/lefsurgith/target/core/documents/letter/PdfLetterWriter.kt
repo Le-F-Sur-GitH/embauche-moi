@@ -7,7 +7,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import java.io.OutputStream
 
-/** French letter as PDF with the platform `PdfDocument` (spec 5.4), A4, paginated. */
+/** French letter as PDF with the platform `PdfDocument`, A4, paginated. */
 object PdfLetterWriter {
 
     private const val PAGE_WIDTH = 595

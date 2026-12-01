@@ -14,7 +14,7 @@ enum class Security {
     NONE,
 }
 
-/** Mail provider presets (spec 7.1). Yahoo first: it is the reference account. */
+/** Mail provider presets. Yahoo first: it is the reference account. */
 enum class MailProvider(
     val label: String,
     val smtpHost: String,
@@ -106,7 +106,7 @@ enum class MailProvider(
     ),
 }
 
-/** A sending mailbox (spec 7.1, 9.3 `MailAccount`). The password lives in the encrypted secret store. */
+/** A sending mailbox. The password lives in the encrypted secret store. */
 data class MailAccount(
     val id: Long = 0,
     val provider: MailProvider,
@@ -139,7 +139,7 @@ data class MailAccount(
 }
 
 /**
- * When the next mail may leave (spec 7.2): weekdays 8:30 to 18:00 (Paris time), 3 to 9 minutes after
+ * When the next mail may leave: weekdays 8:30 to 18:00 (Paris time), 3 to 9 minutes after
  * the previous one, within each mailbox's daily quota.
  */
 object SendSchedule {
@@ -180,5 +180,5 @@ object SendSchedule {
     private const val DAYS_TO_SCAN = 10
 }
 
-/** Mandatory opt-out footer of every mail (spec 10). */
+/** Mandatory opt-out footer of every mail. */
 const val STOP_FOOTER = "Si vous ne souhaitez plus recevoir de message de ma part, répondez simplement STOP."

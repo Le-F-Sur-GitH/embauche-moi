@@ -16,7 +16,7 @@ data class Strength(val text: String, val evidence: String)
 
 data class InterviewPrep(val pitch: String, val strengths: List<Strength>)
 
-/** Interview mode (spec L9 additions): 30-second pitch and 3 strengths grounded in the profile. */
+/** Interview mode: 30-second pitch and 3 strengths grounded in the profile. */
 class InterviewPrepService @Inject constructor(
     private val runner: AiTaskRunner,
     private val prompts: PromptRepository,

@@ -3,9 +3,9 @@ package io.github.lefsurgith.target.core.model.profile
 import kotlinx.serialization.Serializable
 
 /**
- * The candidate (spec 2.1). Single profile per install.
+ * The candidate. Single profile per install.
  *
- * [strengths] and [neverMention] are free text the letter generator must respect (spec 2.2).
+ * [strengths] and [neverMention] are free text the letter generator must respect.
  * [linkedinUrl] is only ever shown in the signature, never scraped.
  */
 @Serializable

@@ -162,7 +162,7 @@ interface CompanyDao {
     @Query("SELECT COUNT(*) FROM campaign_company WHERE campaign_id = :campaignId AND status = :status")
     suspend fun countByStatus(campaignId: Long, status: CandidateStatus): Int
 
-    // --- Official site and excerpts (L4) ---
+    // --- Official site and excerpts ---
 
     @Query(
         """
@@ -202,7 +202,7 @@ interface CompanyDao {
     @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND siren = :siren")
     fun observeCandidate(campaignId: Long, siren: String): Flow<CampaignCompanyEntity?>
 
-    // --- Scoring and swipe (L5) ---
+    // --- Scoring and swipe ---
 
     @Transaction
     @Query("SELECT * FROM campaign_company WHERE campaign_id = :campaignId AND status = 'KEPT'")
@@ -231,7 +231,7 @@ interface CompanyDao {
         swipedAt: Long?,
     )
 
-    /** Proposed companies, best score first (spec 4.1). */
+    /** Proposed companies, best score first. */
     @Transaction
     @Query(
         """
@@ -265,7 +265,7 @@ interface CompanyDao {
     )
     fun observeDismissals(campaignId: Long): Flow<List<DismissRow>>
 
-    // --- Letters (L6) ---
+    // --- Letters ---
 
     @Upsert
     suspend fun upsertLetter(letter: LetterEntity)
@@ -279,7 +279,7 @@ interface CompanyDao {
     @Query("UPDATE letter SET folder_uri = :folderUri WHERE campaign_id = :campaignId AND siren = :siren")
     suspend fun setFolder(campaignId: Long, siren: String, folderUri: String)
 
-    /** Selected companies of every campaign, for the Letters tab (spec 4.1 then 5). */
+    /** Selected companies of every campaign, for the Letters tab. */
     @Transaction
     @Query("SELECT * FROM campaign_company WHERE status = 'SELECTED' ORDER BY swiped_at DESC")
     fun observeSelected(): Flow<List<CandidateWithCompany>>
@@ -299,7 +299,7 @@ interface CompanyDao {
     @Query("SELECT * FROM briefing")
     fun observeBriefings(): Flow<List<BriefingEntity>>
 
-    // --- Contacts (L7) ---
+    // --- Contacts ---
 
     @Query("DELETE FROM contact WHERE siren = :siren")
     suspend fun deleteContacts(siren: String)

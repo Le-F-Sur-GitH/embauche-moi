@@ -165,7 +165,7 @@ private fun TrackingList(state: TrackingUiState, actions: TrackingActions, modif
     }
 }
 
-/** Spec 8: sent, replies, rates, interviews, per campaign; L10: per tone and sector with a suggestion. */
+/** Sent, replies, rates, interviews, per campaign; L10: per tone and sector with a suggestion. */
 @Composable
 private fun DashboardCard(d: Dashboard, actions: TrackingActions, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {

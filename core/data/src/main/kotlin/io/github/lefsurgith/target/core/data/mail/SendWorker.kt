@@ -7,7 +7,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
-/** Sends the due mails, then plans its next run at the next scheduled mail (spec 7.2). */
+/** Sends the due mails, then plans its next run at the next scheduled mail. */
 @HiltWorker
 class SendWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -20,7 +20,7 @@ class SendWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val next = outbox.sendDue()
-        // Once mails are out, replies are polled periodically (spec 7.5).
+        // Once mails are out, replies are polled periodically.
         tracking.schedule(trackingSettings.current().pollMinutes)
         widget.refresh()
         if (next != null) outbox.scheduleWork(maxOf(MIN_DELAY_MS, next - System.currentTimeMillis()))

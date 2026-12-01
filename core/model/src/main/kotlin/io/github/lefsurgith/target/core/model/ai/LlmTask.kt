@@ -2,7 +2,7 @@ package io.github.lefsurgith.target.core.model.ai
 
 import kotlinx.serialization.Serializable
 
-/** Every AI job of the app. Each one is assigned its own provider and model in Settings (spec 9.2). */
+/** Every AI job of the app. Each one is assigned its own provider and model in Settings. */
 @Serializable
 enum class LlmTask(val label: String) {
     CV_PARSE("Analyse du CV"),
@@ -15,7 +15,7 @@ enum class LlmTask(val label: String) {
     REPLY_CLASSIFY("Classement des réponses"),
 }
 
-/** Which model runs a task, with an optional backup used on rate limits and outages (spec 9.2). */
+/** Which model runs a task, with an optional backup used on rate limits and outages. */
 @Serializable
 data class TaskAssignment(
     val task: LlmTask,

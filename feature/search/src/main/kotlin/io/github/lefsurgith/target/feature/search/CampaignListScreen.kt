@@ -221,7 +221,7 @@ private fun NameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/** Onboarding (spec 9.4): what is left before the first application can leave. */
+/** Onboarding: what is left before the first application can leave. */
 @Composable
 private fun SetupCard(steps: List<String>, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {

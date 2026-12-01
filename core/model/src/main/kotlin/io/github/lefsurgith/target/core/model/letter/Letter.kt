@@ -3,14 +3,14 @@ package io.github.lefsurgith.target.core.model.letter
 import io.github.lefsurgith.target.core.model.campaign.LetterTone
 import kotlinx.serialization.Serializable
 
-/** Letter states (spec 7.6): generated, then READY or BLOCKED after the checks of spec 5.3. */
+/** Letter states: generated, then READY or BLOCKED after the checks. */
 enum class LetterStatus { READY, BLOCKED }
 
-/** One statement about the company and the excerpt that supports it (spec 5.2). */
+/** One statement about the company and the excerpt that supports it. */
 @Serializable
 data class LetterFact(val claim: String, val excerptId: Long)
 
-/** A generated application: letter, short e-mail and subject (spec 5.4). */
+/** A generated application: letter, short e-mail and subject. */
 data class Letter(
     val campaignId: Long,
     val siren: String,
@@ -26,7 +26,7 @@ data class Letter(
     val generatedAtEpochMillis: Long,
 )
 
-/** Default list of AI-sounding phrases never allowed in a letter (spec 2.4, configurable). */
+/** Default list of AI-sounding phrases never allowed in a letter. */
 object DefaultBlacklist {
     val PHRASES = listOf(
         "passionné",

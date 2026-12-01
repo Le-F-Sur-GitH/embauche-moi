@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
-/** One card of the letter swipe (spec 4.2). */
+/** One card of the letter swipe. */
 data class LetterCard(
     val campaignId: Long,
     val campaignName: String,
@@ -30,7 +30,7 @@ data class LetterCard(
     val body: String,
     val emailBody: String,
     val attachments: List<String>,
-    /** Contact or careers form of the validated site (spec 7.4), when there is one. */
+    /** Contact or careers form of the validated site, when there is one. */
     val formUrl: String? = null,
 ) {
     val canSend: Boolean get() = contact?.email != null
