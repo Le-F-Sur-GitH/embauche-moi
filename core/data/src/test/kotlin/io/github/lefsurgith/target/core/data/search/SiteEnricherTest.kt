@@ -141,7 +141,12 @@ class SiteEnricherTest {
                 PromptRepository({ File("../ai/src/main/assets/$it").takeIf(File::exists)?.readText() }),
             )
         val fetcher = PoliteFetcher(OkHttpClient()).also { it.minIntervalMs = 0 }
-        return SiteEnricher(db.companyDao(), SiteCrawler(fetcher), proposals).also {
+        return SiteEnricher(
+            db.companyDao(),
+            SiteCrawler(fetcher),
+            proposals,
+            LogoStore(ApplicationProvider.getApplicationContext()),
+        ).also {
             it.nameCandidates = { listOf(server.url("/").toString()) }
         }
     }

@@ -9,9 +9,14 @@ import androidx.compose.ui.unit.sp
 private val Default = Typography()
 
 internal val TargetTypography = Typography(
-    headlineMedium = Default.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+    displaySmall = Default.displaySmall.copy(fontWeight = FontWeight.Bold),
+    headlineLarge = Default.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    headlineMedium = Default.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.25).sp),
     headlineSmall = Default.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
     titleLarge = Default.titleLarge.copy(fontWeight = FontWeight.SemiBold),
     titleMedium = Default.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.2.sp),
+    titleSmall = Default.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.15.sp),
+    bodyMedium = Default.bodyMedium.copy(lineHeight = 21.sp),
+    labelLarge = Default.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 )

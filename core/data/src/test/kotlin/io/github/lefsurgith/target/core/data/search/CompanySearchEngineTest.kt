@@ -168,7 +168,12 @@ class CompanySearchEngineTest {
                 },
                 PromptRepository({ File("../ai/src/main/assets/$it").takeIf(File::exists)?.readText() }),
             )
-        return SiteEnricher(db.companyDao(), SiteCrawler(PoliteFetcher(OkHttpClient())), proposals)
+        return SiteEnricher(
+            db.companyDao(),
+            SiteCrawler(PoliteFetcher(OkHttpClient())),
+            proposals,
+            LogoStore(ApplicationProvider.getApplicationContext()),
+        )
             .also { it.nameCandidates = { emptyList() } }
     }
 

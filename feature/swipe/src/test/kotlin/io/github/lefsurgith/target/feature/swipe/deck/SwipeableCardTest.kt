@@ -3,6 +3,10 @@ package io.github.lefsurgith.target.feature.swipe.deck
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -26,10 +30,23 @@ class SwipeableCardTest {
 
     private val events = mutableListOf<String>()
 
+    /** Like the deck: after a decision the next company (a new key) takes the place of the card that flew off. */
     private fun setCard() = compose.setContent {
+        var current by remember { mutableIntStateOf(0) }
         Box(Modifier.size(400.dp, 600.dp)) {
-            SwipeableCard("552100554", { events += "keep" }, { events += "reject" }, { events += "details" }) {
-                Text("EXEMPLE LOGICIEL")
+            SwipeableCard(
+                key = current,
+                onKeep = {
+                    events += "keep"
+                    current++
+                },
+                onReject = {
+                    events += "reject"
+                    current++
+                },
+                onDetails = { events += "details" },
+            ) {
+                Text("EXEMPLE LOGICIEL $current")
             }
         }
     }

@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.lefsurgith.target.core.database.LazyOpenHelperFactory
 import io.github.lefsurgith.target.core.database.TargetDatabase
+import io.github.lefsurgith.target.core.database.crypto.DatabaseKeyFormat
 import io.github.lefsurgith.target.core.database.crypto.DatabasePassphraseStore
 import io.github.lefsurgith.target.core.database.crypto.KeystorePassphraseCipher
 import io.github.lefsurgith.target.core.database.dao.AiCallLogDao
@@ -42,7 +43,11 @@ object DatabaseModule {
         .openHelperFactory(
             LazyOpenHelperFactory {
                 System.loadLibrary("sqlcipher")
-                SupportOpenHelperFactory(passphraseStore.getOrCreate())
+                val format = DatabaseKeyFormat(
+                    databaseFile = context.getDatabasePath(TargetDatabase.NAME),
+                    marker = File(context.noBackupFilesDir, DatabaseKeyFormat.MARKER_NAME),
+                )
+                SupportOpenHelperFactory(format.keyFor(passphraseStore.getOrCreate()))
             },
         )
         .build()

@@ -44,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.mail.AppStatus
 import io.github.lefsurgith.target.core.data.mail.LetterCard
+import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.mail.MailProvider
 import java.time.Instant
@@ -188,8 +189,13 @@ private fun DeckCard(
 ) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(card.legalName, style = MaterialTheme.typography.titleLarge)
-            Text(card.campaignName, style = MaterialTheme.typography.bodySmall)
+            CompanyHeader(
+                card.siren,
+                card.legalName,
+                subtitle = card.campaignName,
+                logoSize = 52.dp,
+                titleStyle = MaterialTheme.typography.titleLarge,
+            )
             val c = card.contact
             Text(
                 if (c?.email !=

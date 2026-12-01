@@ -158,6 +158,8 @@ class ScoringEngineTest {
         assertThat(score.model).isEqualTo("ANTHROPIC/$OPUS")
         assertThat(score.reviewerModel).isEqualTo("GEMINI/reviewer")
         assertThat(dao.getScore(id, "732829320")!!.reviewConfirmed).isFalse()
+        // Below the threshold: never proposed, so not sent to the reviewer (time and cost saved).
+        assertThat(dao.getScore(id, "542051180")!!.reviewerModel).isNull()
     }
 
     @Test

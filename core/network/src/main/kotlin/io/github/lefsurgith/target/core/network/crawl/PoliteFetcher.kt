@@ -55,6 +55,47 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
 
     suspend fun fetch(url: String): FetchedPage? = url.toHttpUrlOrNull()?.let { fetch(it) }
 
+    /**
+     * A small raster image (a company logo), same courtesy rules as pages. SVG is refused: Android
+     * cannot draw it without a library, and it may carry scripts.
+     */
+    suspend fun fetchImage(url: HttpUrl): ByteArray? {
+        if (url.scheme != "https" && url.scheme != "http") return null
+        if (!robotsFor(url).isAllowed(url.encodedPath)) return null
+        val result = limiter(url.host).run { executeBytes(url) } ?: return null
+        val (code, contentType, bytes) = result
+        if (code !in 200..299 || bytes == null || bytes.isEmpty()) return null
+        val type = contentType?.lowercase().orEmpty()
+        if (!type.startsWith("image/") || "svg" in type) return null
+        return bytes
+    }
+
+    private suspend fun executeBytes(url: HttpUrl): Triple<Int, String?, ByteArray?>? =
+        suspendCancellableCoroutine { cont ->
+            val call = http.newCall(
+                Request.Builder().url(
+                    url,
+                ).header("Accept", "image/png,image/webp,image/jpeg,image/*;q=0.8").get().build(),
+            )
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(
+                object : Callback {
+                    override fun onFailure(call: Call, e: IOException) = cont.resume(null)
+
+                    override fun onResponse(call: Call, response: Response) {
+                        response.use {
+                            val bytes = runCatching {
+                                val source = it.body.source()
+                                source.request(MAX_IMAGE_BYTES + 1)
+                                if (source.buffer.size > MAX_IMAGE_BYTES) null else source.buffer.readByteArray()
+                            }.getOrNull()
+                            cont.resume(Triple(it.code, it.header("Content-Type"), bytes))
+                        }
+                    }
+                },
+            )
+        }
+
     private suspend fun robotsFor(url: HttpUrl): RobotsRules {
         mutex.withLock { robots[url.host] }?.let { return it }
         val robotsUrl = url.newBuilder().encodedPath("/robots.txt").query(null).fragment(null).build()
@@ -103,5 +144,8 @@ class PoliteFetcher @Inject constructor(baseClient: OkHttpClient) {
 
     companion object {
         const val MAX_BYTES = 2L * 1024 * 1024
+
+        /** Logos above this size are not logos (photos, banners): ignored. */
+        const val MAX_IMAGE_BYTES = 300L * 1024
     }
 }

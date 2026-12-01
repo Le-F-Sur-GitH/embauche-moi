@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.letter.LetterItem
+import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.campaign.LetterTone
@@ -120,12 +121,7 @@ private fun LetterCard(
     var showBriefing by rememberSaveable { mutableStateOf(false) }
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(item.company.legalName, style = MaterialTheme.typography.titleMedium)
-            Text(
-                item.campaign.name,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            CompanyHeader(item.company.siren, item.company.legalName, subtitle = item.campaign.name)
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             item.contacts.firstOrNull()?.let { c ->
                 Text(

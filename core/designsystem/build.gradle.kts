@@ -5,4 +5,5 @@ plugins {
 
 dependencies {
     api(libs.androidx.compose.material.icons.core)
+    implementation(projects.core.model)
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Development builds only: fictional demo data, triggered from adb. -->
+        <receiver
+            android:name="io.github.lefsurgith.target.demo.DemoDataReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="io.github.lefsurgith.target.DEMO_DATA" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

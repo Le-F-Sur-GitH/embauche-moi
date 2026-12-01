@@ -4,6 +4,30 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.0] - 2026-12-01
+
+### Ajouté
+- Logos des entreprises, récupérés sur leur site officiel validé ; sinon, pastille de couleur avec
+  leurs initiales.
+- Nouvelle identité visuelle : couleurs indigo et orange, cartes blanches, mode sombre, nouvelle
+  icône.
+- Écran de tri repensé : cartes empilées, tampons « GARDER » / « ÉCARTER » pendant le geste, la
+  carte s'envole à la décision, grands boutons ronds, barre de progression, note en anneau.
+- Écran d'accueil repensé : liste « Pour bien démarrer » à cocher, cartes de campagne avec
+  compteurs.
+
+### Modifié
+- Notation jusqu'à 4 à 6 fois plus rapide : 4 entreprises notées en même temps, et la seconde IA
+  ne revérifie plus les entreprises déjà sous le seuil. Le budget reste strictement respecté.
+- Démarrage plus rapide : la base chiffrée s'ouvre en 0,1 s au lieu de 1,5 s. Les données
+  existantes sont converties une seule fois, sans perte.
+
+### Corrigé
+- L'onglet n'était plus mis en évidence dans les écrans secondaires (tri, résultats, formulaire,
+  mode entretien).
+- Accords au singulier (« 1 réponse », « 1 entretien ») et « tous secteurs » au lieu de
+  « 0 secteur(s) ».
+
 ## [1.2.0] - 2026-12-01
 
 ### Ajouté

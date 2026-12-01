@@ -42,6 +42,7 @@ import io.github.lefsurgith.target.core.data.repository.KeptCompany
 import io.github.lefsurgith.target.core.data.search.CompanySearchEngine
 import io.github.lefsurgith.target.core.data.search.RunState
 import io.github.lefsurgith.target.core.data.search.SearchPhase
+import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.campaign.EmployeeBand
@@ -260,10 +261,9 @@ private fun RejectionsCard(
 private fun KeptRow(item: KeptCompany, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.company.legalName, style = MaterialTheme.typography.titleMedium)
             val place = listOfNotNull(item.establishment.city, item.distanceKm?.let { "${it.roundToInt()} km" })
                 .joinToString(" · ")
-            Text(place, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CompanyHeader(item.company.siren, item.company.legalName, subtitle = place, logoSize = 40.dp)
             Text(
                 listOfNotNull(
                     item.company.naf,

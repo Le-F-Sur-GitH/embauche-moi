@@ -28,6 +28,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -85,32 +88,55 @@ class ScoringEngine @Inject constructor(
         setRun(campaignId, RunState.RUNNING, null)
         // Best pre-ranked companies first, one batch at a time: the user sorts them before paying for more.
         val todo = companies.keptWithCompany(campaignId).take(BATCH_SIZE)
+        val lock = kotlinx.coroutines.sync.Mutex()
+        val spentAtStart = calls.costForCampaign(campaignId)
         var scored = 0
         var proposed = 0
-        for (row in todo) {
-            if (calls.costForCampaign(campaignId) >= campaign.aiBudgetUsd) {
+        var inFlight = 0
+
+        // Strict budget with parallel scoring: a company starts only if what is spent plus what the
+        // companies in progress will probably cost stays under the budget.
+        suspend fun reserveOrStop() = lock.withLock {
+            val spent = calls.costForCampaign(campaignId)
+            val perCompany = if (scored == 0) 0.0 else (spent - spentAtStart) / scored
+            if (spent + inFlight * perCompany >= campaign.aiBudgetUsd) {
                 val message = "Budget IA de la campagne atteint (${"%.2f".format(campaign.aiBudgetUsd)} \$). " +
                     "Augmentez-le dans la campagne pour noter les ${todo.size - scored} entreprises restantes."
                 setRun(campaignId, RunState.FAILED, message)
                 throw ScoringStopped(message)
             }
+            inFlight++
+        }
+
+        suspend fun process(row: io.github.lefsurgith.target.core.database.dao.CandidateWithCompany) {
+            reserveOrStop()
             val fresh = if (row.company.siteCheckedAt == null) {
                 try {
                     sites.get().enrich(row.company, row.candidate, campaignId)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    // No site: the company is scored on the register data alone, and rejected if that is too thin.
+                    // No site: scored on the register data alone, and rejected if that is too thin.
                 }
                 companies.get(row.candidate.siren)?.let { row.copy(company = it) } ?: row
             } else {
                 row
             }
-            val input = input(campaign, fresh, candidate)
-            val status = scoreOne(campaign, input)
-            scored++
-            if (status == CandidateStatus.PROPOSED) proposed++
-            onProgress(scored, proposed, todo.size - scored)
+            val status = scoreOne(campaign, input(campaign, fresh, candidate))
+            lock.withLock {
+                inFlight--
+                scored++
+                if (status == CandidateStatus.PROPOSED) proposed++
+                onProgress(scored, proposed, todo.size - scored)
+            }
+        }
+
+        // The first company alone, to learn what one costs; then several at once (AI calls and site reads
+        // of different companies wait on the network, not on each other).
+        todo.firstOrNull()?.let { process(it) }
+        val slots = kotlinx.coroutines.sync.Semaphore(PARALLEL_COMPANIES)
+        kotlinx.coroutines.coroutineScope {
+            todo.drop(1).forEach { row -> launch { slots.withPermit { process(row) } } }
         }
         setRun(campaignId, RunState.DONE, null)
     }
@@ -121,6 +147,21 @@ class ScoringEngine @Inject constructor(
             is AiOutcome.Failure -> return failed(campaign, input.siren, outcome.reason)
         }
         val result = scored.value
+        // The review can only block a proposal: a company already below the threshold or rejected is
+        // not proposed anyway, so it is not sent to the second model (half the time and cost for it).
+        if (result.verdict != ScoreVerdict.KEEP || result.score < campaign.threshold) {
+            save(
+                campaign.id,
+                input.siren,
+                result,
+                false,
+                emptyList(),
+                model = "${scored.model.provider.name}/${scored.model.model}",
+                reviewerModel = null,
+            )
+            companies.setStatus(campaign.id, input.siren, CandidateStatus.SCORED, null, null)
+            return CandidateStatus.SCORED
+        }
         val reviewed = when (val outcome = scoring.review(input, result, campaign.id)) {
             is AiOutcome.Success -> outcome
             is AiOutcome.Failure -> return failed(campaign, input.siren, outcome.reason, result)
@@ -315,5 +356,8 @@ class ScoringEngine @Inject constructor(
     companion object {
         /** Companies scored per batch, best pre-ranked first. */
         const val BATCH_SIZE = 100
+
+        /** Companies scored at the same time. The budget is checked before each one starts. */
+        const val PARALLEL_COMPANIES = 4
     }
 }

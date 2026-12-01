@@ -52,6 +52,36 @@ class SiteCrawler @Inject constructor(private val fetcher: PoliteFetcher) {
         return pages.filter { it.text.isNotBlank() }
     }
 
+    /**
+     * The company's logo from its home page, best candidate first: the icon declared for phones
+     * (apple-touch-icon, usually 180 px), large declared icons, a header image named "logo", then
+     * the favicon. Null when none is a usable raster image.
+     */
+    suspend fun logo(home: HomePage): ByteArray? =
+        logoCandidates(home.doc, home.finalUrl).take(MAX_LOGO_TRIES).firstNotNullOfOrNull { fetcher.fetchImage(it) }
+
+    internal fun logoCandidates(doc: Document, base: HttpUrl): List<HttpUrl> {
+        fun size(sizes: String?): Int =
+            sizes?.split(' ')?.mapNotNull { it.substringBefore('x').toIntOrNull() }?.maxOrNull() ?: 0
+        fun isSvg(url: HttpUrl) = url.encodedPath.lowercase().endsWith(".svg")
+        val touch = doc.select("link[rel~=(?i)apple-touch-icon]")
+            .sortedByDescending { size(it.attr("sizes")) }.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
+        val icons = doc.select("link[rel~=(?i)icon]").filter { !it.attr("type").contains("svg") }
+            .sortedByDescending { size(it.attr("sizes")) }
+        val bigIcons = icons.filter {
+            size(it.attr("sizes")) >= MIN_LOGO_PX
+        }.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
+        val headerLogos = doc.select(
+            "header img, nav img, a[href=/] img, img[class*=logo], img[id*=logo], img[alt*=logo], img[src*=logo]",
+        )
+            .mapNotNull { img -> (img.absUrl("src").ifBlank { img.absUrl("data-src") }).toHttpUrlOrNull() }
+        val smallIcons = icons.mapNotNull { it.absUrl("href").toHttpUrlOrNull() }
+        val favicon = base.resolve("/favicon.ico")
+        return (touch + bigIcons + headerLogos + smallIcons + listOfNotNull(favicon))
+            .filter { !isSvg(it) && (it.scheme == "https" || it.scheme == "http") }
+            .distinct()
+    }
+
     /** Whole text of the home page, footer included (legal mentions often live there). */
     fun homeText(home: HomePage): PageText = toText(home.page, home.doc.clone(), ExcerptCategory.LEGAL)
 
@@ -100,6 +130,8 @@ class SiteCrawler @Inject constructor(private val fetcher: PoliteFetcher) {
         const val PER_CATEGORY = 2
         const val MAX_TEXT = 6_000
         private const val MAX_LEGAL_TRIES = 4
+        private const val MAX_LOGO_TRIES = 4
+        private const val MIN_LOGO_PX = 64
 
         private val CRAWLED = listOf(
             ExcerptCategory.ABOUT,

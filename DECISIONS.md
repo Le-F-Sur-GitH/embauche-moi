@@ -16,6 +16,12 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 
 ## Sécurité
 
+- **Clé de la base sans étirement** : la clé est un secret aléatoire de 32 octets protégé par le
+  Keystore, pas un mot de passe humain ; l'étirement PBKDF2 de SQLCipher (256 000 tours, 1,5 s à
+  chaque démarrage) ne protégeait rien. La même clé est fournie en clé brute. Les bases existantes
+  sont converties une fois (`changePassword`), avec un repère ; si la conversion est interrompue,
+  les deux formats sont essayés, aucune donnée n'est perdue.
+
 - Base Room chiffrée par SQLCipher. Passphrase aléatoire de 32 octets, chiffrée par une clé
   AES-GCM non exportable du Keystore Android, stockée hors sauvegarde.
 - Clés d'API et mots de passe chiffrés avec Tink (clé maîtresse dans le Keystore), jamais
@@ -62,6 +68,15 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   et l'utilisateur est prévenu.
 
 ## Site officiel et notation
+
+- **Logos** : pris uniquement sur un site validé (icône déclarée pour les téléphones, grandes
+  icônes, image « logo » de l'en-tête, puis favicon), robots.txt respecté, SVG refusé, 300 Ko au
+  plus. Chaque image est décodée, vérifiée (taille, proportions) et réenregistrée en PNG de 256 px
+  au plus dans les fichiers privés de l'appli ; rien n'est stocké tel que reçu.
+- **Notation en parallèle** : 4 entreprises à la fois. La première est notée seule pour connaître
+  son coût ; ensuite une entreprise ne démarre que si la dépense plus le coût probable des notations
+  en cours reste sous le budget. La contre-vérification ne sert qu'à bloquer une proposition : elle
+  n'est plus demandée pour une entreprise déjà rejetée ou sous le seuil.
 
 - Un site n'est retenu que si ses mentions légales donnent le SIREN de l'entreprise (ou, à
   défaut, sa raison sociale exacte avec sa ville et aucun autre SIREN). Sinon : pas de site.
@@ -124,6 +139,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   ressembleraient à une formule sont neutralisées.
 - Un ton de lettre n'est suggéré qu'avec assez d'envois pour comparer (10 par ton, deux tons au
   moins).
+
+## Interface
+
+- Identité propre (indigo, orange, cartes blanches) plutôt que les couleurs du fond d'écran
+  (Material You), pour une appli reconnaissable ; mode sombre complet.
+- Chaque geste de tri a son bouton et son action d'accessibilité ; un geste court ne décide rien.
+- La version de développement contient un jeu de données fictif (entreprises et personnes
+  inventées) pour voir tous les écrans sans clé ni compte ; il n'existe pas dans la version publiée.
 
 ## Qualité
 

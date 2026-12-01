@@ -8,8 +8,10 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -82,12 +84,20 @@ fun TargetApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTopLevel = TopLevelDestination.entries.firstOrNull { currentDestination.isOn(it.routeClass) }
+    // Tab to highlight: the top-level screen itself, or the tab a sub-screen belongs to.
+    val selectedTab = currentTopLevel
+        ?: TopLevelDestination.entries.firstOrNull { tab -> tab.children.any { currentDestination.isOn(it) } }
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(currentDestination.titleRes(currentTopLevel))) },
+                title = {
+                    Text(
+                        stringResource(currentDestination.titleRes(currentTopLevel)),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                },
                 navigationIcon = {
                     if (currentTopLevel == null && navController.previousBackStackEntry != null) {
                         IconButton(onClick = navController::navigateUp) {
@@ -109,13 +119,18 @@ fun TargetApp(
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                 TopLevelDestination.entries.forEach { destination ->
                     NavigationBarItem(
-                        selected = destination == currentTopLevel,
+                        selected = destination == selectedTab,
                         onClick = { navController.navigateToTopLevel(destination) },
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { Text(stringResource(destination.labelRes)) },
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                        ),
                     )
                 }
             }
@@ -136,6 +151,21 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     searchScreen(
         onOpenCampaign = navController::navigateToCampaignEditor,
         onOpenResults = navController::navigateToCampaignResults,
+        onOpenSetup = { target ->
+            when (target) {
+                io.github.lefsurgith.target.feature.search.SetupTarget.PROFILE -> navController.navigateToProfile(
+                    singleTopOptions,
+                )
+
+                io.github.lefsurgith.target.feature.search.SetupTarget.SETTINGS -> navController.navigateToSettings(
+                    singleTopOptions,
+                )
+
+                io.github.lefsurgith.target.feature.search.SetupTarget.OUTBOX -> navController.navigateToTopLevel(
+                    TopLevelDestination.OUTBOX,
+                )
+            }
+        },
     )
     campaignResultsScreen(onOpenCompany = navController::navigateToCompanyDetail)
     companyDetailScreen()

@@ -26,8 +26,8 @@ data class CampaignListUiState(
     val loading: Boolean = true,
     val campaigns: List<Campaign> = emptyList(),
     val runs: Map<Long, SearchRunInfo> = emptyMap(),
-    /** Onboarding steps still to do; empty when the app is ready. */
-    val setupSteps: List<String> = emptyList(),
+    /** First-run checklist; hidden once every step is done. */
+    val setupSteps: List<SetupStep> = emptyList(),
     /** One-shot navigation to a freshly created campaign. */
     val openCampaign: Long? = null,
 )
@@ -49,18 +49,35 @@ class CampaignListViewModel @Inject constructor(
                 assignments,
                 accounts,
             ->
-            buildList {
-                if (!profile.isComplete) add("Compléter le profil (nom, téléphone, e-mail, ville)")
-                if (docs.none { it.parseState == CvParseState.VALIDATED }) add("Importer et valider un CV")
-                val needed = listOf(LlmTask.SCORING, LlmTask.SCORING_REVIEW, LlmTask.LETTER_WRITE, LlmTask.LETTER_CHECK)
-                if (needed.any { it !in assignments }) add("Ajouter une clé IA et choisir les modèles (Paramètres)")
-                if (accounts.none {
-                        it.verifiedAtEpochMillis != null
-                    }
-                ) {
-                    add("Ajouter une boîte mail testée (onglet Envoi)")
-                }
-            }
+            val needed = listOf(LlmTask.SCORING, LlmTask.SCORING_REVIEW, LlmTask.LETTER_WRITE, LlmTask.LETTER_CHECK)
+            listOf(
+                SetupStep(
+                    "Compléter le profil",
+                    "Nom, téléphone, e-mail, ville",
+                    profile.isComplete,
+                    SetupTarget.PROFILE,
+                ),
+                SetupStep(
+                    "Importer et valider un CV",
+                    "Base de toutes les lettres",
+                    docs.any { it.parseState == CvParseState.VALIDATED },
+                    SetupTarget.PROFILE,
+                ),
+                SetupStep(
+                    "Choisir une IA",
+                    "Clé d'un fournisseur et modèle par tâche",
+                    needed.all {
+                        it in assignments
+                    },
+                    SetupTarget.SETTINGS,
+                ),
+                SetupStep(
+                    "Ajouter une boîte mail",
+                    "Testée avant le premier envoi",
+                    accounts.any { it.verifiedAtEpochMillis != null },
+                    SetupTarget.OUTBOX,
+                ),
+            )
         }
 
     private val navigation = MutableStateFlow<Long?>(null)
@@ -88,3 +105,7 @@ class CampaignListViewModel @Inject constructor(
 
     fun consumeNavigation() = navigation.update { null }
 }
+
+enum class SetupTarget { PROFILE, SETTINGS, OUTBOX }
+
+data class SetupStep(val title: String, val hint: String, val done: Boolean, val target: SetupTarget)

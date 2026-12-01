@@ -52,8 +52,10 @@ import io.github.lefsurgith.target.core.data.tracking.CallBack
 import io.github.lefsurgith.target.core.data.tracking.ReplyView
 import io.github.lefsurgith.target.core.data.tracking.TrackedApplication
 import io.github.lefsurgith.target.core.data.tracking.TrackingPrefs
+import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.designsystem.component.plural
 import io.github.lefsurgith.target.core.model.mail.ReplyClass
 import io.github.lefsurgith.target.core.model.report.Dashboard
 import io.github.lefsurgith.target.core.model.report.Rate
@@ -200,8 +202,8 @@ private fun DashboardCard(d: Dashboard, actions: TrackingActions, modifier: Modi
 @Composable
 private fun RateLine(rate: Rate, modifier: Modifier = Modifier) {
     Text(
-        "${rate.label} : ${rate.sent} envoyées, ${rate.answered} réponses (${percent(rate.answerRate)}), " +
-            "${rate.interviews} entretiens",
+        "${rate.label} : ${plural(rate.sent, "envoyée")}, ${plural(rate.answered, "réponse")} " +
+            "(${percent(rate.answerRate)}), ${plural(rate.interviews, "entretien")}",
         style = MaterialTheme.typography.bodySmall,
         modifier = modifier,
     )
@@ -217,7 +219,7 @@ private fun CallBackRow(cb: CallBack, actions: TrackingActions, modifier: Modifi
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(Modifier.padding(12.dp)) {
-            Text(cb.legalName, style = MaterialTheme.typography.titleMedium)
+            CompanyHeader(cb.siren, cb.legalName)
             Text("Réponse positive du ${day(cb.since)}, sans suite depuis.", style = MaterialTheme.typography.bodySmall)
             Row {
                 cb.phone?.let { phone ->
@@ -236,12 +238,7 @@ private fun CallBackRow(cb: CallBack, actions: TrackingActions, modifier: Modifi
 private fun ApplicationCard(item: TrackedApplication, actions: TrackingActions, modifier: Modifier = Modifier) {
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(item.legalName, style = MaterialTheme.typography.titleMedium)
-            Text(
-                statusLine(item),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            CompanyHeader(item.siren, item.legalName, subtitle = statusLine(item))
             item.replies.forEach { ReplyBlock(item, it, actions) }
             if (item.replies.any {
                     it.classification == ReplyClass.INTERVIEW || it.classification == ReplyClass.POSITIVE
@@ -410,7 +407,7 @@ private fun summaryLine(items: List<TrackedApplication>): String {
         }
     }
     val interviews = items.count { a -> a.replies.any { it.classification == ReplyClass.INTERVIEW } }
-    return "$sent envoyées · $answered réponses · $interviews entretiens"
+    return "${plural(sent, "envoyée")} · ${plural(answered, "réponse")} · ${plural(interviews, "entretien")}"
 }
 
 private fun statusLine(item: TrackedApplication): String = buildString {

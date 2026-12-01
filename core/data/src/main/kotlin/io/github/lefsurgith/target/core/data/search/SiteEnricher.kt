@@ -23,6 +23,7 @@ class SiteEnricher @Inject constructor(
     private val companies: CompanyDao,
     private val crawler: SiteCrawler,
     private val proposals: SiteProposalService,
+    private val logos: LogoStore,
 ) {
     var clock: () -> Long = System::currentTimeMillis
 
@@ -110,6 +111,8 @@ class SiteEnricher @Inject constructor(
         val root = home.finalUrl.newBuilder().encodedPath("/").query(null).fragment(null).build().toString()
         val now = clock()
         val pages = crawler.crawl(home)
+        // The logo is only taken from a validated site, never from a candidate that failed.
+        crawler.logo(home)?.let { logos.save(company.siren, it) }
         companies.setSite(company.siren, root, status.name, evidenceUrl, now)
         companies.replaceExcerpts(
             company.siren,

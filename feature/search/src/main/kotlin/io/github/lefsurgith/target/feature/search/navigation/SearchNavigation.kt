@@ -35,9 +35,13 @@ fun NavController.navigateToSearch(navOptions: NavOptions? = null) = navigate(Se
 
 fun NavController.navigateToCampaignEditor(campaignId: Long) = navigate(CampaignEditorRoute(campaignId))
 
-fun NavGraphBuilder.searchScreen(onOpenCampaign: (Long) -> Unit, onOpenResults: (Long) -> Unit) {
+fun NavGraphBuilder.searchScreen(
+    onOpenCampaign: (Long) -> Unit,
+    onOpenResults: (Long) -> Unit,
+    onOpenSetup: (io.github.lefsurgith.target.feature.search.SetupTarget) -> Unit = {},
+) {
     composable<SearchRoute> {
-        CampaignListEntry(onOpenCampaign = onOpenCampaign, onOpenResults = onOpenResults)
+        CampaignListEntry(onOpenCampaign = onOpenCampaign, onOpenResults = onOpenResults, onOpenSetup = onOpenSetup)
     }
 }
 
