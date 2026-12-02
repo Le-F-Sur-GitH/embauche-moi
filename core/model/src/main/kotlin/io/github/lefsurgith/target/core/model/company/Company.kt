@@ -79,4 +79,5 @@ enum class RejectionReason(val label: String) {
     EXCLUDED_CITY("Ville exclue"),
     BODACC_UNCHECKED("Vérification BODACC impossible"),
     RECRUITMENT_AGENCY("Agence d'intérim ou cabinet de recrutement"),
+    JOB_NOT_FEASIBLE("Poste inexistant dans ce type de structure ou à cette taille"),
 }

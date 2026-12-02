@@ -50,6 +50,9 @@ class ReferentialRepository(private val readAsset: (String) -> String, private v
 
     suspend fun nafByCode(code: String): NafRef? = naf().byCode[code.trim().uppercase()]?.ref
 
+    /** Every division (2 digits), code to label. */
+    suspend fun nafDivisions(): Map<String, String> = naf().divisions.associate { it.ref.code to it.ref.label }
+
     /** Every subclass, code to label: the closed list the AI must choose from. */
     suspend fun nafSubclasses(): Map<String, String> = naf().subclasses.associate { it.ref.code to it.ref.label }
 

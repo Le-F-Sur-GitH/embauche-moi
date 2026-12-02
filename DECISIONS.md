@@ -125,6 +125,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   tâche de fond, quatre à la fois. Une lettre impossible (pas d'extrait de site, contrôles
   bloquants) est sautée ; un réglage manquant arrête tout avec une notification. Rien n'est
   envoyé sans « Tout envoyer » ou une validation lettre par lettre.
+- **Profil d'employeur du métier** : un appel à l'IA par recherche (modèle de « Correspondance
+  secteurs NAF ») donne les divisions NAF cœur (taille minimale, souvent 10 salariés), hôtes
+  (taille minimale pour avoir le poste en interne, souvent 100 salariés) et exclues (sauf à partir
+  de 500 salariés). Il oriente la collecte, filtre ce qui n'est pas réalisable et pondère le
+  classement (cœur 1 ; hôte 0,75 ; autre 0,45 ; exclue 0,1). Sans profil (pas de métier, IA
+  indisponible), la recherche suit les seuls critères de l'utilisateur.
+- **Alternance** : poids du classement 35 % métier, 25 % distance, 15 % taille, 25 % signal de
+  recrutement (recruteurs d'alternants de La bonne alternance).
 - **Classement** : 40 % lien métier et activité (code NAF parmi ceux que l'IA associe au métier :
   1 ; même division : 0,6), 30 % distance, 20 % taille, 10 % signal de recrutement. Agences
   d'intérim et cabinets de recrutement (NAF 78.1, 78.2, 78.3) exclus d'office sauf choix explicite.

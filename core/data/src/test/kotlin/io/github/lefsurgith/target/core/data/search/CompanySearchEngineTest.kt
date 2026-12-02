@@ -217,8 +217,16 @@ class CompanySearchEngineTest {
             sirene = SireneClient(http, json, base),
             secrets = NoSecrets,
             sites = offlineSites(),
-            affinity = JobAffinity(
-                { listOf("62.01Z") },
+            jobs = JobProfiles(
+                { _, _ ->
+                    io.github.lefsurgith.target.core.model.company.JobProfile(
+                        coreDivisions = setOf("62"),
+                        coreMinBand = "11",
+                        hostDivisions = setOf("86"),
+                        hostMinBand = "22",
+                        excludedDivisions = setOf("47"),
+                    )
+                },
                 ReferentialRepository({ File("src/main/assets/$it").readText() }, Dispatchers.Unconfined),
             ),
             signals = SignalCollector(
@@ -280,7 +288,7 @@ class CompanySearchEngineTest {
 
         // The job's own activities are collected first, then every sector.
         val first = server.takeRequest().url
-        assertThat(first.queryParameter("activite_principale")).isEqualTo("62.01Z")
+        assertThat(first.queryParameter("activite_principale")).isEqualTo("62.01Z,62.02A,62.02B,62.03Z,62.09Z")
         val all = generateSequence { server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS)?.url }
             .filter { it.encodedPath.contains("search") }
             .toList()

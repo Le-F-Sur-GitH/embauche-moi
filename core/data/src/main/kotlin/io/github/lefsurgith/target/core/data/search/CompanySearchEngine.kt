@@ -68,7 +68,7 @@ class CompanySearchEngine @Inject constructor(
     private val signals: SignalCollector,
     private val secrets: SecretStore,
     private val sites: SiteEnricher,
-    private val affinity: JobAffinity,
+    private val jobs: JobProfiles,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     var clock: () -> Long = System::currentTimeMillis
@@ -218,14 +218,23 @@ class CompanySearchEngine @Inject constructor(
         }
     }
 
-    /** Before the first page: in "all sectors" mode, the job's own activities are collected first. */
+    /** Before the first page: in "all sectors" mode, the plan follows the job's employer profile. */
     private suspend fun prioritizePlan(campaignId: Long) {
         val plan = loadPlan(campaignId)
         if (plan.any { it.nextPage > 1 || it.done }) return
         val campaign = requireNotNull(campaigns.get(campaignId))
         if (!campaign.criteria.allSectors) return
-        val relevant = affinity.relevantCodes(campaign)
-        if (relevant.isNotEmpty()) savePlan(campaignId, SearchPlanner(referential).plan(campaign, relevant))
+        val profile = jobs.profile(campaign) ?: return
+        val planner = SearchPlanner(referential)
+        savePlan(
+            campaignId,
+            planner.plan(
+                campaign,
+                profile,
+                jobs.subclasses(profile.coreDivisions),
+                jobs.subclasses(profile.hostDivisions),
+            ),
+        )
     }
 
     private suspend fun geocodeMissing(campaignId: Long) {
@@ -267,7 +276,9 @@ class CompanySearchEngine @Inject constructor(
                 nafCache[naf] = referential.nafMatches(selection, naf)
             }
         }
+        val profile = jobs.profile(campaign)
         val filters = HardFilters(
+            jobProfile = profile,
             campaign = campaign,
             globalExclusions = globalExclusions,
             nafAllowed = { campaign.criteria.allSectors || nafCache[it] == true },
@@ -289,7 +300,10 @@ class CompanySearchEngine @Inject constructor(
     /** Free ranking of the kept companies: fit with the job, distance, size, hiring signals. */
     private suspend fun rankKept(campaignId: Long) {
         val kept = companies.keptWithCompany(campaignId)
-        val relevant = affinity.relevantCodes(requireNotNull(campaigns.get(campaignId)))
+        val campaign = requireNotNull(campaigns.get(campaignId))
+        val profile = jobs.profile(campaign)
+        val alternance =
+            io.github.lefsurgith.target.core.model.campaign.ContractType.ALTERNANCE in campaign.criteria.contracts
         val maxDistance = kept.mapNotNull { it.candidate.distanceKm }.maxOrNull()
         val since = clock() - SignalCollector.SIGNAL_TTL_MS
         kept.forEach { row ->
@@ -298,7 +312,8 @@ class CompanySearchEngine @Inject constructor(
                 distanceKm = row.candidate.distanceKm,
                 maxDistanceKm = maxDistance,
                 hiringSignals = companies.signalCount(row.candidate.siren, since),
-                affinity = JobAffinity.score(row.company.naf, relevant),
+                affinity = profile?.affinity(row.company.naf) ?: NEUTRAL_AFFINITY,
+                alternance = alternance,
             )
             companies.setPriority(campaignId, row.candidate.siren, priority)
         }
@@ -372,6 +387,9 @@ class CompanySearchEngine @Inject constructor(
     companion object {
         /** Upper bound per search: well above the spec's 500 (O4), bounded for phone resources. */
         const val MAX_CANDIDATES = 1_500
+
+        /** Ranking weight of the job fit when no profile could be built. */
+        private const val NEUTRAL_AFFINITY = 0.45
 
         /** BODACC notices younger than this exclude a company (DECISIONS.md D-032). */
         const val BODACC_LOOKBACK_MONTHS = 36L

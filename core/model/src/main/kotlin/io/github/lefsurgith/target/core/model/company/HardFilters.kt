@@ -24,6 +24,8 @@ class HardFilters(
     private val regionOfDepartment: (String) -> String?,
     /** SIRENs applied to within the campaign's reapply period. */
     private val recentlyApplied: Set<String>,
+    /** Employers that make sense for the job; null when unknown. */
+    private val jobProfile: JobProfile? = null,
 ) {
     private val criteria = campaign.criteria
     private val allowedBands = criteria.sizes.map { it.code }.toSet()
@@ -47,6 +49,7 @@ class HardFilters(
                 add(RejectionReason.NAF_EXCLUDED)
             }
             if (naf != null && isRecruitmentAgency(naf) && !agenciesChosen) add(RejectionReason.RECRUITMENT_AGENCY)
+            if (jobProfile != null && !jobProfile.feasible(naf, company.sizeBand)) add(RejectionReason.JOB_NOT_FEASIBLE)
             if (!sizeAllowed(company.sizeBand)) add(RejectionReason.SIZE_NOT_ALLOWED)
             if (orgKind(company) !in criteria.orgKinds) add(RejectionReason.ORG_KIND_NOT_ALLOWED)
             zoneCheck(establishment)?.let(::add)

@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["core_divisions", "core_min_size", "host_divisions", "host_min_size", "excluded_divisions", "reason"],
+  "properties": {
+    "core_divisions": { "type": "array", "items": { "type": "string" } },
+    "core_min_size": { "type": "string" },
+    "host_divisions": { "type": "array", "items": { "type": "string" } },
+    "host_min_size": { "type": "string" },
+    "excluded_divisions": { "type": "array", "items": { "type": "string" } },
+    "reason": { "type": "string" }
+  }
+}

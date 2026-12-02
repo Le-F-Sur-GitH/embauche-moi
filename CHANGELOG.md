@@ -4,6 +4,19 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.6.0] - 2026-12-02
+
+### Modifié
+- La recherche comprend le métier demandé. Au lancement, l'IA établit une fois le profil
+  d'employeur du poste : les activités dont c'est le cœur de métier, celles qui l'emploient en
+  interne à partir d'une certaine taille (hôpitaux, casinos, banques, administrations, sièges
+  sociaux…), et celles où il n'existe pratiquement pas (commerce de proximité, restauration…).
+- La collecte ne demande plus que ces cibles, aux tailles où le poste existe ; le filtre écarte
+  les structures où le poste n'est pas réalisable (« Poste inexistant dans ce type de structure
+  ou à cette taille »).
+- Pour une alternance, les entreprises qui recrutent des alternants (La bonne alternance) pèsent
+  plus lourd dans le classement.
+
 ## [1.5.0] - 2026-12-02
 
 ### Modifié
