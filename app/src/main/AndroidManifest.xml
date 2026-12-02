@@ -7,6 +7,15 @@
         hold personal data. dataExtractionRules also covers device-to-device transfer,
         which ignores allowBackup on Android 12+.
     -->
+    <!-- To open the Yahoo Mail app directly when it is installed. -->
+    <queries>
+        <package android:name="com.yahoo.mobile.client.android.mail" />
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+
     <application
         android:name=".TargetApplication"
         android:allowBackup="false"
@@ -19,6 +28,17 @@
         android:theme="@style/Theme.Target"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="36">
+
+        <!-- Letter and CV shared with the user's own mail app (Yahoo Mail) for a manual send. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- WorkManager is initialized on demand by TargetApplication, with the Hilt worker factory. -->
         <provider

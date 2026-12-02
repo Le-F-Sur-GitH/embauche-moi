@@ -101,6 +101,13 @@ class OutboxRepository @Inject constructor(
 
     suspend fun send(card: LetterCard): String? = outbox.queue(card.campaignId, card.siren, card.tone.name)
 
+    /** Mail and attachments for the user's own mail app (Yahoo Mail). */
+    suspend fun prepareManual(card: LetterCard): ManualPrep =
+        outbox.manualMail(card.campaignId, card.siren, card.tone.name)
+
+    suspend fun manualSent(card: LetterCard, mail: ManualMail) =
+        outbox.manualSent(card.campaignId, card.siren, card.tone.name, mail)
+
     suspend fun reject(card: LetterCard) = outbox.reject(card.campaignId, card.siren, card.tone.name)
 
     suspend fun folderOnly(card: LetterCard) = outbox.folderOnly(card.campaignId, card.siren, card.tone.name)

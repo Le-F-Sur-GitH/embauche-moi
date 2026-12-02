@@ -144,6 +144,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 - **Logos** : site officiel, puis Wikidata par SIREN (propriété P1616, logo P154), puis le
   service d'icônes public sur le site connu. Les images de moins de 48 px sont refusées.
 
+## Envoi par l'appli mail du téléphone
+
+- Yahoo réserve l'accès IMAP et SMTP par « Se connecter avec Yahoo » aux applications qu'il
+  approuve une à une ; un mot de passe d'application peut être refusé. Solution qui marche
+  toujours : ouvrir chaque mail tout prêt dans l'appli Yahoo Mail (partage Android avec la lettre
+  et le CV en pièces jointes, via un FileProvider sur le cache), l'utilisateur appuie sur Envoyer,
+  puis confirme. Les réponses à ces mails ne sont pas relevées automatiquement (pas d'accès IMAP).
+
 ## Lettres
 
 - Rédaction à partir du CV validé et des extraits du site ; chaque fait sur l'entreprise renvoie à

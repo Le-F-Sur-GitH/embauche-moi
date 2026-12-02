@@ -68,6 +68,15 @@ class OutboxSettings @Inject constructor(@ApplicationContext context: Context) {
     }
 }
 
+/** A mail ready to be sent from the user's own mail app. */
+data class ManualMail(val to: String, val subject: String, val body: String, val files: List<java.io.File>)
+
+sealed interface ManualPrep {
+    data class Ready(val mail: ManualMail) : ManualPrep
+
+    data class Problem(val reason: String) : ManualPrep
+}
+
 /**
  * The send queue. A mail leaves only after an explicit right swipe, in the sending
  * window, spaced, within quotas, and after every check has been run again.
@@ -129,6 +138,71 @@ class Outbox @Inject constructor(
         if (inserted <= 0) return "Une candidature existe déjà pour cette entreprise dans cette campagne."
         scheduleWork(maxOf(0, slot.toEpochMilli() - clock()))
         return null
+    }
+
+    /**
+     * Sending from the user's own mail app (Yahoo Mail when the provider refuses other apps): the
+     * same checks as a queued mail, the same text and attachments, written to [dir] for sharing.
+     */
+    suspend fun manualMail(campaignId: Long, siren: String, tone: String, dir: java.io.File): ManualPrep {
+        val letter = companies.getLetter(campaignId, siren, tone) ?: return ManualPrep.Problem("Lettre introuvable.")
+        if (letter.status != LetterStatus.READY.name) return ManualPrep.Problem("Seule une lettre prête peut partir.")
+        problemsBeforeSend(campaignId, siren)?.let { return ManualPrep.Problem(it) }
+        val contact = bestSendable(siren)?.email
+            ?: return ManualPrep.Problem("Aucune adresse utilisable : postule par le site de l'entreprise.")
+        val campaign = campaigns.get(campaignId) ?: return ManualPrep.Problem("Recherche supprimée.")
+        val profile = profiles.get()?.asModel() ?: return ManualPrep.Problem("Profil incomplet.")
+        val cv = folders.cvPdf(campaign) ?: return ManualPrep.Problem("CV introuvable : pièce jointe manquante.")
+        val pdf = letterPdf(letter)
+        val folder = java.io.File(dir, siren).apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val files = listOf(pdf, cv).map { (name, bytes) -> java.io.File(folder, name).apply { writeBytes(bytes) } }
+        val body = buildString {
+            appendLine(letter.salutation)
+            appendLine()
+            appendLine(letter.emailBody.trim())
+            appendLine()
+            appendLine(profile.signature.ifBlank { profile.fullName })
+            listOf(profile.phone, profile.displayEmail).filter(String::isNotBlank).forEach { appendLine(it) }
+            appendLine()
+            append(STOP_FOOTER)
+        }
+        return ManualPrep.Ready(ManualMail(contact, letter.subject, body, files))
+    }
+
+    /** Same, with the attachments in the app cache shared through the file provider. */
+    suspend fun manualMail(campaignId: Long, siren: String, tone: String): ManualPrep =
+        manualMail(campaignId, siren, tone, java.io.File(context.cacheDir, MANUAL_DIR))
+
+    /** The user sent [mail] from their mail app: recorded as sent, with the anti-duplicate history. */
+    suspend fun manualSent(campaignId: Long, siren: String, tone: String, mail: ManualMail) {
+        val now = clock()
+        val existing = this.mail.application(campaignId, siren)
+        if (existing == null) {
+            this.mail.insertApplication(
+                ApplicationEntity(
+                    campaignId = campaignId,
+                    siren = siren,
+                    tone = tone,
+                    accountId = null,
+                    toEmail = mail.to,
+                    contactLevel = bestSendable(siren)?.level?.name ?: "B",
+                    subject = mail.subject,
+                    status = AppStatus.SENT,
+                    scheduledAt = null,
+                    sentAt = now,
+                    messageId = null,
+                    attempts = 1,
+                    error = null,
+                    createdAt = now,
+                ),
+            )
+        } else {
+            this.mail.updateApplication(existing.copy(status = AppStatus.SENT, sentAt = now, error = null))
+        }
+        companies.recordApplication(ApplicationHistoryEntity(siren, now, campaignId))
     }
 
     /** Left swipe: the letter is not sent. */
@@ -344,6 +418,9 @@ class Outbox @Inject constructor(
     }
 
     companion object {
+        /** Cache folder shared with the user's mail app (see res/xml/file_paths.xml). */
+        const val MANUAL_DIR = "manual"
+
         const val MAX_ATTEMPTS = 3
         private const val RETRY_BASE_MINUTES = 5L
         private const val MONTH_MS = 30L * 24 * 3600 * 1000

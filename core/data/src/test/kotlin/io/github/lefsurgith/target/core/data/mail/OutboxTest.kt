@@ -211,6 +211,27 @@ class OutboxTest {
     }
 
     @Test
+    fun mailFromTheUsersOwnAppIsPreparedThenRecordedOnce() = runTest(timeout = 3.minutes) {
+        // Yahoo refuses other apps: the mail opens in Yahoo Mail, filled in, with its attachments.
+        val (outbox, id) = outbox()
+        val dir = java.nio.file.Files.createTempDirectory("manual").toFile()
+        val prep = outbox.manualMail(id, "552100554", "PRO_SOBRE", dir)
+        assertThat(prep).isInstanceOf(ManualPrep.Ready::class.java)
+        val mail = (prep as ManualPrep.Ready).mail
+        assertThat(mail.files).hasSize(2)
+        assertThat(mail.files.all { it.exists() && it.length() > 0 }).isTrue()
+        assertThat(mail.body).contains(io.github.lefsurgith.target.core.model.mail.STOP_FOOTER)
+
+        outbox.manualSent(id, "552100554", "PRO_SOBRE", mail)
+        val app = db.mailDao().application(id, "552100554")!!
+        assertThat(app.status).isEqualTo(AppStatus.SENT)
+        assertThat(db.companyDao().appliedSince(0)).containsExactly("552100554")
+        // Never twice in the period, whatever the way it left.
+        assertThat(outbox.manualMail(id, "552100554", "PRO_SOBRE", dir)).isInstanceOf(ManualPrep.Problem::class.java)
+        assertThat(greenMail.receivedMessages).isEmpty()
+    }
+
+    @Test
     fun formSubmittedByTheUserIsRecordedOnceWithHistory() = runTest(timeout = 3.minutes) {
         // Forms are sent by the user on the site: a site validated by name is enough.
         val (outbox, id) = outbox(siteStatus = "VALIDATED_NAME")

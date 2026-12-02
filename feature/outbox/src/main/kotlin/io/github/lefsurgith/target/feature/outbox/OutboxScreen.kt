@@ -1,5 +1,7 @@
 package io.github.lefsurgith.target.feature.outbox
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,6 +69,36 @@ internal fun OutboxEntry(
             consume()
         }
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val mailApp = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        viewModel.manualOpened()
+    }
+    val manual = state.manual
+    LaunchedEffect(manual?.mail, manual?.opened) {
+        if (manual != null && !manual.opened) {
+            runCatching { mailApp.launch(manualIntent(context, manual.mail)) }
+                .onFailure { viewModel.manualOpened() }
+        }
+    }
+    if (manual != null && manual.opened) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Mail envoyé ?") },
+            text = {
+                Text(
+                    "As-tu envoyé ta candidature à ${manual.card.legalName} depuis Yahoo Mail ?" +
+                        if (state.manualQueue.isNotEmpty()) " Encore ${state.manualQueue.size} après celle-ci." else "",
+                )
+            },
+            confirmButton = { TextButton(onClick = { viewModel.manualDone(sent = true) }) { Text("Oui, envoyé") } },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { viewModel.manualDone(sent = false, stop = true) }) { Text("Arrêter") }
+                    TextButton(onClick = { viewModel.manualDone(sent = false) }) { Text("Pas envoyé") }
+                }
+            },
+        )
+    }
     if (state.loading) {
         LoadingState("Chargement des envois", modifier)
         return
@@ -128,6 +160,26 @@ internal fun OutboxEntry(
                         onEdit = { viewModel.openEdit(state.deck.first()) },
                         onFolder = { viewModel.folderOnly(state.deck.first()) },
                         onForm = { state.deck.first().let { onOpenForm(it.campaignId, it.siren, it.tone.name) } },
+                        onSendViaApp = { viewModel.sendViaApp(state.deck.first()) },
+                    )
+                }
+            }
+
+            val viaApp = state.deck.count { it.canSend }
+            if (viaApp > 0) {
+                item {
+                    OutlinedButton(
+                        onClick = viewModel::sendAllViaApp,
+                        enabled = !state.busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Tout envoyer avec Yahoo Mail ($viaApp)") }
+                }
+                item {
+                    Text(
+                        "Chaque mail s'ouvre tout prêt dans l'appli Yahoo Mail, lettre et CV joints : " +
+                            "tu appuies sur Envoyer, et le suivant arrive.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -203,6 +255,7 @@ private fun DeckCard(
     onEdit: () -> Unit,
     onFolder: () -> Unit,
     onForm: () -> Unit,
+    onSendViaApp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier.fillMaxWidth()) {
@@ -236,6 +289,7 @@ private fun DeckCard(
                 TextButton(onClick = onEdit, enabled = enabled) { Text("Modifier") }
                 if (card.canSend) {
                     Button(onClick = onSend, enabled = enabled) { Text("Envoyer") }
+                    OutlinedButton(onClick = onSendViaApp, enabled = enabled) { Text("Avec Yahoo Mail") }
                 } else {
                     Button(onClick = onFolder, enabled = enabled) { Text("Dossier seulement") }
                 }
@@ -363,16 +417,18 @@ private fun Heading(text: String, modifier: Modifier = Modifier) {
 
 private fun appPasswordHelp(provider: MailProvider) = when (provider) {
     MailProvider.YAHOO ->
-        "Yahoo : Sécurité du compte (login.yahoo.com), puis « Générer un mot de passe d'application », " +
-            "nomme-le Embauche-moi et colle ici les 16 lettres obtenues. Ton mot de passe habituel ne marche pas."
+        "Yahoo : ouvre login.yahoo.com/account/security/app-passwords dans un navigateur, " +
+            "« Générer un mot de passe d'application », nomme-le Embauche-moi et colle ici les 16 lettres. " +
+            "Ton mot de passe habituel ne marche pas. Si Yahoo refuse quand même, pas de souci : " +
+            "« Tout envoyer avec Yahoo Mail » envoie depuis l'appli Yahoo, sans rien régler."
 
     MailProvider.GMAIL ->
-        "Gmail : activez la validation en deux étapes, puis myaccount.google.com > Sécurité > " +
-            "Mots de passe des applications. Collez ici le code de 16 lettres."
+        "Gmail : active la validation en deux étapes, puis myaccount.google.com > Sécurité > " +
+            "Mots de passe des applications. Colle ici le code de 16 lettres."
 
     MailProvider.ICLOUD ->
         "iCloud : account.apple.com > Connexion et sécurité > Mots de passe pour app. " +
-            "Collez ici le code généré."
+            "Colle ici le code généré."
 
     else -> ""
 }
@@ -390,3 +446,31 @@ private val FORMAT = DateTimeFormatter.ofPattern("EEEE d MMMM à HH:mm", Locale.
 
 private fun frenchTime(epochMillis: Long): String =
     FORMAT.format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.of("Europe/Paris")))
+
+private const val YAHOO_MAIL = "com.yahoo.mobile.client.android.mail"
+
+/** The mail filled in, letter and CV attached, opened in Yahoo Mail (or any mail app if it is missing). */
+private fun manualIntent(
+    context: android.content.Context,
+    mail: io.github.lefsurgith.target.core.data.mail.ManualMail,
+): android.content.Intent {
+    val uris = ArrayList(
+        mail.files.map {
+            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", it)
+        },
+    )
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "application/pdf"
+        putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(mail.to))
+        putExtra(android.content.Intent.EXTRA_SUBJECT, mail.subject)
+        putExtra(android.content.Intent.EXTRA_TEXT, mail.body)
+        putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, uris)
+        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val yahoo = runCatching { context.packageManager.getPackageInfo(YAHOO_MAIL, 0) }.isSuccess
+    return if (yahoo) {
+        send.setPackage(YAHOO_MAIL)
+    } else {
+        android.content.Intent.createChooser(send, "Envoyer avec")
+    }
+}

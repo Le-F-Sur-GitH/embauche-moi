@@ -4,6 +4,18 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.7.0] - 2026-12-02
+
+### Ajouté
+- Envoi avec l'appli Yahoo Mail, pour les boîtes que Yahoo ferme aux autres applications :
+  chaque candidature s'ouvre toute prête dans Yahoo Mail (destinataire, objet, texte, lettre et
+  CV joints), tu appuies sur Envoyer, l'application l'enregistre comme envoyée et ouvre la
+  suivante. « Tout envoyer avec Yahoo Mail » enchaîne toutes les lettres prêtes. Mêmes contrôles
+  qu'un envoi automatique (une seule candidature par entreprise sur la période).
+
+### Modifié
+- Aide de la boîte Yahoo : lien direct vers la page des mots de passe d'application.
+
 ## [1.6.0] - 2026-12-02
 
 ### Modifié

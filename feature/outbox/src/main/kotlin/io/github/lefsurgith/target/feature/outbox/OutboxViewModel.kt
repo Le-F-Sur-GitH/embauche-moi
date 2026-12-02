@@ -47,6 +47,17 @@ data class OutboxUiState(
     val editDialog: EditDialog? = null,
     val busy: Boolean = false,
     val message: String? = null,
+    /** Mail to open in the user's mail app (Yahoo Mail), with its card. */
+    val manual: ManualSend? = null,
+    /** Cards still to send through the mail app after this one ("Tout envoyer avec Yahoo Mail"). */
+    val manualQueue: List<LetterCard> = emptyList(),
+)
+
+data class ManualSend(
+    val card: LetterCard,
+    val mail: io.github.lefsurgith.target.core.data.mail.ManualMail,
+    /** The mail app was opened; the user is asked whether the mail left. */
+    val opened: Boolean = false,
 )
 
 @HiltViewModel
@@ -96,6 +107,47 @@ class OutboxViewModel @Inject constructor(
             queued > 0 -> "$queued candidatures programmées, grand fou."
             firstProblem != null -> firstProblem!!
             else -> "Aucune lettre avec une adresse d'envoi pour l'instant."
+        }
+    }
+
+    /** Opens this letter, filled in with its attachments, in the user's mail app. */
+    fun sendViaApp(card: LetterCard) = prepareManual(card, emptyList())
+
+    /** Same for every letter with an address, one after the other. */
+    fun sendAllViaApp() {
+        val cards = state.value.deck.filter { it.canSend }
+        if (cards.isEmpty()) return
+        prepareManual(cards.first(), cards.drop(1))
+    }
+
+    fun manualOpened() = local.update { s -> s.copy(manual = s.manual?.copy(opened = true)) }
+
+    /** The user says whether the mail left; then the next one opens. */
+    fun manualDone(sent: Boolean, stop: Boolean = false) {
+        val current = local.value.manual ?: return
+        val queue = if (stop) emptyList() else local.value.manualQueue
+        local.update { it.copy(manual = null, manualQueue = emptyList()) }
+        viewModelScope.launch {
+            if (sent) outbox.manualSent(current.card, current.mail)
+            if (queue.isNotEmpty()) {
+                prepareManual(queue.first(), queue.drop(1))
+            } else if (sent) {
+                local.update { it.copy(message = "Candidature enregistrée comme envoyée. Bien joué, grand fou.") }
+            }
+        }
+    }
+
+    private fun prepareManual(card: LetterCard, rest: List<LetterCard>) {
+        viewModelScope.launch {
+            when (val prep = outbox.prepareManual(card)) {
+                is io.github.lefsurgith.target.core.data.mail.ManualPrep.Ready ->
+                    local.update { it.copy(manual = ManualSend(card, prep.mail), manualQueue = rest) }
+
+                is io.github.lefsurgith.target.core.data.mail.ManualPrep.Problem -> {
+                    local.update { it.copy(message = "${card.legalName} : ${prep.reason}") }
+                    if (rest.isNotEmpty()) prepareManual(rest.first(), rest.drop(1))
+                }
+            }
         }
     }
 
