@@ -47,6 +47,7 @@ import io.github.lefsurgith.target.core.data.search.CompanySearchEngine
 import io.github.lefsurgith.target.core.data.search.RunState
 import io.github.lefsurgith.target.core.data.search.ScoringEngine
 import io.github.lefsurgith.target.core.data.search.SearchPhase
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
@@ -149,7 +150,7 @@ internal fun CampaignResultsScreen(
 @Composable
 private fun RunCard(state: ResultsUiState, onStart: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     val run = state.run
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 run == null -> Text(
@@ -210,7 +211,7 @@ private fun ScoringCard(
     val load by rememberUpdatedState(onLoadEstimate)
     LaunchedEffect(state.kept.size) { load() }
     val estimate = state.estimate
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Noter avec l'IA", style = MaterialTheme.typography.titleMedium)
             val batch = estimate?.companies ?: minOf(state.kept.size, ScoringEngine.BATCH_SIZE)
@@ -252,7 +253,7 @@ private fun RejectionsCard(
     rejections: Map<io.github.lefsurgith.target.core.model.company.RejectionReason, Int>,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Écartées par les filtres", style = MaterialTheme.typography.titleMedium)
             rejections.forEach { (reason, count) ->
@@ -268,7 +269,7 @@ private fun RejectionsCard(
 @Composable
 private fun ScoredOutCard(items: List<ScoredOutCompany>, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Écartées par l'IA (${items.size})", style = MaterialTheme.typography.titleMedium)
             items.groupingBy { it.cause }.eachCount().entries.sortedByDescending { it.value }.forEach { (cause, n) ->

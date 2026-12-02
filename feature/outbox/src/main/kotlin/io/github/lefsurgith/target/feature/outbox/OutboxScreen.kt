@@ -46,8 +46,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.mail.AppStatus
 import io.github.lefsurgith.target.core.data.mail.LetterCard
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
+import io.github.lefsurgith.target.core.designsystem.component.GradientButton
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.designsystem.component.SectionTitle
 import io.github.lefsurgith.target.core.model.mail.MailProvider
 import java.time.Instant
 import java.time.ZoneId
@@ -124,15 +127,17 @@ internal fun OutboxEntry(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = viewModel::openAccount) { Text("Ajouter une boîte") }
-                    Text("  Pause", Modifier.weight(1f))
-                    Switch(checked = state.paused, onCheckedChange = viewModel::setPaused)
+                    if (state.accounts.isNotEmpty()) {
+                        Text("  Pause", Modifier.weight(1f))
+                        Switch(checked = state.paused, onCheckedChange = viewModel::setPaused)
+                    }
                 }
             }
 
             val (written, toWrite) = state.writing
             if (toWrite > written) {
                 item {
-                    Card(Modifier.fillMaxWidth()) {
+                    BrandCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 "Lettres en rédaction : $written sur $toWrite",
@@ -153,7 +158,19 @@ internal fun OutboxEntry(
             }
             item { Heading("À envoyer (${state.deck.size})") }
             if (state.deck.isEmpty()) {
-                item { Text("Aucune lettre prête. Coche des entreprises dans le tri : leurs lettres arriveront ici.") }
+                item {
+                    BrandCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Aucune lettre prête", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Coche des entreprises dans le Tri : leurs lettres s'écrivent toutes seules et " +
+                                    "arrivent ici.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             } else {
                 val sendable = state.deck.count { it.canSend }
                 if (sendable > 1) {
@@ -207,7 +224,7 @@ internal fun OutboxEntry(
             }
 
             val queued = state.items.filter { it.status == AppStatus.QUEUED }
-            item { Heading("File d'envoi (${queued.size})") }
+            if (queued.isNotEmpty()) item { Heading("File d'envoi (${queued.size})") }
             items(queued, key = { "q-${it.id}" }) { item ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -280,7 +297,7 @@ private fun DeckCard(
     onSendViaApp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CompanyHeader(
                 card.siren,
@@ -428,13 +445,7 @@ private fun EditDialogView(d: EditDialog, onChange: (String, String) -> Unit, on
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = modifier.padding(top = 8.dp).semantics {
-            heading()
-        },
-    )
+    SectionTitle(text, modifier)
 }
 
 private fun appPasswordHelp(provider: MailProvider) = when (provider) {

@@ -39,8 +39,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
+import io.github.lefsurgith.target.core.designsystem.component.GradientButton
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.designsystem.component.SectionTitle
 import io.github.lefsurgith.target.core.model.cv.CvParsed
 import io.github.lefsurgith.target.core.model.cv.Education
 import io.github.lefsurgith.target.core.model.cv.Experience
@@ -199,7 +202,7 @@ private fun ReviewContent(
 
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onValidate, enabled = state.canValidate, modifier = Modifier.fillMaxWidth()) {
+                GradientButton(onClick = onValidate, enabled = state.canValidate, modifier = Modifier.fillMaxWidth()) {
                     Text("Valider ces informations")
                 }
                 OutlinedButton(
@@ -241,7 +244,7 @@ private fun ExperienceCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -274,7 +277,7 @@ private fun EducationCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -315,7 +318,7 @@ private fun Field(
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = modifier.semantics { heading() })
+    SectionTitle(text, modifier)
 }
 
 private fun <T> List<T>.replaceAt(index: Int, value: T): List<T> = toMutableList().also { it[index] = value }

@@ -4,6 +4,21 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.9.0] - 2026-12-02
+
+### Modifié
+- Écrans intérieurs au style de l'Accueil : cartes bleu nuit bordées, titres de section, bouton
+  dégradé pour l'action principale (enregistrer la recherche, le profil, valider le CV).
+- Écrans vides et d'erreur animés (icône qui flotte dans un halo) avec un vrai bouton d'action.
+- Fiche entreprise : en-tête avec logo, distance, taille et activité en pastilles.
+- Suivi : gros chiffres (envoyées, taux de réponse, entretiens) ; réglages repliés ; choix des
+  relances et de la relève en pastilles claires.
+- À envoyer : carte « Aucune lettre prête », la pause et la file d'envoi n'apparaissent que si
+  elles servent.
+
+### Corrigé
+- Depuis le Suivi, toucher « À envoyer » (ou une notification) restait sur le Suivi.
+
 ## [1.8.0] - 2026-12-02
 
 ### Ajouté

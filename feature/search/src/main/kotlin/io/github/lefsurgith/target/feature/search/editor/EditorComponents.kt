@@ -32,16 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.lefsurgith.target.core.designsystem.component.SectionTitle
 import kotlin.math.roundToInt
 
 @Composable
 internal fun SectionHeader(title: String, modifier: Modifier = Modifier, hint: String? = null) {
-    Column(modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        if (hint != null) {
-            Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    SectionTitle(title, modifier, hint)
 }
 
 /** Selected values shown as removable chips. */

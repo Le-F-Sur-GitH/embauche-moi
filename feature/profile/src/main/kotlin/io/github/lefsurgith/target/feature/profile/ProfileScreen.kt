@@ -48,6 +48,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
+import io.github.lefsurgith.target.core.designsystem.component.GradientButton
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.cv.CvDocument
 import io.github.lefsurgith.target.core.model.cv.CvParseState
@@ -227,7 +229,7 @@ internal fun ProfileScreen(
                 )
             }
             item {
-                Button(onClick = onSave, enabled = state.dirty, modifier = Modifier.fillMaxWidth()) {
+                GradientButton(onClick = onSave, enabled = state.dirty, modifier = Modifier.fillMaxWidth()) {
                     Text("Enregistrer le profil")
                 }
             }
@@ -262,7 +264,7 @@ private fun CvCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

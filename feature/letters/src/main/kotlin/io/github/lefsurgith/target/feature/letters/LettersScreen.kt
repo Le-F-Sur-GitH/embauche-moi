@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.letter.LetterItem
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
@@ -173,7 +174,7 @@ private fun LetterCard(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var showBriefing by rememberSaveable { mutableStateOf(false) }
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CompanyHeader(item.company.siren, item.company.legalName, subtitle = item.campaign.name)
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -48,7 +48,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
+import io.github.lefsurgith.target.core.designsystem.component.GradientButton
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
 import io.github.lefsurgith.target.core.model.ExclusionType
 import io.github.lefsurgith.target.core.model.campaign.BonusSignal
@@ -385,7 +387,7 @@ private fun EditorContent(state: EditorUiState, draft: Campaign, actions: Campai
 
         item {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = actions::markReady, modifier = Modifier.fillMaxWidth()) {
+                GradientButton(onClick = actions::markReady, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         if (draft.status.name == "READY" &&
                             !state.dirty
@@ -541,7 +543,7 @@ private fun FreeSectorMapping(
                 Text("  Recherche des codes…")
             }
 
-            is MappingState.Proposals -> Card(Modifier.fillMaxWidth()) {
+            is MappingState.Proposals -> BrandCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Coche les codes à ajouter", style = MaterialTheme.typography.titleMedium)
                     mapping.items.forEach { p ->
@@ -589,7 +591,7 @@ private fun ZonePickers(state: EditorUiState, actions: CampaignEditorActions, mo
                 error = state.cityError,
             )
         } else {
-            Card(Modifier.fillMaxWidth()) {
+            BrandCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     LabeledSlider(
                         label = "Autour de ${city.name}",

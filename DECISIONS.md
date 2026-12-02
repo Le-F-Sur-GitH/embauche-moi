@@ -212,6 +212,13 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
 - Chaque geste de tri a son bouton et son action d'accessibilité ; un geste court ne décide rien.
 - La version de développement contient un jeu de données fictif (entreprises et personnes
   inventées) pour voir tous les écrans sans clé ni compte ; il n'existe pas dans la version publiée.
+- Écrans intérieurs : mêmes briques partout (carte de marque, titre de section, bouton dégradé
+  pour l'action principale, écran vide animé) plutôt qu'un style par écran, pour rester cohérent
+  quand l'appli évolue.
+- Un écran vide ne montre que l'essentiel : les réglages secondaires (suivi, pause d'envoi, file
+  vide) n'apparaissent que lorsqu'ils servent.
+- Choisir une section des Candidatures mène toujours à cette section, sans restaurer l'ancienne
+  pile de l'onglet (qui pouvait finir sur une autre section).
 
 ## Qualité
 

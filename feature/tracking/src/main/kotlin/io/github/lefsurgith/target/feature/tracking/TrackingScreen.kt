@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
@@ -52,9 +53,11 @@ import io.github.lefsurgith.target.core.data.tracking.CallBack
 import io.github.lefsurgith.target.core.data.tracking.ReplyView
 import io.github.lefsurgith.target.core.data.tracking.TrackedApplication
 import io.github.lefsurgith.target.core.data.tracking.TrackingPrefs
+import io.github.lefsurgith.target.core.designsystem.component.BrandCard
 import io.github.lefsurgith.target.core.designsystem.component.CompanyHeader
 import io.github.lefsurgith.target.core.designsystem.component.EmptyState
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.designsystem.component.SectionTitle
 import io.github.lefsurgith.target.core.designsystem.component.plural
 import io.github.lefsurgith.target.core.model.mail.ReplyClass
 import io.github.lefsurgith.target.core.model.report.Dashboard
@@ -137,14 +140,11 @@ internal fun TrackingEntry(
         when {
             state.loading -> LoadingState("Chargement du suivi")
 
-            state.items.isEmpty() -> Column(Modifier.padding(16.dp)) {
-                SettingsCard(state.prefs, actions)
-                EmptyState(
-                    icon = Icons.Filled.DateRange,
-                    title = "Aucune candidature envoyée",
-                    message = "Les candidatures envoyées, les réponses reçues et les relances apparaîtront ici.",
-                )
-            }
+            state.items.isEmpty() -> EmptyState(
+                icon = Icons.Filled.DateRange,
+                title = "Rien d'envoyé pour l'instant",
+                message = "Tes candidatures envoyées, les réponses et les relances arriveront ici.",
+            )
 
             else -> TrackingList(state, actions)
         }
@@ -168,17 +168,33 @@ private fun TrackingList(state: TrackingUiState, actions: TrackingActions, modif
         }
         item { Heading("Candidatures") }
         items(state.items, key = { it.id }) { ApplicationCard(it, actions) }
-        item { SettingsCard(state.prefs, actions) }
+        item {
+            var open by rememberSaveable { mutableStateOf(false) }
+            Column {
+                TextButton(onClick = { open = !open }) {
+                    Text(if (open) "Masquer les réglages du suivi" else "Réglages du suivi : relances, relève, appels")
+                }
+                if (open) SettingsCard(state.prefs, actions)
+            }
+        }
     }
 }
 
 /** Sent, replies, rates, interviews, per campaign; L10: per tone and sector with a suggestion. */
 @Composable
 private fun DashboardCard(d: Dashboard, actions: TrackingActions, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Tableau de bord", style = MaterialTheme.typography.titleMedium)
-            RateLine(d.total)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                BigNumber("${d.total.sent}", "envoyées", Modifier.weight(1f))
+                BigNumber(percent(d.total.answerRate), "de réponses", Modifier.weight(1f))
+                BigNumber(
+                    "${d.total.interviews}",
+                    plural(d.total.interviews, "entretien").substringAfter(' '),
+                    Modifier.weight(1f),
+                )
+            }
             if (d.byCampaign.size > 1) {
                 Text("Par campagne", style = MaterialTheme.typography.titleSmall)
                 d.byCampaign.forEach { RateLine(it) }
@@ -201,6 +217,15 @@ private fun DashboardCard(d: Dashboard, actions: TrackingActions, modifier: Modi
                 TextButton(onClick = { actions.export(ExportFormat.CSV) }) { Text("Exporter en CSV") }
             }
         }
+    }
+}
+
+/** One headline figure of the dashboard: big and blue, its meaning underneath. */
+@Composable
+private fun BigNumber(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -241,7 +266,7 @@ private fun CallBackRow(cb: CallBack, actions: TrackingActions, modifier: Modifi
 
 @Composable
 private fun ApplicationCard(item: TrackedApplication, actions: TrackingActions, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CompanyHeader(item.siren, item.legalName, subtitle = statusLine(item))
             item.replies.forEach { ReplyBlock(item, it, actions) }
@@ -334,7 +359,7 @@ private fun SettingsCard(prefs: TrackingPrefs, actions: TrackingActions, modifie
     val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         actions.setCallScreening(context.holdsScreeningRole())
     }
-    Card(modifier.fillMaxWidth()) {
+    BrandCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Réglages du suivi", style = MaterialTheme.typography.titleMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -345,19 +370,21 @@ private fun SettingsCard(prefs: TrackingPrefs, actions: TrackingActions, modifie
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(7, 10, 15).forEach { d ->
-                    TextButton(
+                    FilterChip(
+                        selected = d == prefs.followUpWorkdays,
                         onClick = { actions.setFollowUp(prefs.followUpEnabled, d) },
-                        enabled =
-                            d != prefs.followUpWorkdays,
-                    ) { Text("J+$d") }
+                        label = { Text("J+$d") },
+                    )
                 }
             }
             Text("Relève des réponses toutes les ${prefs.pollMinutes} minutes")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(15, 30, 60).forEach { m ->
-                    TextButton(onClick = {
-                        actions.setPollMinutes(m)
-                    }, enabled = m != prefs.pollMinutes) { Text("$m min") }
+                    FilterChip(
+                        selected = m == prefs.pollMinutes,
+                        onClick = { actions.setPollMinutes(m) },
+                        label = { Text("$m min") },
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -389,7 +416,7 @@ private fun SettingsCard(prefs: TrackingPrefs, actions: TrackingActions, modifie
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = modifier.semantics { heading() })
+    SectionTitle(text, modifier)
 }
 
 private fun Context.holdsScreeningRole(): Boolean =

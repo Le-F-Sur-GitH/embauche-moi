@@ -252,7 +252,8 @@ private fun NavHostController.navigateToSection(section: ApplicationSection) {
     navigate(section.route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        // Never restore: the saved Applications stack may end on another section, which would win.
+        restoreState = false
     }
 }
 

@@ -79,6 +79,17 @@ class TargetAppTest {
     }
 
     @Test
+    fun sectionHeaderGoesBackFromTrackingToOutbox() {
+        navItem(R.string.nav_applications).performClick()
+        compose.onNodeWithText(str(R.string.section_tracking)).performClick()
+        compose.onNodeWithText("tracking-destination").assertIsDisplayed()
+
+        compose.onNodeWithText(str(R.string.section_to_send)).performClick()
+
+        compose.onNodeWithText("outbox-destination").assertIsDisplayed()
+    }
+
+    @Test
     fun settingsOpenWithTitleAndBackButton() {
         // Home draws its own header with the settings and profile buttons: opened here directly.
         compose.runOnUiThread { nav.navigate(SettingsRoute) }

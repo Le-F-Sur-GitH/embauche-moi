@@ -51,6 +51,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lefsurgith.target.core.data.repository.ProviderStatus
 import io.github.lefsurgith.target.core.designsystem.component.LoadingState
+import io.github.lefsurgith.target.core.designsystem.component.SectionTitle
 import io.github.lefsurgith.target.core.model.ai.AiProviderId
 import io.github.lefsurgith.target.core.model.ai.LlmTask
 
@@ -420,13 +421,7 @@ private fun ModelPicker(
 
 @Composable
 private fun Heading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = modifier
-            .padding(top = 8.dp)
-            .semantics { heading() },
-    )
+    SectionTitle(text, modifier)
 }
 
 /** Changing the backup provider clears its model, which belongs to the previous provider. */
