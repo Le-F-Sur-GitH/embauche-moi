@@ -79,6 +79,8 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle("C'est prêt, grand fou !")
                 .setContentText("$count entreprises t'attendent dans le tri.")
+                .setContentIntent(open(OPEN_SORT))
+                .addAction(0, "Voir le tri", open(OPEN_SORT))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -92,6 +94,8 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle("$count lettres prêtes, grand fou")
                 .setContentText("Relis-les et envoie-les depuis Candidatures.")
+                .setContentIntent(open(OPEN_APPLICATIONS))
+                .addAction(0, "Envoyer", open(OPEN_APPLICATIONS))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -101,11 +105,25 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
         post(
             campaignId,
             NotificationCompat.Builder(context, CHANNEL_RESULT)
+                .setContentIntent(open(OPEN_HOME))
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle("Recherche interrompue")
                 .setContentText("$campaignName : $message")
                 .setAutoCancel(true)
                 .build(),
+        )
+    }
+
+    /** Opens the app on [target] (see MainActivity). */
+    private fun open(target: String): android.app.PendingIntent {
+        val intent = requireNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName))
+            .putExtra(io.github.lefsurgith.target.core.data.tracking.TrackingNotifier.EXTRA_OPEN, target)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return android.app.PendingIntent.getActivity(
+            context,
+            target.hashCode(),
+            intent,
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
 
@@ -119,6 +137,9 @@ class SearchNotifier @Inject constructor(@ApplicationContext private val context
 
     companion object {
         const val CHANNEL_PROGRESS = "search_progress"
+        const val OPEN_SORT = "sort"
+        const val OPEN_APPLICATIONS = "applications"
+        const val OPEN_HOME = "home"
         const val CHANNEL_RESULT = "search_result"
         const val PROGRESS_ID = 4_100
         private const val RESULT_ID_BASE = 4_200

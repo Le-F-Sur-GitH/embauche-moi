@@ -131,6 +131,7 @@ fun GradientButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val glow = if (breathing) {
         val t = rememberInfiniteTransition(label = "breathe")
         val v by t.animateFloat(
@@ -164,7 +165,10 @@ fun GradientButton(
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    onClick()
+                },
             )
             .defaultMinSize(minHeight = 58.dp)
             .padding(horizontal = 24.dp),

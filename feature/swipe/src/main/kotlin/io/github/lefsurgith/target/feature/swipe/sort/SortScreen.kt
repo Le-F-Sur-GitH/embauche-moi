@@ -256,6 +256,7 @@ internal fun SortScreen(
 @Composable
 private fun SortRowItem(row: SortRow, onToggle: () -> Unit, onDetails: () -> Unit, modifier: Modifier = Modifier) {
     val card = row.card
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val border by animateColorAsState(if (row.checked) Blue else NavyLine, label = "border")
     val bg by animateColorAsState(if (row.checked) Color(0xFF11204A) else NavyCard, label = "bg")
     Row(
@@ -269,7 +270,10 @@ private fun SortRowItem(row: SortRow, onToggle: () -> Unit, onDetails: () -> Uni
                 onClickLabel = if (row.checked) "Décocher" else "Cocher",
                 onLongClickLabel = "Voir pourquoi elle",
                 onLongClick = onDetails,
-                onClick = onToggle,
+                onClick = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    onToggle()
+                },
             )
             .semantics { stateDescription = if (row.checked) "Cochée" else "Décochée" }
             .padding(horizontal = 12.dp, vertical = 10.dp),

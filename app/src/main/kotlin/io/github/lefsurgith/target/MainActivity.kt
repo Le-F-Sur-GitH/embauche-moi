@@ -39,8 +39,9 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Notifications open the Suivi tab, or the interview mode of a company. */
-    private fun Intent.openRequest(): OpenRequest? = when (getStringExtra(TrackingNotifier.EXTRA_OPEN)) {
+    private fun Intent.openRequest(): OpenRequest? = when (val target = getStringExtra(TrackingNotifier.EXTRA_OPEN)) {
         TrackingNotifier.OPEN_TRACKING -> OpenRequest(siren = getStringExtra(TrackingNotifier.EXTRA_SIREN))
-        else -> null
+        null -> null
+        else -> OpenRequest(siren = null, target = target)
     }
 }

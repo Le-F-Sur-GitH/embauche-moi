@@ -70,7 +70,7 @@ import io.github.lefsurgith.target.feature.tracking.navigation.navigateToIntervi
 import io.github.lefsurgith.target.feature.tracking.navigation.trackingScreen
 
 /** Where a notification asks the app to open: the Suivi tab, or a company's interview mode. */
-data class OpenRequest(val siren: String?)
+data class OpenRequest(val siren: String?, val target: String = "tracking")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,8 +84,18 @@ fun TargetApp(
     val handled by androidx.compose.runtime.rememberUpdatedState(onOpenHandle)
     androidx.compose.runtime.LaunchedEffect(openRequest) {
         val request = openRequest ?: return@LaunchedEffect
-        navController.navigateToSection(ApplicationSection.TRACKING)
-        request.siren?.let(navController::navigateToInterview)
+        when (request.target) {
+            "sort" -> navController.navigateToTopLevel(TopLevelDestination.SWIPE)
+
+            "applications" -> navController.navigateToSection(ApplicationSection.TO_SEND)
+
+            "home" -> navController.navigateToTopLevel(TopLevelDestination.HOME)
+
+            else -> {
+                navController.navigateToSection(ApplicationSection.TRACKING)
+                request.siren?.let(navController::navigateToInterview)
+            }
+        }
         handled()
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
