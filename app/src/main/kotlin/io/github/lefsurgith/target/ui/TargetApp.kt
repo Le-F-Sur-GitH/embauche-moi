@@ -44,6 +44,7 @@ import io.github.lefsurgith.target.feature.search.navigation.CampaignEditorRoute
 import io.github.lefsurgith.target.feature.search.navigation.CampaignResultsRoute
 import io.github.lefsurgith.target.feature.search.navigation.CompanyDetailRoute
 import io.github.lefsurgith.target.feature.search.navigation.HomeRoute
+import io.github.lefsurgith.target.feature.search.navigation.OnboardingRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchProgressRoute
 import io.github.lefsurgith.target.feature.search.navigation.SearchRoute
 import io.github.lefsurgith.target.feature.search.navigation.campaignEditorScreen
@@ -54,6 +55,7 @@ import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignE
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCampaignResults
 import io.github.lefsurgith.target.feature.search.navigation.navigateToCompanyDetail
 import io.github.lefsurgith.target.feature.search.navigation.navigateToSearchProgress
+import io.github.lefsurgith.target.feature.search.navigation.onboardingScreen
 import io.github.lefsurgith.target.feature.search.navigation.searchProgressScreen
 import io.github.lefsurgith.target.feature.search.navigation.searchScreen
 import io.github.lefsurgith.target.feature.settings.navigation.SettingsRoute
@@ -94,7 +96,9 @@ fun TargetApp(
         ?: TopLevelDestination.entries.firstOrNull { tab -> tab.children.any { currentDestination.isOn(it) } }
 
     // Home and the running machine draw their own header.
-    val ownHeader = currentDestination.isOn(HomeRoute::class) ||
+    val onboarding = currentDestination.isOn(OnboardingRoute::class)
+    val ownHeader = onboarding ||
+        currentDestination.isOn(HomeRoute::class) ||
         currentDestination.isOn(SearchProgressRoute::class) ||
         currentDestination.isOn(io.github.lefsurgith.target.feature.swipe.navigation.SwipeRoute::class)
     Scaffold(
@@ -136,19 +140,21 @@ fun TargetApp(
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                TopLevelDestination.entries.forEach { destination ->
-                    NavigationBarItem(
-                        selected = destination == selectedTab,
-                        onClick = { navController.navigateToTopLevel(destination) },
-                        icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.labelRes)) },
-                        colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    )
+            if (!onboarding) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                    TopLevelDestination.entries.forEach { destination ->
+                        NavigationBarItem(
+                            selected = destination == selectedTab,
+                            onClick = { navController.navigateToTopLevel(destination) },
+                            icon = { Icon(destination.icon, contentDescription = null) },
+                            label = { Text(stringResource(destination.labelRes)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    }
                 }
             }
         },
@@ -166,6 +172,7 @@ fun TargetApp(
 /** Every destination of the app. Separate from the shell so the shell can be tested alone. */
 fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
     homeScreen(
+        onOpenOnboarding = { navController.navigate(OnboardingRoute) { launchSingleTop = true } },
         onOpenProgress = navController::navigateToSearchProgress,
         onOpenEditor = navController::navigateToCampaignEditor,
         onOpenSort = { navController.navigateToTopLevel(TopLevelDestination.SWIPE) },
@@ -175,6 +182,7 @@ fun NavGraphBuilder.targetNavGraph(navController: NavHostController) {
         onOpenProfile = { navController.navigateToProfile(singleTopOptions) },
         onOpenSettings = { navController.navigateToSettings(singleTopOptions) },
     )
+    onboardingScreen(onDone = { navController.popBackStack(HomeRoute, inclusive = false) })
     searchProgressScreen(
         onBack = navController::navigateUp,
         onOpenSort = { navController.navigateToTopLevel(TopLevelDestination.SWIPE) },

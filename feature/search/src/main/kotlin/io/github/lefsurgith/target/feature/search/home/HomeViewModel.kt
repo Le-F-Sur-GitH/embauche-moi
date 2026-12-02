@@ -14,6 +14,7 @@ import io.github.lefsurgith.target.core.model.campaign.Campaign
 import io.github.lefsurgith.target.core.model.campaign.CampaignStatus
 import io.github.lefsurgith.target.feature.search.SetupChecklist
 import io.github.lefsurgith.target.feature.search.SetupStep
+import io.github.lefsurgith.target.feature.search.SetupTarget
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,10 @@ data class HomeUiState(
     val missing: List<SetupStep> = emptyList(),
     val message: String? = null,
 ) {
+    /** Nothing can run yet: the first-launch screens take over. */
+    val needsSetup: Boolean
+        get() = !loading && (campaign == null || missing.any { it.target != SetupTarget.OUTBOX })
+
     val canLaunch: Boolean get() = campaign?.status == CampaignStatus.READY && pipeline?.running != true
 }
 

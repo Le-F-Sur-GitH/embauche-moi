@@ -18,6 +18,10 @@ data object HomeRoute
 @Serializable
 data class SearchProgressRoute(val campaignId: Long)
 
+/** First launch in three screens: AI key, CV and profile, job and area. */
+@Serializable
+data object OnboardingRoute
+
 /** List of every search (opened from the home screen). */
 @Serializable
 data object SearchRoute
@@ -48,6 +52,7 @@ fun NavController.navigateToSearchProgress(campaignId: Long) = navigate(SearchPr
 }
 
 fun NavGraphBuilder.homeScreen(
+    onOpenOnboarding: () -> Unit,
     onOpenProgress: (Long) -> Unit,
     onOpenEditor: (Long) -> Unit,
     onOpenSort: () -> Unit,
@@ -59,6 +64,7 @@ fun NavGraphBuilder.homeScreen(
 ) {
     composable<HomeRoute> {
         io.github.lefsurgith.target.feature.search.home.HomeEntry(
+            onOpenOnboarding = onOpenOnboarding,
             onOpenProgress = onOpenProgress,
             onOpenEditor = onOpenEditor,
             onOpenSort = onOpenSort,
@@ -68,6 +74,12 @@ fun NavGraphBuilder.homeScreen(
             onOpenProfile = onOpenProfile,
             onOpenSettings = onOpenSettings,
         )
+    }
+}
+
+fun NavGraphBuilder.onboardingScreen(onDone: () -> Unit) {
+    composable<OnboardingRoute> {
+        io.github.lefsurgith.target.feature.search.onboarding.OnboardingEntry(onDone = onDone)
     }
 }
 

@@ -59,7 +59,23 @@ class AiTaskRunner @Inject constructor(
                 lastFailure = AiFailure.NotConfigured(e.message.orEmpty())
                 continue
             }
-            when (val outcome = runOnModel(task, target, provider, prompt, campaignId, decode)) {
+            var outcome = runOnModel(task, target, provider, prompt, campaignId, decode)
+            // A retired model (404): switch to the provider's newest suitable one, save it, try again.
+            val gone = (outcome as? AiOutcome.Failure)?.reason.let {
+                it is AiFailure.Provider && (it.error as? LlmError.InvalidRequest)?.status == 404
+            }
+            if (gone) {
+                val replacement = provider.listModels().getOrNull()
+                    ?.let { ModelChooser.replacement(target.provider, it, task) }
+                    ?.takeIf { it != target.model }
+                if (replacement != null) {
+                    if (target.model == assignment.model) {
+                        settings.setAssignment(assignment.copy(model = replacement))
+                    }
+                    outcome = runOnModel(task, target.copy(model = replacement), provider, prompt, campaignId, decode)
+                }
+            }
+            when (outcome) {
                 is AiOutcome.Success -> return outcome
 
                 is AiOutcome.Failure -> {

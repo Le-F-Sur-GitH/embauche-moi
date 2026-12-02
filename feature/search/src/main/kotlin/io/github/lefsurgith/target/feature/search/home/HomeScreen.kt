@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +85,7 @@ import io.github.lefsurgith.target.feature.search.SetupTarget
 
 @Composable
 internal fun HomeEntry(
+    onOpenOnboarding: () -> Unit,
     onOpenProgress: (Long) -> Unit,
     onOpenEditor: (Long) -> Unit,
     onOpenSort: () -> Unit,
@@ -98,6 +100,16 @@ internal fun HomeEntry(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val navigate by viewModel.navigate.collectAsStateWithLifecycle()
     val progress by rememberUpdatedState(onOpenProgress)
+    val onboarding by rememberUpdatedState(onOpenOnboarding)
+    var setupShown by androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    LaunchedEffect(state.needsSetup) {
+        if (state.needsSetup && !setupShown) {
+            setupShown = true
+            onboarding()
+        }
+    }
     val editor by rememberUpdatedState(onOpenEditor)
     LaunchedEffect(navigate) {
         when (val n = navigate) {
