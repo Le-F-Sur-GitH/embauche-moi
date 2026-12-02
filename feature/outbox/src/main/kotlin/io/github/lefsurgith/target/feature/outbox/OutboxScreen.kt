@@ -129,6 +129,28 @@ internal fun OutboxEntry(
                 }
             }
 
+            val (written, toWrite) = state.writing
+            if (toWrite > written) {
+                item {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "Lettres en rédaction : $written sur $toWrite",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { if (toWrite == 0) 0f else written.toFloat() / toWrite },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                "Elles arrivent ici au fur et à mesure. Tu peux fermer l'appli.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
             item { Heading("À envoyer (${state.deck.size})") }
             if (state.deck.isEmpty()) {
                 item { Text("Aucune lettre prête. Coche des entreprises dans le tri : leurs lettres arriveront ici.") }

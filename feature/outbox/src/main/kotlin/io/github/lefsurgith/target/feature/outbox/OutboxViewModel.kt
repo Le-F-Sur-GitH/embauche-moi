@@ -51,6 +51,8 @@ data class OutboxUiState(
     val manual: ManualSend? = null,
     /** Cards still to send through the mail app after this one ("Tout envoyer avec Yahoo Mail"). */
     val manualQueue: List<LetterCard> = emptyList(),
+    /** Letters written out of letters to write, for the chosen companies. */
+    val writing: Pair<Int, Int> = 0 to 0,
 )
 
 data class ManualSend(
@@ -82,6 +84,8 @@ class OutboxViewModel @Inject constructor(
             items,
         ->
         l.copy(loading = false, accounts = acc, paused = paused, deck = deck, items = items)
+    }.combine(outbox.writing) { s, w ->
+        s.copy(writing = w)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OutboxUiState())
 
     /** Right swipe: queued, never sent at once. */

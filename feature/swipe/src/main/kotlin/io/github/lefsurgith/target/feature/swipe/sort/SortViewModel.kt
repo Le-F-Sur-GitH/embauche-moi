@@ -102,7 +102,11 @@ class SortViewModel @Inject constructor(campaigns: CampaignRepository, private v
         }
         if (chosen.isEmpty()) return
         viewModelScope.launch {
-            swipe.applyAll(chosen.groupBy({ it.campaignId }, { it.card.company.siren }))
+            val declined = cardsSnapshot(state.value).filterNot { it.checked }
+            swipe.applyAll(
+                chosen.groupBy({ it.campaignId }, { it.card.company.siren }),
+                declined.groupBy({ it.campaignId }, { it.card.company.siren }),
+            )
             applied.value = chosen.size
             unchecked.value = emptySet()
         }

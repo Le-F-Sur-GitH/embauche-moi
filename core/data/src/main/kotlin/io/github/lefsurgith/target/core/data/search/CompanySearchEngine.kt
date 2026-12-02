@@ -304,6 +304,11 @@ class CompanySearchEngine @Inject constructor(
         val profile = jobs.profile(campaign)
         val alternance =
             io.github.lefsurgith.target.core.model.campaign.ContractType.ALTERNANCE in campaign.criteria.contracts
+        // What the user's own refusals and replies taught, across every search.
+        val taste = io.github.lefsurgith.target.core.model.company.LearnedTaste(
+            companies.allDismissals().map { it.naf },
+            companies.welcomingNafs(),
+        )
         val maxDistance = kept.mapNotNull { it.candidate.distanceKm }.maxOrNull()
         val since = clock() - SignalCollector.SIGNAL_TTL_MS
         kept.forEach { row ->
@@ -312,7 +317,8 @@ class CompanySearchEngine @Inject constructor(
                 distanceKm = row.candidate.distanceKm,
                 maxDistanceKm = maxDistance,
                 hiringSignals = companies.signalCount(row.candidate.siren, since),
-                affinity = profile?.affinity(row.company.naf) ?: NEUTRAL_AFFINITY,
+                affinity = ((profile?.affinity(row.company.naf) ?: NEUTRAL_AFFINITY) * taste.factor(row.company.naf))
+                    .coerceAtMost(1.0),
                 alternance = alternance,
             )
             companies.setPriority(campaignId, row.candidate.siren, priority)

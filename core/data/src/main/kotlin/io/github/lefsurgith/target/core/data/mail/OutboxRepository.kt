@@ -83,6 +83,19 @@ class OutboxRepository @Inject constructor(
         }
     }
 
+    /** Letters of the chosen companies: how many are written out of how many (nothing sent yet). */
+    val writing: Flow<Pair<Int, Int>> =
+        combine(companies.observeSelected(), companies.observeAllLetters(), mail.observeApplications()) {
+                selected,
+                letters,
+                apps,
+            ->
+            val decided = apps.map { it.campaignId to it.siren }.toSet()
+            val written = letters.map { it.campaignId to it.siren }.toSet()
+            val waiting = selected.map { it.candidate.campaignId to it.candidate.siren }.filter { it !in decided }
+            waiting.count { it in written } to waiting.size
+        }
+
     val items: Flow<List<OutboxItem>> =
         combine(mail.observeApplications(), companies.observeSelected()) { apps, selected ->
             val names = selected.associate { it.candidate.siren to it.company.legalName }

@@ -127,7 +127,9 @@ class SwipeRepository @Inject constructor(
      * Bulk "Postuler": every chosen company is selected and its letter written in the background.
      * Nothing is sent: letters wait in Candidatures for a read.
      */
-    suspend fun applyAll(choices: Map<Long, List<String>>) {
+    suspend fun applyAll(choices: Map<Long, List<String>>, declined: Map<Long, List<String>> = emptyMap()) {
+        // Unchecked companies are turned down: they leave the list and teach the next ranking.
+        declined.forEach { (campaignId, sirens) -> sirens.forEach { dismiss(campaignId, it, null) } }
         choices.forEach { (campaignId, sirens) ->
             sirens.forEach { select(campaignId, it) }
             val request = OneTimeWorkRequestBuilder<io.github.lefsurgith.target.core.data.work.LetterBatchWorker>()

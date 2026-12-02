@@ -314,6 +314,24 @@ interface CompanyDao {
     )
     fun observeDismissals(campaignId: Long): Flow<List<DismissRow>>
 
+    /** Every company the user turned down, in any search: what the ranking learns from. */
+    @Query(
+        """
+        SELECT c.naf AS naf, COALESCE(cc.swipe_reason, 'OTHER') AS reason FROM campaign_company cc
+        JOIN company c ON c.siren = cc.siren WHERE cc.status = 'DISMISSED'
+        """,
+    )
+    suspend fun allDismissals(): List<DismissRow>
+
+    /** Activities of the companies that answered with interest or an interview. */
+    @Query(
+        """
+        SELECT c.naf FROM reply r JOIN application a ON a.id = r.application_id JOIN company c ON c.siren = a.siren
+        WHERE r.classification IN ('POSITIVE', 'INTERVIEW') AND c.naf IS NOT NULL
+        """,
+    )
+    suspend fun welcomingNafs(): List<String>
+
     // --- Letters ---
 
     @Upsert

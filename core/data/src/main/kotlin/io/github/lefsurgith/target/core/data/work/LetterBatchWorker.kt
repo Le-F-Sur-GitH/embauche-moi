@@ -45,9 +45,18 @@ class LetterBatchWorker @AssistedInject constructor(
             .filter { it.campaignId == campaignId }
             .map { it.siren }
             .toSet()
-        val todo = companies.observeSelected().first()
-            .filter { it.candidate.campaignId == campaignId && it.candidate.siren !in written }
-            .map { it.candidate.siren }
+        val preload = inputData.getBoolean(KEY_PRELOAD, false)
+        val todo = if (preload) {
+            // Ahead of the sort: the best-scored proposals get their letter before any tap.
+            companies.observeProposed(campaignId).first()
+                .map { it.candidate.siren }
+                .filter { it !in written }
+                .take(PRELOAD_COUNT)
+        } else {
+            companies.observeSelected().first()
+                .filter { it.candidate.campaignId == campaignId && it.candidate.siren !in written }
+                .map { it.candidate.siren }
+        }
         if (todo.isEmpty()) return Result.success()
 
         val lock = Mutex()
@@ -76,7 +85,7 @@ class LetterBatchWorker @AssistedInject constructor(
             notifier.failed(campaignId, campaign.name, it)
             return Result.failure()
         }
-        notifier.lettersReady(campaignId, ready)
+        if (!preload) notifier.lettersReady(campaignId, ready)
         return Result.success()
     }
 
@@ -96,6 +105,26 @@ class LetterBatchWorker @AssistedInject constructor(
         /** Letters written at the same time. */
         const val PARALLEL = 6
 
+        /** Letters written ahead of the sort, for the best-scored companies. */
+        const val PRELOAD_COUNT = 20
+        const val KEY_PRELOAD = "preload"
+
         fun uniqueName(campaignId: Long) = "letter-batch-$campaignId"
+
+        /** Writes the letters of the best proposals in the background, before the user sorts. */
+        fun preload(context: Context, campaignId: Long) {
+            val request = androidx.work.OneTimeWorkRequestBuilder<LetterBatchWorker>()
+                .setInputData(
+                    androidx.work.workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId, KEY_PRELOAD to true),
+                )
+                .setConstraints(
+                    androidx.work.Constraints.Builder().setRequiredNetworkType(
+                        androidx.work.NetworkType.CONNECTED,
+                    ).build(),
+                )
+                .build()
+            androidx.work.WorkManager.getInstance(context)
+                .enqueueUniqueWork(uniqueName(campaignId), androidx.work.ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
     }
 }

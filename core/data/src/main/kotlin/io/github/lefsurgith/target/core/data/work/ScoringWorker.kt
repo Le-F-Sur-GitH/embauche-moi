@@ -42,6 +42,7 @@ class ScoringWorker @AssistedInject constructor(
             }
             val proposed = companies.countByStatus(campaignId, CandidateStatus.PROPOSED)
             notifier.readyToSwipe(campaignId, campaign.name, proposed)
+            if (proposed > 0) LetterBatchWorker.preload(applicationContext, campaignId)
             Result.success()
         } catch (e: ScoringStopped) {
             notifier.failed(campaignId, campaign.name, e.message.orEmpty())
