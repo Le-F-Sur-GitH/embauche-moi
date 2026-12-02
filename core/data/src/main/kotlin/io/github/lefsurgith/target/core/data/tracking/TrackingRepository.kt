@@ -117,6 +117,32 @@ class TrackingRepository @Inject constructor(
 
     suspend fun setHandled(replyId: Long, handled: Boolean) = mail.setHandled(replyId, handled)
 
+    /**
+     * An answer the user saw in their own mailbox (mail sent through Yahoo Mail, phone call):
+     * recorded like a detected reply, so the follow-up stops and the statistics count it.
+     */
+    suspend fun markReply(applicationId: Long, classification: ReplyClass) {
+        val now = clock()
+        mail.insertReply(
+            io.github.lefsurgith.target.core.database.entity.ReplyEntity(
+                applicationId = applicationId,
+                messageKey = "manual-$applicationId-$now",
+                messageId = null,
+                receivedAt = now,
+                fromAddress = "",
+                subject = "",
+                excerpt = "",
+                classification = classification.name,
+                summary = "Noté par toi.",
+                interviewAt = null,
+                interviewPlace = null,
+                interviewLink = null,
+                interviewContact = null,
+                draftReply = "",
+            ),
+        )
+    }
+
     fun pollNow() = scheduler.pollNow()
 
     suspend fun setFollowUp(enabled: Boolean, workdays: Int) = settings.setFollowUp(enabled, workdays)

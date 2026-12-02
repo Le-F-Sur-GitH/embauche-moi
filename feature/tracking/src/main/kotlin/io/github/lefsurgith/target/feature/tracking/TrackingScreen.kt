@@ -71,6 +71,8 @@ internal interface TrackingActions {
 
     fun setHandled(replyId: Long)
 
+    fun markReply(applicationId: Long, classification: ReplyClass)
+
     fun setFollowUp(enabled: Boolean, days: Int)
 
     fun setPollMinutes(minutes: Int)
@@ -113,6 +115,9 @@ internal fun TrackingEntry(
                 ExportFormat.XLSX -> xlsx.launch("suivi-candidatures.xlsx")
             }
             override fun refresh() = viewModel.refresh()
+            override fun markReply(applicationId: Long, classification: ReplyClass) {
+                viewModel.markReply(applicationId, classification)
+            }
             override fun setHandled(replyId: Long) {
                 viewModel.setHandled(replyId)
             }
@@ -240,6 +245,18 @@ private fun ApplicationCard(item: TrackedApplication, actions: TrackingActions, 
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CompanyHeader(item.siren, item.legalName, subtitle = statusLine(item))
             item.replies.forEach { ReplyBlock(item, it, actions) }
+            if (item.replies.isEmpty() && item.sentAt != null) {
+                Text(
+                    "Une réponse dans ta boîte ? Note-la :",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { actions.markReply(item.id, ReplyClass.INTERVIEW) }) { Text("Entretien") }
+                    TextButton(onClick = { actions.markReply(item.id, ReplyClass.POSITIVE) }) { Text("Positive") }
+                    TextButton(onClick = { actions.markReply(item.id, ReplyClass.NEGATIVE) }) { Text("Refus") }
+                }
+            }
             if (item.replies.any {
                     it.classification == ReplyClass.INTERVIEW || it.classification == ReplyClass.POSITIVE
                 }

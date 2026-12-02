@@ -50,6 +50,9 @@ class TrackingViewModel @Inject constructor(
         message.value = "Relève des réponses lancée."
     }
 
+    fun markReply(applicationId: Long, classification: io.github.lefsurgith.target.core.model.mail.ReplyClass) =
+        viewModelScope.launch { repository.markReply(applicationId, classification) }
+
     fun setHandled(replyId: Long) = viewModelScope.launch { repository.setHandled(replyId, true) }
 
     fun setFollowUp(enabled: Boolean, days: Int) = viewModelScope.launch { repository.setFollowUp(enabled, days) }
