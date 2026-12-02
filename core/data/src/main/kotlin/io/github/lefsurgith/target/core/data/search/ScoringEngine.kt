@@ -19,6 +19,8 @@ import io.github.lefsurgith.target.core.database.dao.ProfileDao
 import io.github.lefsurgith.target.core.database.entity.CompanyScoreEntity
 import io.github.lefsurgith.target.core.model.campaign.Campaign
 import io.github.lefsurgith.target.core.model.campaign.EmployeeBand
+import io.github.lefsurgith.target.core.model.campaign.startText
+import io.github.lefsurgith.target.core.model.campaign.startsImmediately
 import io.github.lefsurgith.target.core.model.company.CandidateStatus
 import io.github.lefsurgith.target.core.model.company.ExcerptCategory
 import io.github.lefsurgith.target.core.model.company.ScoreVerdict
@@ -313,7 +315,7 @@ class ScoringEngine @Inject constructor(
         return buildString {
             appendLine("Contrat recherché : ${criteria.contracts.joinToString { it.label }}")
             if (criteria.alternanceRhythm.isNotBlank()) appendLine("Rythme : ${criteria.alternanceRhythm}")
-            if (criteria.startDate.isNotBlank()) appendLine("Début : ${criteria.startDate}")
+            criteria.startText()?.let { appendLine("Début : $it") }
             criteria.durationMonths?.let { appendLine("Durée : $it mois") }
             appendLine(
                 "Postes visés : " + (
@@ -373,8 +375,8 @@ class ScoringEngine @Inject constructor(
     }
 
     companion object {
-        /** Companies scored per run, best pre-ranked first: all of them, the search is one single step. */
-        const val BATCH_SIZE = Int.MAX_VALUE
+        /** Companies scored per run, best ranked first; "100 de plus" scores the next ones. */
+        const val BATCH_SIZE = 100
 
         /** Companies scored at the same time. The budget is checked before each one starts. */
         const val PARALLEL_COMPANIES = 8

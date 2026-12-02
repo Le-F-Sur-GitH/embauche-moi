@@ -94,7 +94,7 @@ class LetterBatchWorker @AssistedInject constructor(
 
     companion object {
         /** Letters written at the same time. */
-        const val PARALLEL = 4
+        const val PARALLEL = 6
 
         fun uniqueName(campaignId: Long) = "letter-batch-$campaignId"
     }

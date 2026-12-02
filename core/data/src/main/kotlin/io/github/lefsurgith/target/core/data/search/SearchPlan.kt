@@ -42,7 +42,11 @@ data class PlannedQuery(
  */
 class SearchPlanner(private val referential: ReferentialRepository) {
 
-    suspend fun plan(campaign: Campaign): List<PlannedQuery> {
+    /**
+     * @param priorityNaf NAF subclasses that employ the job, searched first in "all sectors" mode so
+     * that the collection cap, when reached, leaves out unrelated activities, not relevant ones.
+     */
+    suspend fun plan(campaign: Campaign, priorityNaf: Collection<String> = emptyList()): List<PlannedQuery> {
         val c = campaign.criteria
         val subclassCodes = buildSet {
             c.sectors.forEach { sector ->
@@ -54,8 +58,8 @@ class SearchPlanner(private val referential: ReferentialRepository) {
             }
         }.sorted()
         val nafGroups: List<Pair<List<String>, String?>> = if (c.allSectors) {
-            // Every sector: one query per zone, narrowed by size only.
-            listOf(emptyList<String>() to null)
+            // Every sector: the job's own activities first, then one query per zone narrowed by size only.
+            priorityNaf.sorted().chunked(NAF_CODES_PER_QUERY).map { it to null } + listOf(emptyList<String>() to null)
         } else {
             subclassCodes.chunked(NAF_CODES_PER_QUERY).map { it to null } +
                 c.sectors.filter { it.level == NafLevel.SECTION }.map { emptyList<String>() to it.code }
@@ -67,8 +71,9 @@ class SearchPlanner(private val referential: ReferentialRepository) {
         val bandGroups: List<List<String>> = if (bands.isEmpty()) listOf(emptyList()) else bands.map { listOf(it) }
         val zones = c.zones.ifEmpty { listOf(Zone.France) }
         val queries = mutableListOf<PlannedQuery>()
-        for (band in bandGroups) {
-            for ((codes, section) in nafGroups) {
+        // Relevant activities first (every size), then the rest band by band.
+        for ((codes, section) in nafGroups) {
+            for (band in bandGroups) {
                 for (zone in zones) {
                     val base = PlannedQuery(nafCodes = codes, nafSection = section, sizeBands = band)
                     queries += when (zone) {

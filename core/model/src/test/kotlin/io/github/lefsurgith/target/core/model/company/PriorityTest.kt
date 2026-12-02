@@ -17,9 +17,16 @@ class PriorityTest {
     }
 
     @Test
+    fun `a company of the job's sector beats a bigger one of an unrelated sector`() {
+        val itFirm = Priority.of("21", distanceKm = 10.0, maxDistanceKm = 30.0, hiringSignals = 0, affinity = 1.0)
+        val bigBakery = Priority.of("51", distanceKm = 10.0, maxDistanceKm = 30.0, hiringSignals = 0, affinity = 0.0)
+        assertThat(itFirm).isGreaterThan(bigBakery)
+    }
+
+    @Test
     fun `stays between 0 and 100 with unknown data`() {
         assertThat(Priority.of(null, null, null, 0)).isIn(0..100)
-        assertThat(Priority.of("53", 0.0, 50.0, 5)).isEqualTo(100)
+        assertThat(Priority.of("53", 0.0, 50.0, 5, affinity = 1.0)).isEqualTo(100)
         assertThat(Priority.of("NN", 80.0, 50.0, 0)).isEqualTo(0)
     }
 }

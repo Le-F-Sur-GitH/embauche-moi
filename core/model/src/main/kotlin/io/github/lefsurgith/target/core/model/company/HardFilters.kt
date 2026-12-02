@@ -46,6 +46,7 @@ class HardFilters(
             ) {
                 add(RejectionReason.NAF_EXCLUDED)
             }
+            if (naf != null && isRecruitmentAgency(naf) && !agenciesChosen) add(RejectionReason.RECRUITMENT_AGENCY)
             if (!sizeAllowed(company.sizeBand)) add(RejectionReason.SIZE_NOT_ALLOWED)
             if (orgKind(company) !in criteria.orgKinds) add(RejectionReason.ORG_KIND_NOT_ALLOWED)
             zoneCheck(establishment)?.let(::add)
@@ -68,6 +69,11 @@ class HardFilters(
     data class Evaluation(val reasons: List<RejectionReason>, val distanceKm: Double?) {
         val kept: Boolean get() = reasons.isEmpty()
     }
+
+    /** Agencies are never spontaneous-application targets, unless the user picked their sector. */
+    private val agenciesChosen = criteria.sectors.any { it.code.startsWith("78") || it.code == "N" }
+
+    private fun isRecruitmentAgency(naf: String): Boolean = AGENCY_NAF.any { naf.uppercase().startsWith(it) }
 
     private fun sizeAllowed(band: String?): Boolean = (band ?: EmployeeBand.UNKNOWN.code) in allowedBands
 
@@ -114,6 +120,9 @@ class HardFilters(
     }
 
     private companion object {
+        /** 78.10Z placement, 78.20Z temporary work agencies, 78.30Z staff provision. */
+        val AGENCY_NAF = listOf("78.1", "78.2", "78.3")
+
         private val DIACRITICS = Regex("\\p{Mn}+")
 
         fun normalize(text: String): String =

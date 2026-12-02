@@ -18,6 +18,8 @@ import io.github.lefsurgith.target.core.database.entity.LetterEntity
 import io.github.lefsurgith.target.core.database.entity.asModel
 import io.github.lefsurgith.target.core.model.campaign.Campaign
 import io.github.lefsurgith.target.core.model.campaign.LetterTone
+import io.github.lefsurgith.target.core.model.campaign.startText
+import io.github.lefsurgith.target.core.model.campaign.startsImmediately
 import io.github.lefsurgith.target.core.model.company.ExcerptCategory
 import io.github.lefsurgith.target.core.model.cv.CvParseState
 import io.github.lefsurgith.target.core.model.cv.CvParsed
@@ -278,16 +280,14 @@ class LetterGenerator @Inject constructor(
         return buildString {
             appendLine("Contrat : ${c.contracts.joinToString(", ") { it.label }}")
             if (c.alternanceRhythm.isNotBlank()) appendLine("Rythme : ${c.alternanceRhythm}")
-            c.startDate.takeIf(String::isNotBlank)?.let {
-                appendLine("Date de début : ${LetterChecks.frenchMonthYear(LocalDate.parse(it))}")
-            }
+            c.startText()?.let { appendLine("Début : $it") }
             c.durationMonths?.let { appendLine("Durée : $it mois") }
             appendLine("Poste visé : " + (c.romeJobs.map { it.label } + c.freeJobTitles).joinToString(" ; "))
         }.trim()
     }
 
     companion object {
-        /** First attempt plus two regenerations. */
-        const val MAX_ATTEMPTS = 3
+        /** First attempt plus one regeneration with the reasons of the refusal. */
+        const val MAX_ATTEMPTS = 2
     }
 }

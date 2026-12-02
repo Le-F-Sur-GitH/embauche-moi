@@ -69,6 +69,8 @@ data class PipelineProgress(
     val scored: Int,
     /** Companies waiting in the sort. */
     val proposed: Int,
+    /** Kept companies not scored yet: what "100 de plus" takes from. */
+    val remaining: Int,
     val error: String?,
 ) {
     companion object {
@@ -83,8 +85,10 @@ data class PipelineProgress(
                 run == null -> 0f
 
                 run.phase == SearchPhase.SCORE || run.phase == SearchPhase.DONE -> {
-                    val total = scored + waiting
-                    SEARCH_SHARE + (1 - SEARCH_SHARE) * (if (total == 0) 1f else scored.toFloat() / total)
+                    // One batch at a time: the run keeps the waiting count it started from.
+                    val batch = minOf(run.kept, BATCH).coerceAtLeast(1)
+                    val done = (run.kept - waiting).coerceIn(0, batch)
+                    SEARCH_SHARE + (1 - SEARCH_SHARE) * done / batch
                 }
 
                 else -> SEARCH_SHARE * searchPhases.indexOf(run.phase).coerceAtLeast(0) / searchPhases.size
@@ -97,11 +101,13 @@ data class PipelineProgress(
                 found = run?.collected ?: 0,
                 scored = scored,
                 proposed = counts["PROPOSED"] ?: 0,
+                remaining = waiting,
                 error = run?.error?.takeIf { run.state == RunState.FAILED },
             )
         }
 
         private val SCORED_STATES = listOf("SCORED", "PROPOSED", "SELECTED", "DISMISSED")
+        private const val BATCH = io.github.lefsurgith.target.core.data.search.ScoringEngine.BATCH_SIZE
     }
 }
 
@@ -192,6 +198,18 @@ class SearchRepository @Inject constructor(
             .beginUniqueWork(CompanySearchWorker.uniqueName(campaignId), ExistingWorkPolicy.REPLACE, search)
             .then(scoring)
             .enqueue()
+    }
+
+    /** "100 de plus": scores the next best-ranked companies, without searching again. */
+    fun more(campaignId: Long) {
+        val request = OneTimeWorkRequestBuilder<io.github.lefsurgith.target.core.data.work.ScoringWorker>()
+            .setInputData(workDataOf(CompanySearchWorker.KEY_CAMPAIGN_ID to campaignId))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        // Same unique name as the search: the progress screen follows it, and a running one is kept.
+        WorkManager.getInstance(context)
+            .enqueueUniqueWork(CompanySearchWorker.uniqueName(campaignId), ExistingWorkPolicy.KEEP, request)
     }
 
     /** Progress of the whole search (collect, filter, sites, scoring) as one bar. */

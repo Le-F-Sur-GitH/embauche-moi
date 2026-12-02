@@ -76,8 +76,9 @@ class LettersRepository @Inject constructor(
 
     /** @return null when generated, else a message for the user. */
     suspend fun generate(campaignId: Long, siren: String, tone: LetterTone): String? = try {
-        // Contacts first: a named recruiter changes the salutation.
-        runCatching { contactFinder.find(siren) }
+        // Contacts first: a named recruiter changes the salutation. Read once per company: the site
+        // crawl is the slowest part of a letter.
+        if (companies.contacts(siren).isEmpty()) runCatching { contactFinder.find(siren) }
         val letter = generator.generate(campaignId, siren, tone)
         if (letter.status ==
             LetterStatus.BLOCKED
@@ -91,6 +92,13 @@ class LettersRepository @Inject constructor(
     } catch (e: RetryableSearchException) {
         "${e.message} Réessaie plus tard."
     }
+
+    /**
+     * The user's own version of a letter and its mail. The blocking checks run again.
+     * @return the problems found; empty when the letter is ready to send.
+     */
+    suspend fun edit(campaignId: Long, siren: String, tone: LetterTone, body: String, emailBody: String): List<String> =
+        generator.applyEdit(campaignId, siren, tone, body, emailBody)
 
     /** Generates or refreshes the briefing. @return null when done, else a message. */
     suspend fun briefing(campaignId: Long, siren: String): String? = try {

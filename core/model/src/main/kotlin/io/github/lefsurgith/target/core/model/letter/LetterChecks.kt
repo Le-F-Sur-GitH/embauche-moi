@@ -1,6 +1,8 @@
 package io.github.lefsurgith.target.core.model.letter
 
 import io.github.lefsurgith.target.core.model.campaign.Campaign
+import io.github.lefsurgith.target.core.model.campaign.startText
+import io.github.lefsurgith.target.core.model.campaign.startsImmediately
 import java.text.Normalizer
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -86,7 +88,11 @@ object LetterChecks {
         ) {
             add("L'objet ne contient pas le nom du candidat.")
         }
-        if (criteria.startDate.isNotBlank()) {
+        if (criteria.startsImmediately) {
+            if (listOf("immediat", "des maintenant", "des a present", "des que possible").none { it in body }) {
+                add("La disponibilité immédiate n'est pas mentionnée.")
+            }
+        } else if (criteria.startDate.isNotBlank()) {
             val date = runCatching { LocalDate.parse(criteria.startDate) }.getOrNull()
             if (date != null &&
                 !mentionsStart(body, date)

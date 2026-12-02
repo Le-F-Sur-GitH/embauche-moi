@@ -29,7 +29,7 @@ object CampaignValidation {
             c.zones.filterIsInstance<Zone.Radius>().forEach { z ->
                 if (z.radiusKm !in 1..Campaign.MAX_RADIUS_KM) add("Rayon invalide autour de ${z.city}.")
             }
-            if (c.startDate.isNotBlank()) {
+            if (c.startDate.isNotBlank() && !c.startsImmediately) {
                 val date = parseDate(c.startDate)
                 when {
                     date == null -> add("Date de début invalide.")

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["body", "email_body", "facts"],
+  "properties": {
+    "body": { "type": "string" },
+    "email_body": { "type": "string" },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "excerpt_id"],
+        "properties": {
+          "claim": { "type": "string" },
+          "excerpt_id": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

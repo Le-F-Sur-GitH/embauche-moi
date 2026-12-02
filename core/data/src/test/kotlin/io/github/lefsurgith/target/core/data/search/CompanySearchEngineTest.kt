@@ -217,6 +217,10 @@ class CompanySearchEngineTest {
             sirene = SireneClient(http, json, base),
             secrets = NoSecrets,
             sites = offlineSites(),
+            affinity = JobAffinity(
+                { listOf("62.01Z") },
+                ReferentialRepository({ File("src/main/assets/$it").readText() }, Dispatchers.Unconfined),
+            ),
             signals = SignalCollector(
                 db.companyDao(),
                 campaigns,
@@ -274,9 +278,13 @@ class CompanySearchEngineTest {
         engine.prepare(id)
         engine.run(id) {}
 
-        val search = server.takeRequest().url
-        assertThat(search.queryParameter("activite_principale")).isNull()
-        assertThat(search.queryParameter("section_activite_principale")).isNull()
+        // The job's own activities are collected first, then every sector.
+        val first = server.takeRequest().url
+        assertThat(first.queryParameter("activite_principale")).isEqualTo("62.01Z")
+        val all = generateSequence { server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS)?.url }
+            .filter { it.encodedPath.contains("search") }
+            .toList()
+        assertThat(all.any { it.queryParameter("activite_principale") == null }).isTrue()
         assertThat(db.companyDao().observeKept(id).first().map { it.company.legalName })
             .containsExactly("ALPHA DEV", "GAMMA LOG")
     }

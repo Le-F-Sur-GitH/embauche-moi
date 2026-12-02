@@ -97,6 +97,19 @@ class HardFiltersTest {
     }
 
     @Test
+    fun `temporary work and recruitment agencies are never spontaneous targets`() {
+        val agency = company.copy(naf = "78.20Z")
+        val eval = HardFilters(
+            campaign = campaign(),
+            globalExclusions = emptyList(),
+            nafAllowed = { true },
+            regionOfDepartment = { "93" },
+            recentlyApplied = emptySet(),
+        ).evaluate(agency, aixEstablishment)
+        assertThat(eval.reasons).containsExactly(RejectionReason.RECRUITMENT_AGENCY)
+    }
+
+    @Test
     fun `closed companies and collective procedures are rejected`() {
         val closed = filters().evaluate(company.copy(active = false), aixEstablishment)
         val liquidation = filters().evaluate(company.copy(collectiveProcedureDate = "2026-03-01"), aixEstablishment)

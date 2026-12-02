@@ -110,6 +110,7 @@ internal fun HomeEntry(
     HomeScreen(
         state = state,
         onLaunch = viewModel::launch,
+        onMore = viewModel::more,
         onOpenProgress = viewModel::openProgress,
         onEditSearch = viewModel::editSearch,
         onOpenSort = onOpenSort,
@@ -127,6 +128,7 @@ internal fun HomeEntry(
 internal fun HomeScreen(
     state: HomeUiState,
     onLaunch: () -> Unit,
+    onMore: () -> Unit,
     onOpenProgress: () -> Unit,
     onEditSearch: () -> Unit,
     onOpenSort: () -> Unit,
@@ -172,7 +174,7 @@ internal fun HomeScreen(
                     }
                 }
             }
-            item { Enter(2) { SearchCard(state, onLaunch, onOpenProgress, onEditSearch, onOpenSearches) } }
+            item { Enter(2) { SearchCard(state, onLaunch, onMore, onOpenProgress, onEditSearch, onOpenSearches) } }
             if (state.counts.toSort > 0) {
                 item { Enter(3) { ReadyCard(state.counts.toSort, onOpenSort) } }
             }
@@ -228,6 +230,7 @@ private fun Header(onOpenProfile: () -> Unit, onOpenSettings: () -> Unit) {
 private fun SearchCard(
     state: HomeUiState,
     onLaunch: () -> Unit,
+    onMore: () -> Unit,
     onOpenProgress: () -> Unit,
     onEditSearch: () -> Unit,
     onOpenSearches: () -> Unit,
@@ -295,6 +298,22 @@ private fun SearchCard(
                 onClick = onEditSearch,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Finir de régler ma recherche") }
+
+            (pipeline?.remaining ?: 0) > 0 && (pipeline?.scored ?: 0) > 0 -> Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                GradientButton(onClick = onMore, modifier = Modifier.fillMaxWidth(), breathing = true) {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
+                    Text("100 de plus")
+                }
+                Text(
+                    "${pipeline?.remaining} entreprises encore en réserve, les meilleures d'abord.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkMuted,
+                )
+                TextButton(onClick = onLaunch) { Text("Nouvelle recherche", color = BlueLight) }
+            }
 
             else -> GradientButton(onClick = onLaunch, modifier = Modifier.fillMaxWidth(), breathing = true) {
                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)

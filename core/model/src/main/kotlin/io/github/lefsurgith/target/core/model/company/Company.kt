@@ -78,4 +78,5 @@ enum class RejectionReason(val label: String) {
     EXCLUDED_KEYWORD("Mot-clé exclu"),
     EXCLUDED_CITY("Ville exclue"),
     BODACC_UNCHECKED("Vérification BODACC impossible"),
+    RECRUITMENT_AGENCY("Agence d'intérim ou cabinet de recrutement"),
 }

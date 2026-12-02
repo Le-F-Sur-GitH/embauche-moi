@@ -68,6 +68,7 @@ class CompanySearchEngine @Inject constructor(
     private val signals: SignalCollector,
     private val secrets: SecretStore,
     private val sites: SiteEnricher,
+    private val affinity: JobAffinity,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     var clock: () -> Long = System::currentTimeMillis
@@ -107,6 +108,7 @@ class CompanySearchEngine @Inject constructor(
         try {
             var phase = SearchPhase.valueOf(run.phase)
             if (phase == SearchPhase.COLLECT) {
+                prioritizePlan(campaignId)
                 collect(campaignId, onProgress)
                 phase = advance(campaignId, SearchPhase.GEOCODE)
             }
@@ -216,6 +218,16 @@ class CompanySearchEngine @Inject constructor(
         }
     }
 
+    /** Before the first page: in "all sectors" mode, the job's own activities are collected first. */
+    private suspend fun prioritizePlan(campaignId: Long) {
+        val plan = loadPlan(campaignId)
+        if (plan.any { it.nextPage > 1 || it.done }) return
+        val campaign = requireNotNull(campaigns.get(campaignId))
+        if (!campaign.criteria.allSectors) return
+        val relevant = affinity.relevantCodes(campaign)
+        if (relevant.isNotEmpty()) savePlan(campaignId, SearchPlanner(referential).plan(campaign, relevant))
+    }
+
     private suspend fun geocodeMissing(campaignId: Long) {
         companies.candidatesWithoutCoordinates(campaignId).forEach { candidate ->
             val address = listOfNotNull(candidate.address).joinToString(" ")
@@ -274,9 +286,10 @@ class CompanySearchEngine @Inject constructor(
         }
     }
 
-    /** Free pre-ranking of the kept companies: size, hiring signals, distance. */
+    /** Free ranking of the kept companies: fit with the job, distance, size, hiring signals. */
     private suspend fun rankKept(campaignId: Long) {
         val kept = companies.keptWithCompany(campaignId)
+        val relevant = affinity.relevantCodes(requireNotNull(campaigns.get(campaignId)))
         val maxDistance = kept.mapNotNull { it.candidate.distanceKm }.maxOrNull()
         val since = clock() - SignalCollector.SIGNAL_TTL_MS
         kept.forEach { row ->
@@ -285,6 +298,7 @@ class CompanySearchEngine @Inject constructor(
                 distanceKm = row.candidate.distanceKm,
                 maxDistanceKm = maxDistance,
                 hiringSignals = companies.signalCount(row.candidate.siren, since),
+                affinity = JobAffinity.score(row.company.naf, relevant),
             )
             companies.setPriority(campaignId, row.candidate.siren, priority)
         }
@@ -357,7 +371,7 @@ class CompanySearchEngine @Inject constructor(
 
     companion object {
         /** Upper bound per search: well above the spec's 500 (O4), bounded for phone resources. */
-        const val MAX_CANDIDATES = 3_000
+        const val MAX_CANDIDATES = 1_500
 
         /** BODACC notices younger than this exclude a company (DECISIONS.md D-032). */
         const val BODACC_LOOKBACK_MONTHS = 36L

@@ -90,7 +90,7 @@ class LetterWritingService @Inject constructor(
                 "facts" to draft.facts.joinToString("\n") { "[E${it.excerptId}] ${it.claim}" }.ifEmpty { "(aucun)" },
             ),
             maxOutputTokens = 1_500,
-            effort = Effort.MEDIUM,
+            effort = Effort.LOW,
             deterministic = true,
         )
         return runner.run(LlmTask.LETTER_CHECK, prompt, campaignId) { answer ->
@@ -144,7 +144,7 @@ class LetterWritingService @Inject constructor(
     )
 
     companion object {
-        val WRITE_PROMPT = PromptId("letter_write", 1)
+        val WRITE_PROMPT = PromptId("letter_write", 2)
         val CHECK_PROMPT = PromptId("letter_check", 1)
         const val MAX_EXCERPTS_CHARS = 12_000
     }

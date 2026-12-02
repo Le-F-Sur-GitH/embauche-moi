@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
@@ -98,12 +99,64 @@ internal fun LettersEntry(modifier: Modifier = Modifier, viewModel: LettersViewM
                         onGenerate = { tone -> viewModel.generate(item, tone) },
                         onExport = { tone -> viewModel.export(item, tone) },
                         onBriefing = { viewModel.briefing(item) },
+                        onEdit = { letter -> viewModel.openEdit(item, letter) },
                     )
                 }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
+    state.editing?.let { edit ->
+        EditLetterDialog(
+            edit = edit,
+            onChange = viewModel::changeEdit,
+            onSave = viewModel::saveEdit,
+            onClose = viewModel::closeEdit,
+        )
+    }
+}
+
+@Composable
+private fun EditLetterDialog(
+    edit: LetterEdit,
+    onChange: (String, String) -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Modifier : ${edit.legalName}") },
+        text = {
+            Column(
+                Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = edit.body,
+                    onValueChange = { onChange(it, edit.emailBody) },
+                    label = { Text("Lettre") },
+                    minLines = 10,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = edit.emailBody,
+                    onValueChange = { onChange(edit.body, it) },
+                    label = { Text("Mail d'accompagnement") },
+                    minLines = 4,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                edit.problems.forEach {
+                    Text("• $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSave, enabled = !edit.saving) {
+                Text(if (edit.saving) "Contrôle…" else "Enregistrer")
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Annuler") } },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -115,6 +168,7 @@ private fun LetterCard(
     onGenerate: (LetterTone) -> Unit,
     onExport: (LetterTone) -> Unit,
     onBriefing: () -> Unit,
+    onEdit: (Letter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -157,6 +211,9 @@ private fun LetterCard(
                     TextButton(onClick = { showBriefing = !showBriefing }) {
                         Text(if (showBriefing) "Masquer le briefing" else "Lire le briefing")
                     }
+                }
+                if (letter != null) {
+                    TextButton(onClick = { onEdit(letter) }, enabled = enabled) { Text("Modifier la lettre") }
                 }
                 if (letter?.status == LetterStatus.READY) {
                     TextButton(onClick = { onExport(letter.tone) }, enabled = enabled) {

@@ -104,6 +104,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Scores the next 100 best-ranked companies, without searching again. */
+    fun more() {
+        val campaign = state.value.campaign ?: return
+        search.more(campaign.id)
+        navigation.value = HomeNavigation.Progress(campaign.id)
+    }
+
     fun openProgress() {
         state.value.campaign?.let { navigation.value = HomeNavigation.Progress(it.id) }
     }

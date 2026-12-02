@@ -55,6 +55,7 @@ import io.github.lefsurgith.target.core.model.campaign.BonusSignal
 import io.github.lefsurgith.target.core.model.campaign.Campaign
 import io.github.lefsurgith.target.core.model.campaign.ContractType
 import io.github.lefsurgith.target.core.model.campaign.EmployeeBand
+import io.github.lefsurgith.target.core.model.campaign.IMMEDIATE_START
 import io.github.lefsurgith.target.core.model.campaign.LetterTone
 import io.github.lefsurgith.target.core.model.campaign.NafLevel
 import io.github.lefsurgith.target.core.model.campaign.OrgKind
@@ -428,24 +429,44 @@ private fun StartAndDuration(
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    Row(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
-            Text(if (startDate.isBlank()) "Date de début" else "Début : ${frenchDate(startDate)}")
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
+                Text(
+                    when (startDate) {
+                        "" -> "Date de début"
+                        IMMEDIATE_START -> "Début : dès maintenant"
+                        else -> "Début : ${frenchDate(startDate)}"
+                    },
+                )
+            }
+            OutlinedTextField(
+                value = duration?.toString().orEmpty(),
+                onValueChange = { v ->
+                    val months = v.filter(Char::isDigit).take(2).toIntOrNull()
+                    actions.editCriteria { it.copy(durationMonths = months) }
+                },
+                label = { Text("Durée (mois)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
         }
-        OutlinedTextField(
-            value = duration?.toString().orEmpty(),
-            onValueChange = { v ->
-                val months = v.filter(Char::isDigit).take(2).toIntOrNull()
-                actions.editCriteria { it.copy(durationMonths = months) }
+        val immediate = startDate == IMMEDIATE_START
+        FilterChip(
+            selected = immediate,
+            onClick = {
+                actions.editCriteria {
+                    it.copy(
+                        startDate = if (immediate) "" else IMMEDIATE_START,
+                    )
+                }
             },
-            label = { Text("Durée (mois)") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f),
+            label = { Text("Disponible dès maintenant") },
         )
     }
     if (picking) {

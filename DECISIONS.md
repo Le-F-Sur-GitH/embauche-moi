@@ -125,6 +125,14 @@ plus sûre l'emporte (ne pas envoyer, ne pas proposer, ne pas inventer).
   tâche de fond, quatre à la fois. Une lettre impossible (pas d'extrait de site, contrôles
   bloquants) est sautée ; un réglage manquant arrête tout avec une notification. Rien n'est
   envoyé sans « Tout envoyer » ou une validation lettre par lettre.
+- **Classement** : 40 % lien métier et activité (code NAF parmi ceux que l'IA associe au métier :
+  1 ; même division : 0,6), 30 % distance, 20 % taille, 10 % signal de recrutement. Agences
+  d'intérim et cabinets de recrutement (NAF 78.1, 78.2, 78.3) exclus d'office sauf choix explicite.
+  Collecte plafonnée à 1 500 entreprises, activités du métier d'abord ; notation par 100.
+- **Lettres** : structure en quatre temps (accroche sur un fait sourcé de l'entreprise, preuves
+  tirées du CV, projet commun et cadre pratique, demande d'entretien), 220 à 320 mots, d'après
+  les guides de La Poste, L'Étudiant et makesense. Deux essais au plus ; relecture en effort
+  réduit ; contacts lus une fois par entreprise.
 - **Logos** : site officiel, puis Wikidata par SIREN (propriété P1616, logo P154), puis le
   service d'icônes public sur le site connu. Les images de moins de 48 px sont refusées.
 

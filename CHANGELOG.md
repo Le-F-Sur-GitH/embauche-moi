@@ -4,6 +4,28 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.5.0] - 2026-12-02
+
+### Modifié
+- Classement revu : le lien entre ton métier et l'activité de l'entreprise compte le plus (40 %),
+  puis la distance (30 %), la taille (20 %) et un signal de recrutement (10 %). En mode « tous
+  secteurs », l'IA dit une fois quelles activités emploient ton métier ; la recherche les
+  collecte en premier.
+- Les agences d'intérim et les cabinets de recrutement sont écartés d'office, sauf si tu choisis
+  leur secteur.
+- Recherche plus courte : 1 500 entreprises collectées au plus, et 100 notées à la fois, les
+  mieux classées d'abord. « 100 de plus » note les suivantes sans relancer la recherche.
+- Lettres réécrites selon les conseils des recruteurs : accroche sur un fait précis de
+  l'entreprise, deux preuves concrètes tirées de ton CV, projet commun, demande d'entretien,
+  formules creuses et suppliantes bannies.
+- Lettres plus rapides : contacts lus une seule fois par entreprise, relecture allégée, deux
+  essais au lieu de trois, six lettres rédigées en même temps.
+
+### Ajouté
+- Modifier une lettre générée et son mail depuis Candidatures, Lettres ; les contrôles repassent
+  à l'enregistrement.
+- « Disponible dès maintenant » comme date de début.
+
 ## [1.4.0] - 2026-12-01
 
 ### Modifié

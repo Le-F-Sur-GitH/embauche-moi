@@ -137,7 +137,7 @@ data class CampaignCriteria(
     val contracts: Set<ContractType> = emptySet(),
     /** Free text, e.g. "3 semaines en entreprise / 1 semaine à l'école". Only for alternance. */
     val alternanceRhythm: String = "",
-    /** ISO-8601 date (yyyy-MM-dd), or empty. */
+    /** ISO-8601 date (yyyy-MM-dd), [IMMEDIATE_START] for "dès maintenant", or empty. */
     val startDate: String = "",
     val durationMonths: Int? = null,
     val romeJobs: List<RomeRef> = emptyList(),
@@ -158,3 +158,20 @@ data class CampaignCriteria(
     val exclusions: List<CampaignExclusion> = emptyList(),
     val bonusSignals: Set<BonusSignal> = BonusSignal.entries.toSet(),
 )
+
+/** Value of [CampaignCriteria.startDate] for an immediate availability. */
+const val IMMEDIATE_START = "immediate"
+
+val CampaignCriteria.startsImmediately: Boolean get() = startDate == IMMEDIATE_START
+
+/** Start as written in letters and prompts: "dès maintenant" or "septembre 2026"; null when not given. */
+fun CampaignCriteria.startText(): String? = when {
+    startsImmediately -> "dès maintenant (disponibilité immédiate)"
+
+    startDate.isBlank() -> null
+
+    else -> runCatching {
+        java.time.LocalDate.parse(startDate)
+            .format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
+    }.getOrNull()
+}

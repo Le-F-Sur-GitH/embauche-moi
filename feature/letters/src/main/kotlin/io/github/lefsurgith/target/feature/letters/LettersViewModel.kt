@@ -23,6 +23,19 @@ data class LettersUiState(
     /** Company being processed ("campaignId:siren"). */
     val busy: String? = null,
     val message: String? = null,
+    /** Letter open in the editor. */
+    val editing: LetterEdit? = null,
+)
+
+data class LetterEdit(
+    val campaignId: Long,
+    val siren: String,
+    val legalName: String,
+    val tone: LetterTone,
+    val body: String,
+    val emailBody: String,
+    val problems: List<String> = emptyList(),
+    val saving: Boolean = false,
 )
 
 @HiltViewModel
@@ -44,6 +57,41 @@ class LettersViewModel @Inject constructor(private val repository: LettersReposi
 
     fun briefing(item: LetterItem) = run(item) {
         repository.briefing(item.campaign.id, item.company.siren) ?: "Briefing prêt pour ${item.company.legalName}."
+    }
+
+    fun openEdit(item: LetterItem, letter: io.github.lefsurgith.target.core.model.letter.Letter) = local.update {
+        it.copy(
+            editing = LetterEdit(
+                item.campaign.id,
+                item.company.siren,
+                item.company.legalName,
+                letter.tone,
+                letter.body,
+                letter.emailBody,
+                letter.blockReasons,
+            ),
+        )
+    }
+
+    fun changeEdit(body: String, emailBody: String) =
+        local.update { s -> s.copy(editing = s.editing?.copy(body = body, emailBody = emailBody)) }
+
+    fun closeEdit() = local.update { it.copy(editing = null) }
+
+    /** Saves the edit; the checks run again and a refused edit stays open with its reasons. */
+    fun saveEdit() {
+        val e = local.value.editing ?: return
+        local.update { it.copy(editing = e.copy(saving = true)) }
+        viewModelScope.launch {
+            val problems = repository.edit(e.campaignId, e.siren, e.tone, e.body.trim(), e.emailBody.trim())
+            local.update {
+                if (problems.isEmpty()) {
+                    it.copy(editing = null, message = "Lettre enregistrée et prête à partir.")
+                } else {
+                    it.copy(editing = e.copy(problems = problems, saving = false))
+                }
+            }
+        }
     }
 
     fun chooseFolder(uri: Uri) {

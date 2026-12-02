@@ -154,22 +154,21 @@ class LetterGeneratorTest {
 
     @Test
     fun regeneratesWithTheProblemsThenAccepts() = runTest(timeout = 3.minutes) {
-        bodies += listOf(body("Une équipe — soudée. "), body("Comme AUTRE SOCIETE, vous innovez. "), body())
+        bodies += listOf(body("Une équipe — soudée. "), body())
         val (generator, id) = generator()
 
         val letter = generator.generate(id, "552100554", LetterTone.PRO_SOBRE)
 
         assertThat(letter.status).isEqualTo(LetterStatus.READY)
-        assertThat(letter.attempts).isEqualTo(3)
+        assertThat(letter.attempts).isEqualTo(2)
         assertThat(letter.salutation).isEqualTo("Madame, Monsieur,")
         assertThat(letter.subject).isEqualTo("Candidature spontanée - Alternance Développeur - Camille Martin")
         assertThat(writeRequests[1].user).contains("tiret cadratin")
-        assertThat(writeRequests[2].user).contains("AUTRE SOCIETE")
         assertThat(db.companyDao().getLetter(id, "552100554", "PRO_SOBRE")!!.status).isEqualTo("READY")
     }
 
     @Test
-    fun blocksAfterThreeFailedAttempts() = runTest(timeout = 3.minutes) {
+    fun blocksAfterTwoFailedAttempts() = runTest(timeout = 3.minutes) {
         repeat(3) { bodies += body("Je suis passionnée. ") }
         val (generator, id) = generator()
 
