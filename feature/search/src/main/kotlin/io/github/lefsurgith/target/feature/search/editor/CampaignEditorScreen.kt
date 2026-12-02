@@ -118,6 +118,8 @@ internal fun CampaignEditorScreen(
 private fun EditorContent(state: EditorUiState, draft: Campaign, actions: CampaignEditorActions) {
     val c = draft.criteria
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    // The job, the contract, the area and the start date are enough; the rest is tucked away.
+    var moreOptions by rememberSaveable { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             OutlinedTextField(
@@ -267,105 +269,118 @@ private fun EditorContent(state: EditorUiState, draft: Campaign, actions: Campai
         }
         item { ZonePickers(state, actions) }
 
-        item { SectionHeader("Taille et type de structure") }
         item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EmployeeBand.entries.forEach { band ->
-                    FilterChip(
-                        selected = band in c.sizes,
-                        onClick = { actions.editCriteria { it.copy(sizes = it.sizes.toggle(band)) } },
-                        label = { Text(band.label) },
-                    )
-                }
-            }
-        }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OrgKind.entries.forEach { kind ->
-                    FilterChip(
-                        selected = kind in c.orgKinds,
-                        onClick = { actions.editCriteria { it.copy(orgKinds = it.orgKinds.toggle(kind)) } },
-                        label = { Text(kind.label) },
-                    )
-                }
-            }
-        }
-
-        item { SectionHeader("Exclusions", hint = "Jamais proposées ni contactées pour cette campagne.") }
-        item {
-            RemovableChips(
-                items = c.exclusions,
-                label = { "${exclusionLabel(it.type)} : ${it.value}" },
-                onRemove = { e -> actions.editCriteria { it.copy(exclusions = it.exclusions - e) } },
-            )
-        }
-        item { ExclusionInput(state, actions) }
-
-        item { SectionHeader("Signaux bonus", hint = "Augmentent le score sans jamais exclure une entreprise.") }
-        BonusSignal.entries.forEach { signal ->
-            item(key = "signal-${signal.name}") {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(signal.label, Modifier.weight(1f))
-                    Switch(
-                        checked = signal in c.bonusSignals,
-                        onCheckedChange = {
-                            actions.editCriteria { it.copy(bonusSignals = it.bonusSignals.toggle(signal)) }
-                        },
-                    )
-                }
-            }
-        }
-
-        item { SectionHeader("Notation", hint = "Poids de chaque critère dans le score sur 100.") }
-        item { WeightSliders(draft.weights, onChange = { w -> actions.edit { it.copy(weights = w) } }) }
-        item {
-            LabeledSlider(
-                label = "Seuil : jamais proposé en dessous de",
-                value = draft.threshold,
-                range = Campaign.MIN_THRESHOLD..95,
-                onChange = { v -> actions.edit { it.copy(threshold = v) } },
-                unit = " / 100",
-            )
-        }
-
-        item { SectionHeader("Lettres et candidatures") }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LetterTone.entries.forEach { tone ->
-                    FilterChip(
-                        selected = tone in draft.tones,
-                        onClick = { actions.edit { it.copy(tones = it.tones.toggle(tone)) } },
-                        label = { Text(tone.label) },
-                    )
-                }
-            }
-        }
-        item {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = draft.cvId == null,
-                    onClick = { actions.edit { it.copy(cvId = null) } },
-                    label = { Text("CV par défaut") },
+            TextButton(onClick = { moreOptions = !moreOptions }) {
+                Text(
+                    if (moreOptions) "Moins d'options" else "Plus d'options : taille, exclusions, notation, lettres",
                 )
-                state.cvs.forEach { cv ->
-                    FilterChip(
-                        selected = draft.cvId == cv.id,
-                        onClick = { actions.edit { it.copy(cvId = cv.id) } },
-                        label = {
-                            Text(cv.displayName + if (cv.parseState == CvParseState.VALIDATED) "" else " (non validé)")
-                        },
-                    )
-                }
             }
         }
-        item {
-            LabeledSlider(
-                label = "Pas de nouvelle candidature à la même entreprise avant",
-                value = draft.reapplyAfterMonths,
-                range = 1..36,
-                onChange = { v -> actions.edit { it.copy(reapplyAfterMonths = v) } },
-                unit = " mois",
-            )
+        if (moreOptions) {
+            item { SectionHeader("Taille et type de structure") }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EmployeeBand.entries.forEach { band ->
+                        FilterChip(
+                            selected = band in c.sizes,
+                            onClick = { actions.editCriteria { it.copy(sizes = it.sizes.toggle(band)) } },
+                            label = { Text(band.label) },
+                        )
+                    }
+                }
+            }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OrgKind.entries.forEach { kind ->
+                        FilterChip(
+                            selected = kind in c.orgKinds,
+                            onClick = { actions.editCriteria { it.copy(orgKinds = it.orgKinds.toggle(kind)) } },
+                            label = { Text(kind.label) },
+                        )
+                    }
+                }
+            }
+
+            item { SectionHeader("Exclusions", hint = "Jamais proposées ni contactées pour cette campagne.") }
+            item {
+                RemovableChips(
+                    items = c.exclusions,
+                    label = { "${exclusionLabel(it.type)} : ${it.value}" },
+                    onRemove = { e -> actions.editCriteria { it.copy(exclusions = it.exclusions - e) } },
+                )
+            }
+            item { ExclusionInput(state, actions) }
+
+            item { SectionHeader("Signaux bonus", hint = "Augmentent le score sans jamais exclure une entreprise.") }
+            BonusSignal.entries.forEach { signal ->
+                item(key = "signal-${signal.name}") {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(signal.label, Modifier.weight(1f))
+                        Switch(
+                            checked = signal in c.bonusSignals,
+                            onCheckedChange = {
+                                actions.editCriteria { it.copy(bonusSignals = it.bonusSignals.toggle(signal)) }
+                            },
+                        )
+                    }
+                }
+            }
+
+            item { SectionHeader("Notation", hint = "Poids de chaque critère dans le score sur 100.") }
+            item { WeightSliders(draft.weights, onChange = { w -> actions.edit { it.copy(weights = w) } }) }
+            item {
+                LabeledSlider(
+                    label = "Seuil : jamais proposé en dessous de",
+                    value = draft.threshold,
+                    range = Campaign.MIN_THRESHOLD..95,
+                    onChange = { v -> actions.edit { it.copy(threshold = v) } },
+                    unit = " / 100",
+                )
+            }
+
+            item { SectionHeader("Lettres et candidatures") }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LetterTone.entries.forEach { tone ->
+                        FilterChip(
+                            selected = tone in draft.tones,
+                            onClick = { actions.edit { it.copy(tones = it.tones.toggle(tone)) } },
+                            label = { Text(tone.label) },
+                        )
+                    }
+                }
+            }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = draft.cvId == null,
+                        onClick = { actions.edit { it.copy(cvId = null) } },
+                        label = { Text("CV par défaut") },
+                    )
+                    state.cvs.forEach { cv ->
+                        FilterChip(
+                            selected = draft.cvId == cv.id,
+                            onClick = { actions.edit { it.copy(cvId = cv.id) } },
+                            label = {
+                                Text(
+                                    cv.displayName +
+                                        if (cv.parseState == CvParseState.VALIDATED) "" else " (non validé)",
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+            item {
+                LabeledSlider(
+                    label = "Pas de nouvelle candidature à la même " +
+                        "entreprise avant",
+                    value = draft.reapplyAfterMonths,
+                    range = 1..36,
+                    onChange = { v -> actions.edit { it.copy(reapplyAfterMonths = v) } },
+                    unit = " mois",
+                )
+            }
         }
 
         item {

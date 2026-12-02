@@ -4,6 +4,26 @@ Toutes les évolutions notables de Target sont listées ici. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon
 [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.8.0] - 2026-12-02
+
+### Ajouté
+- Mise en route en trois écrans au premier lancement : brancher l'IA (une clé Gemini, les modèles
+  sont choisis tout seuls), importer son CV et se présenter, dire son métier et sa zone.
+- Les modèles d'IA sont choisis automatiquement parmi les plus récents ; un modèle retiré par le
+  fournisseur est remplacé sans intervention.
+- Les lettres des 20 entreprises les mieux notées sont rédigées dès la fin de la notation : quand
+  tu postules, elles sont déjà prêtes. Suivi « Lettres en rédaction : X sur Y ».
+- Le classement apprend de toi : les activités que tu décoches souvent descendent, celles qui te
+  répondent remontent.
+- Suivi : noter à la main une réponse reçue (entretien, positive, refus) pour les mails envoyés
+  avec Yahoo Mail.
+- Notifications qui ouvrent le bon écran, avec un bouton d'action ; légère vibration sur les
+  actions principales.
+
+### Modifié
+- Réglage de la recherche réduit à l'essentiel ; taille, exclusions, notation et lettres sous
+  « Plus d'options ». Le modèle par tâche passe dans « Réglages avancés ».
+
 ## [1.7.0] - 2026-12-02
 
 ### Ajouté

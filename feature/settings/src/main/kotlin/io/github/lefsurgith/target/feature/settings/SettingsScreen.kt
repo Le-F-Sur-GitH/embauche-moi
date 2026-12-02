@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +75,8 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
         }
     }
     Box(modifier.fillMaxSize()) {
+        // Models are chosen automatically: their per-task choice is for the curious only.
+        var advanced by rememberSaveable { mutableStateOf(false) }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Heading("Fournisseurs d'IA") }
             item {
@@ -131,43 +134,53 @@ internal fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, mo
                 }
             }
 
-            item { Heading("Modèle par tâche") }
-            if (state.configuredProviders.isEmpty()) {
-                item {
-                    Text("Configure d'abord au moins un fournisseur.", style = MaterialTheme.typography.bodyMedium)
+            item {
+                TextButton(onClick = { advanced = !advanced }) {
+                    Text(if (advanced) "Masquer les réglages avancés" else "Réglages avancés : modèle d'IA par tâche")
                 }
             }
-            if (state.reviewerSameAsScorer) {
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                        Text(
-                            "La contre-vérification utilise le même modèle que la notation : choisissez-en un autre " +
-                                "pour un vrai second avis.",
-                            modifier = Modifier.padding(12.dp),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
+            if (advanced) {
+                item { Heading("Modèle par tâche") }
+                if (state.configuredProviders.isEmpty()) {
+                    item {
+                        Text("Configure d'abord au moins un fournisseur.", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-            }
-            items(LlmTask.entries, key = { it.name }) { task ->
-                val assignment = state.assignments[task]
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = state.configuredProviders.isNotEmpty()) { actions.openAssignment(task) }
-                        .padding(vertical = 8.dp),
-                ) {
-                    Text(task.label, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        assignment?.let { a ->
-                            "${a.provider.displayName} · ${a.model}" +
-                                (a.fallback?.let { " (secours : ${it.provider.displayName} · ${it.model})" } ?: "")
-                        } ?: "Non choisi",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (state.reviewerSameAsScorer) {
+                    item {
+                        val warning = MaterialTheme.colorScheme.errorContainer
+                        Card(colors = CardDefaults.cardColors(containerColor = warning)) {
+                            Text(
+                                "La contre-vérification utilise le même modèle que la notation : " +
+                                    "choisis-en un autre pour un vrai second avis.",
+                                modifier = Modifier.padding(12.dp),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                    }
                 }
-                HorizontalDivider()
+                items(LlmTask.entries, key = { it.name }) { task ->
+                    val assignment = state.assignments[task]
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = state.configuredProviders.isNotEmpty()) {
+                                actions.openAssignment(task)
+                            }
+                            .padding(vertical = 8.dp),
+                    ) {
+                        Text(task.label, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            assignment?.let { a ->
+                                "${a.provider.displayName} · ${a.model}" +
+                                    (a.fallback?.let { " (secours : ${it.provider.displayName} · ${it.model})" } ?: "")
+                            } ?: "Non choisi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    HorizontalDivider()
+                }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
